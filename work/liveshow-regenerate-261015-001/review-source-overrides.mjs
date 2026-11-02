@@ -1,0 +1,18 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fingerprint} from '../../scripts/requirement-traceability.mjs';
+const dir=import.meta.dirname,family=path.relative(process.cwd(),dir),file='liveshow-proto/context/01-用户主播App-项目需求清单.md';
+const before=await fs.readFile(file,'utf8');
+const previous='5. 幸运礼物每个礼物独立开奖；全部开奖结束后，按送出价值－返奖金币一次结算余额，不先扣全额。x1、x10、x100 的长期平均返还比例分别为 96%、97%、98%。';
+const current='幸运礼物按送出时已生效配置独立开奖；送出扣币与返奖入账分别留两条流水，同次重试只补未完成步骤。礼物1、礼物2、礼物3的初始长期平均返还比例分别为96%、97%、98%，对应礼物配置，不对应赠送数量x1、x10、x100。';
+if(!before.includes('[当前批注原文] '+previous))throw new Error('幸运礼物旧批注必须唯一定位后覆盖');
+let after=before.replace('[当前批注原文] '+previous,'[系统概要优先] '+current+'\n\n来源冲突原文（反证，不作为当前预期）：'+previous);
+const oldDate='| 可取消截止时间 | 注销申请提交时间加七日，格式为 MM/DD HH:mm。 |';
+if(!after.includes(oldDate))throw new Error('注销日期旧批注未定位');
+after=after.replace('[当前批注原文] '+oldDate,'[用户已确认规则] '+oldDate.replace('MM/DD HH:mm','dd/mm/yyyy HH.mm')+'\n\n来源冲突原文（反证，不作为当前预期）：'+oldDate);
+const backup=family+'/basis/user-context.before-overrides.md',saved=family+'/basis/user-context.after-overrides.md';
+await fs.writeFile(backup,before,{flag:'wx'});await fs.writeFile(saved,after,{flag:'wx'});await fs.writeFile(file,after);
+const record={路径:file,修改前SHA256:fingerprint(before),修改后SHA256:fingerprint(after),修改前原文:backup,修改后原文:saved,依据:['当前系统概要3.5.3及当前礼物面板批注明确两条流水；返还比例按礼物配置定义','当前会话既有用户统一格式决定，核对记录RSL-0063；七日截止计算保持']};
+await fs.writeFile(dir+'/basis/source-overrides.json',JSON.stringify(record,null,2)+'\n');
+await fs.appendFile('需求清单变更日志.md','\n## RSL-0066｜'+new Date().toISOString()+'｜当前来源覆盖与既有用户日期决定\n\n- '+JSON.stringify(record)+'\n- 只修改派生需求；完整反证保留，不以旧批注继续生成相反预期。回退上述修改前原文并重新验证依赖。\n');
+console.log(JSON.stringify(record));

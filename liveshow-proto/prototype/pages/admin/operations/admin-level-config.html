@@ -49,7 +49,7 @@
                 <p class="level-description" id="levelDescription"></p>
                 <table class="admin-table" style="min-width: 720px">
                   <colgroup><col style="width: 20%" /><col style="width: 45%" /><col /></colgroup>
-                  <thead><tr><th>等级</th><th id="valueHeader">收益数值（金币）</th><th>勋章图<span style="color: var(--admin-danger)" aria-label="必填"> *</span></th></tr></thead>
+                  <thead><tr><th>等级</th><th id="valueHeader">收益数值（金币）</th><th><span id="imageHeader">勋章图</span><span style="color: var(--admin-danger)" aria-label="必填"> *</span></th></tr></thead>
                   <tbody id="levelRows"></tbody>
                 </table>
               </div>
@@ -65,7 +65,9 @@
       let activeType = 'host';
       function renderLevels() {
         const config = configs[activeType];
+        const imageLabel = activeType === 'fan' ? '灯牌图' : '勋章图';
         valueHeader.textContent = config.valueLabel;
+        imageHeader.textContent = imageLabel;
         levelDescription.textContent = config.description;
         levelPanel.setAttribute('aria-labelledby', `tab-${activeType}`);
         tabs.forEach((tab) => {
@@ -77,9 +79,9 @@
           <td>${row.level}</td>
           <td><input class="admin-input${index === 0 ? ' level-value-locked' : ''}" type="number" min="0" step="any" required data-index="${index}" data-field="value" aria-label="第 ${index + 1} 行${config.valueLabel}" value="${index === 0 ? 0 : row.value}" ${index === 0 ? 'readonly aria-readonly="true" title="1 级固定为 0"' : `placeholder="必须大于等级 ${index}"`} /></td>
           <td><div class="level-badge">
-            ${row.badgeImage ? `<img src="${row.badgeImage}" alt="等级 ${row.level} 勋章图" />` : ''}
+            ${row.badgeImage ? `<img src="${row.badgeImage}" alt="等级 ${row.level} ${imageLabel}" />` : ''}
             <button class="admin-btn secondary" type="button" data-upload-badge="${index}">${row.badgeImage ? '更换图片' : '上传图片'}</button>
-            <input type="file" accept="image/*" data-badge-file="${index}" aria-label="第 ${index + 1} 行勋章图" hidden />
+            <input type="file" accept="image/*" data-badge-file="${index}" aria-label="第 ${index + 1} 行${imageLabel}" hidden />
           </div></td>
         </tr>`).join('');
       }
@@ -124,7 +126,7 @@
           if (row.badgeImage) URL.revokeObjectURL(row.badgeImage);
           row.badgeImage = url;
           renderLevels();
-          Luma.toast('勋章图已上传');
+          Luma.toast(`${activeType === 'fan' ? '灯牌图' : '勋章图'}已上传`);
         };
         preview.onerror = () => {
           URL.revokeObjectURL(url);
@@ -153,7 +155,7 @@
         }
         const missingBadge = config.rows.findIndex((row) => !row.badgeImage);
         if (missingBadge !== -1) {
-          Luma.toast(`请上传等级 ${config.rows[missingBadge].level} 的勋章图`);
+          Luma.toast(`请上传等级 ${config.rows[missingBadge].level} 的${activeType === 'fan' ? '灯牌图' : '勋章图'}`);
           levelRows.querySelector(`[data-upload-badge="${missingBadge}"]`).focus();
           return;
         }

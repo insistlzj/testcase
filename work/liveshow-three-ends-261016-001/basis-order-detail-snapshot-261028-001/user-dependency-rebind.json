@@ -1,0 +1,38 @@
+{
+  "原因": "仅用户Q-0020、Q-0024确认原充值明细快照与余额流水范围；不重置批次、计时或全量分支，不读取历史用例；源设计仍从当前两份MainBasis输入生成。",
+  "旧MainBasisSHA256": "61617b406feda13e03574c0722f8f8412f41f14eaa5861fc632793ef651d9652",
+  "新MainBasisSHA256": "182d46f3a9df87662f16c3ae8889472041cbec40f08e5a22429092c20e6800b3",
+  "受影响来源": [
+    {
+      "旧来源": {
+        "标识": "2e1c5f747b61ef50558b56ad6a8127afec6fb73668643b18ca5ef61d3907b5aa",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-live-data-no-entry-261028-002/context-checkpoint.json"
+      },
+      "新来源": {
+        "标识": "ccc6bf2be9df447d32afc7c672dcf6eb077943234d35bc7e2398bb80de32c56b",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-order-detail-snapshot-261028-001/context-checkpoint.json"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "6e1f8809b4cc13776b9ac54dbb98dcaa4b704b51a7d0a5ae081b89999c8f9383",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 2298,
+        "原文": "订单状态变化 -> 刷新状态、时间和关联余额流水；返回 -> 回到账单列表并保留筛选位置。"
+      },
+      "新来源": {
+        "标识": "583e53443b82fa520de8f2949aef558a075c196feff64699fe56fca0f31f4cb7",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 2298,
+        "原文": "订单状态变化后，原充值明细保持原订单快照，仅更新相关余额流水，不新增订单状态字段；返回 -> 回到账单列表并保留筛选位置。（2026-10-28 用户确认Q-0020、Q-0024。）"
+      }
+    }
+  ],
+  "未变化分支数": 7952,
+  "源场景提取": "从新MainBasis重新读取当前用户批注段，不由候选反填",
+  "其他两端": "未修改，原版本保留；将来续办须按新基线核对"
+}

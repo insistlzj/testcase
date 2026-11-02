@@ -126,9 +126,13 @@
       const params = new URLSearchParams(location.search),
         isNew = params.get("new") === "1",
         title = isNew ? "新增推荐公会" : "编辑推荐公会";
+      const enabledGuildIds = new Set(window.LUMA_ADMIN_MOCK.guilds.filter((item) => item.status === "enabled").map((item) => item.id));
+      Array.from(guild.options).forEach((option) => {
+        option.disabled = !enabledGuildIds.has(option.value);
+      });
       pageName.textContent = title;
       formTitle.textContent = title;
-      guild.value = isNew ? "G100003" : "G100021";
+      guild.value = isNew ? Array.from(enabledGuildIds)[0] || "" : "G100021";
       sort.value = isNew ? 60 : 100;
       updatedAt.textContent = isNew ? "保存后生成" : "2026-08-05 10:12";
       recommendForm.onsubmit = (event) => {

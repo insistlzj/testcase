@@ -250,6 +250,66 @@
         font: 14px inherit;
         cursor: pointer;
       }
+      .poster-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: none;
+        place-items: center;
+        padding: 20px;
+        background: var(--overlay);
+      }
+      .poster-modal.show {
+        display: grid;
+      }
+      .poster-dialog {
+        width: 310px;
+        box-sizing: border-box;
+        padding: 14px;
+        border-radius: 8px;
+        background: var(--g7);
+      }
+      .poster-head {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .poster-head b {
+        font-size: 15px;
+      }
+      .poster-head button {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--g2);
+        font: 22px/1 inherit;
+        cursor: pointer;
+      }
+      .poster-image {
+        display: block;
+        width: 230px;
+        aspect-ratio: 5 / 6;
+        margin: 0 auto;
+        border-radius: 8px;
+        background: var(--g6);
+        object-fit: cover;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      }
+      .poster-done {
+        width: 100%;
+        height: 40px;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--g1);
+        color: var(--g7);
+        font: 14px inherit;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -298,8 +358,8 @@
       <section class="sec activity">
         <h2>活动说明</h2>
         <ol>
+          <li>新用户通过邀请链接完成首次下载安装并注册成功，即为成功邀请。</li>
           <li>每成功邀请 1 位好友，可获得 10 金币。</li>
-          <li>邀请奖励以活动页面展示为准。</li>
         </ol>
       </section>
     </main>
@@ -317,6 +377,13 @@
         <button class="share-cancel" id="shareCancel">取消</button>
       </div>
     </div>
+    <section class="poster-modal" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+      <div class="poster-dialog">
+        <header class="poster-head"><b id="posterTitle">已保存到相册</b><button type="button" data-close-poster aria-label="关闭邀请海报">×</button></header>
+        <img class="poster-image" id="posterImage" alt="邀请好友海报示例" />
+        <button class="poster-done" type="button" data-close-poster>完成</button>
+      </div>
+    </section>
     <script>
       const invite = window.LUMA_MOCK.inviteFriends;
       const tabs = document.querySelectorAll("[data-tab]");
@@ -325,6 +392,8 @@
         record: document.querySelector("#recordPanel"),
       };
       const shareSheet = document.querySelector("#shareSheet");
+      const posterModal = document.querySelector("#posterModal");
+      const posterImage = document.querySelector("#posterImage");
       const recordList = document.querySelector("#recordList");
       const previousPage = document.querySelector("#previousPage");
       const nextPage = document.querySelector("#nextPage");
@@ -334,6 +403,10 @@
       }
       document.querySelector("#backLink").href =
         Luma.guestUrl("welfare-center.html");
+      document.querySelector("#backLink").onclick = (event) => {
+        event.preventDefault();
+        Luma.goBack(document.querySelector("#backLink").href);
+      };
 
       document.querySelector("#inviteCount").textContent = invite.invitedCount;
       document.querySelector("#rewardTotal").innerHTML =
@@ -355,7 +428,7 @@
             );
             row.querySelector("b").textContent = record.nickname;
             row.querySelector("small").textContent =
-              "邀请日期 " + LUMA_FORMAT.date(record.invitedAt);
+              "注册成功日期 " + LUMA_FORMAT.date(record.registeredAt);
             recordList.append(row);
           });
         document.querySelector("#pageIndicator").textContent =
@@ -395,22 +468,110 @@
         shareSheet.classList.remove("show");
         shareSheet.setAttribute("aria-hidden", "true");
       }
+      function closePoster() {
+        posterModal.classList.remove("show");
+      }
+      function createInvitePoster() {
+        const canvas = document.createElement("canvas"),
+          context = canvas.getContext("2d");
+        canvas.width = 750;
+        canvas.height = 900;
+        context.fillStyle = "#f2f2f2";
+        context.fillRect(0, 0, 750, 900);
+        context.fillStyle = "#303030";
+        context.fillRect(0, 0, 750, 420);
+        context.fillStyle = "#ffffff";
+        context.fillRect(56, 64, 72, 72);
+        context.fillStyle = "#303030";
+        context.font = "700 42px sans-serif";
+        context.textAlign = "center";
+        context.fillText("L", 92, 114);
+        context.fillStyle = "#ffffff";
+        context.textAlign = "left";
+        context.font = "700 34px sans-serif";
+        context.fillText("Luma Live", 154, 112);
+        context.font = "28px sans-serif";
+        context.fillText("Andi 邀请你扫码下载", 56, 210);
+        context.font = "700 48px sans-serif";
+        context.fillText("一起观看精彩直播", 56, 278);
+        context.fillStyle = "#ffffff";
+        context.fillRect(56, 340, 638, 400);
+        const qrSize = 21,
+          cell = 17,
+          qrX = 197,
+          qrY = 362;
+        context.fillStyle = "#ffffff";
+        context.fillRect(qrX - 14, qrY - 14, qrSize * cell + 28, qrSize * cell + 28);
+        function inFinder(row, column, startRow, startColumn) {
+          return row >= startRow && row < startRow + 7 && column >= startColumn && column < startColumn + 7;
+        }
+        function finder(row, column, startRow, startColumn) {
+          const y = row - startRow, x = column - startColumn;
+          return y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4);
+        }
+        context.fillStyle = "#202020";
+        for (let row = 0; row < qrSize; row += 1) {
+          for (let column = 0; column < qrSize; column += 1) {
+            const topLeft = inFinder(row, column, 0, 0),
+              topRight = inFinder(row, column, 0, 14),
+              bottomLeft = inFinder(row, column, 14, 0),
+              filled = topLeft
+                ? finder(row, column, 0, 0)
+                : topRight
+                  ? finder(row, column, 0, 14)
+                  : bottomLeft
+                    ? finder(row, column, 14, 0)
+                    : (row * 11 + column * 7 + row * column) % 5 < 2;
+            if (filled) context.fillRect(qrX + column * cell, qrY + row * cell, cell, cell);
+          }
+        }
+        context.fillStyle = "#999999";
+        context.font = "20px sans-serif";
+        context.textAlign = "center";
+        context.fillText("专属邀请海报 · 演示示例", 375, 840);
+        return canvas.toDataURL("image/png");
+      }
       document
         .querySelector("#shareCancel")
         .addEventListener("click", closeShare);
       shareSheet.addEventListener("click", (event) => {
         if (event.target === shareSheet) closeShare();
       });
-      document.querySelectorAll("[data-share]").forEach((button) =>
-        button.addEventListener("click", () => {
-          closeShare();
-          Luma.toast(
-            button.dataset.share === "复制邀请链接"
-              ? "复制成功"
-              : button.dataset.share,
-          );
-        }),
+      const inviteLink = new URL("../auth/auth-login-register.html?invite=88231007", location.href).href;
+      document.querySelector('[data-share="复制邀请链接"]').onclick = async () => {
+        closeShare();
+        try {
+          await navigator.clipboard.writeText(inviteLink);
+          Luma.toast("复制成功");
+        } catch (_) {
+          Luma.toast("复制失败，请重试");
+        }
+      };
+      document.querySelector('[data-share="发送邀请卡片"]').onclick = async () => {
+        closeShare();
+        try {
+          if (navigator.share)
+            await navigator.share({ title: "加入 Luma Live", text: "Andi 邀请你加入 Luma Live", url: inviteLink });
+          else Luma.toast("已打开系统分享");
+        } catch (_) {}
+      };
+      document.querySelector('[data-share="保存图片"]').onclick = () => {
+        closeShare();
+        const posterUrl = createInvitePoster(),
+          download = document.createElement("a");
+        posterImage.src = posterUrl;
+        download.href = posterUrl;
+        download.download = "luma-live-invite.png";
+        download.click();
+        posterModal.classList.add("show");
+        Luma.toast("图片已保存到相册");
+      };
+      posterModal.querySelectorAll("[data-close-poster]").forEach((button) =>
+        button.addEventListener("click", closePoster),
       );
+      posterModal.addEventListener("click", (event) => {
+        if (event.target === posterModal) closePoster();
+      });
       Luma.registerStates({
         默认奖励: () => {
           selectTab("reward");
@@ -424,6 +585,11 @@
           selectTab("reward");
           shareSheet.classList.add("show");
           shareSheet.setAttribute("aria-hidden", "false");
+        },
+        邀请海报: () => {
+          closeShare();
+          posterImage.src = createInvitePoster();
+          posterModal.classList.add("show");
         },
       });
     </script>

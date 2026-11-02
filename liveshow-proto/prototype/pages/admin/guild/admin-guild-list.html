@@ -378,7 +378,7 @@
             guild.status === "enabled" ? "停用公会" : "启用公会";
           if (guild.status === "enabled") {
             guildActionSubmit.textContent = "停用";
-            guildActionBody.innerHTML = '<div class="admin-note">停用后，公会无法被搜索、公会长无法登录、主播将退出公会并失去直播权限。</div>';
+            guildActionBody.innerHTML = '<div class="admin-note">确认停用该公会？</div>';
           } else {
             guildActionBody.innerHTML = `<p>确认启用 ${guild.name}？</p>`;
           }
@@ -451,8 +451,16 @@
       guildActionForm.onsubmit = (e) => {
         e.preventDefault();
         if (currentAction === "status") {
-          currentGuild.status =
-            currentGuild.status === "enabled" ? "disabled" : "enabled";
+          if (currentGuild.status === "enabled") {
+            currentGuild.leaderStatusBeforeGuildDisabled = currentGuild.leaderStatus;
+            currentGuild.leaderStatus = "disabled";
+            currentGuild.status = "disabled";
+            mock.invalidateGuildReviews(currentGuild);
+          } else {
+            currentGuild.status = "enabled";
+            currentGuild.leaderStatus = currentGuild.leaderStatusBeforeGuildDisabled || "enabled";
+            delete currentGuild.leaderStatusBeforeGuildDisabled;
+          }
         }
         guildActionOverlay.classList.remove("show");
         render(visibleGuilds);

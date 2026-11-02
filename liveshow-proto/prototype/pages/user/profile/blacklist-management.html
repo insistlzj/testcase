@@ -126,6 +126,10 @@
     <div class="homebar"><i></i></div>
     <script>
       let blacklist = [...window.LUMA_MOCK.blacklist];
+      const demoBlockedName = sessionStorage.getItem("luma-demo-blocked-name");
+      if (demoBlockedName && !blacklist.some((user) => user.name === demoBlockedName)) {
+        blacklist.unshift({ name: demoBlockedName, avatar: demoBlockedName[0] });
+      }
       let pendingName = "";
       const list = document.querySelector("#list"),
         confirmOne = document.querySelector("#confirmOne");
@@ -172,6 +176,12 @@
       confirmOne.querySelector("[data-confirm]").onclick = () => {
         const name = pendingName;
         blacklist = blacklist.filter((user) => user.name !== name);
+        if (name === sessionStorage.getItem("luma-demo-blocked-name")) {
+          sessionStorage.setItem("luma-demo-friend-state", sessionStorage.getItem("luma-demo-friend-before-block") || "never");
+          sessionStorage.setItem("luma-demo-last-unblocked-name", name);
+          sessionStorage.removeItem("luma-demo-friend-before-block");
+          sessionStorage.removeItem("luma-demo-blocked-name");
+        }
         closeConfirm();
         render();
         Luma.toast(`已将 ${name} 移出黑名单`);

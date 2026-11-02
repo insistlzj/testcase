@@ -1,0 +1,271 @@
+{
+  "schemaVersion": "1.0",
+  "项目名称": "Luma Live",
+  "项目目录": "liveshow-proto",
+  "任务标识": "liveshow-full-261009-010-admin",
+  "生成策略": "current-evidence-only",
+  "历史策略": "不读取不比较",
+  "任务工作目录": "work/liveshow-full-261009-010/admin",
+  "目标范围": {
+    "端名": "管理后台",
+    "模块名称": "全部模块"
+  },
+  "MainBasis基线": {
+    "路径": "work/liveshow-proto-mainbasis/latest.json",
+    "SHA-256": "4f8bf635d3f9b52e94814d7ac20cdc2fad9d634ffd0d09d26152a357dafddc6a"
+  },
+  "当前业务规则清单": "work/liveshow-full-261009-010/admin/business-rule-catalog.json",
+  "需求覆盖清单": "work/liveshow-full-261009-010/admin/requirement-coverage.json",
+  "独立场景库": "work/liveshow-full-261009-010/admin/independent-scenario-library.json",
+  "状态转换基线": "work/liveshow-full-261009-010/admin/state-transition-baseline.json",
+  "生成脚本": "work/liveshow-full-261009-010/assemble-end-artifacts.mjs",
+  "当前候选用例": "work/liveshow-full-261009-010/admin/current-testcase-candidate.json",
+  "最终用例JSON": "work/liveshow-full-261009-010/admin/final-testcases.json",
+  "输入文件": [
+    {
+      "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+      "角色": "当前业务证据",
+      "SHA-256": "ae65c712ffa9e7ee7b08849ff3082a963278fe3cbebaf400b097f565ad09fcb3",
+      "允许定义业务规则": true,
+      "内容类型": "统一需求文档"
+    },
+    {
+      "路径": "liveshow-proto/MainBasis/需求待确认清单.md",
+      "角色": "风险与缺口",
+      "SHA-256": "af4ff6c5182d2cce9702f16c2175644d72c9201915c262db713fc25e1ccb4a3b",
+      "允许定义业务规则": false,
+      "内容类型": "需求待确认清单"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/business-rule-catalog.json",
+      "角色": "本次派生产物",
+      "SHA-256": "1f8e2289e101af027f2133527c18e25e0b0893ebc63486ae45e8c7fb6e72156a",
+      "允许定义业务规则": true,
+      "内容类型": "业务规则清单"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/independent-scenario-library.json",
+      "角色": "本次派生产物",
+      "SHA-256": "ce871824b356701cb0dfa8cb0c886aa10ced13ac71dca4453119287f2455aa5b",
+      "允许定义业务规则": false,
+      "内容类型": "独立场景库"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/requirement-units.json",
+      "角色": "本次派生产物",
+      "SHA-256": "61887d2acfe19db0d1013974ce5f5c3cdb28e7b474d95c7597fb48d84e36b3b4",
+      "允许定义业务规则": false,
+      "内容类型": "批次范围"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/requirement-coverage.json",
+      "角色": "本次派生产物",
+      "SHA-256": "6901cf99ecfd943d0f7bf0111bb7dc85c34adca93a54f36d76e4559e78c1cbdc",
+      "允许定义业务规则": false,
+      "内容类型": "需求覆盖清单"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/state-transition-baseline.json",
+      "角色": "本次派生产物",
+      "SHA-256": "e73066c6c1ff1812e3f47aa4eba5de1a07dc6ed61b98698b8c85ef341c0a443f",
+      "允许定义业务规则": false,
+      "内容类型": "状态转换基线"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/evidence-atom-index.json",
+      "角色": "本次派生产物",
+      "SHA-256": "1008db6cc8b2e5e5dc88d2ed08760dd4f79009d0ac97a530a4aa055030a3e701",
+      "允许定义业务规则": false,
+      "内容类型": "证据原子索引"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/coverage-matrix.json",
+      "角色": "本次派生产物",
+      "SHA-256": "35ad812d0181b1bde66df0941b18c85a6186223b3ef4e1e47c29fab5638b8807",
+      "允许定义业务规则": false,
+      "内容类型": "规则覆盖清单"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/semantic-dedup-review.json",
+      "角色": "本次派生产物",
+      "SHA-256": "1944581337ead4675114ef9363f9263a458a4dfd9b74dc1c9f7fe39896c9a3c3",
+      "允许定义业务规则": false,
+      "内容类型": "语义去重复核"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/current-testcase-candidate.json",
+      "角色": "本次派生产物",
+      "SHA-256": "ea1a71256236b864e63285633e0fd11fac80fac55e06eb29556f66d74b51b2d4",
+      "允许定义业务规则": false,
+      "内容类型": "当前候选用例"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/final-testcases.json",
+      "角色": "本次派生产物",
+      "SHA-256": "ea1a71256236b864e63285633e0fd11fac80fac55e06eb29556f66d74b51b2d4",
+      "允许定义业务规则": false,
+      "内容类型": "最终用例JSON"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/global-evidence-scan-result.json",
+      "角色": "本次派生产物",
+      "SHA-256": "b11dcd8a8fc43eeda0de38e5bafee1b7bc279995649ef9d7304e2bc8642783d1",
+      "允许定义业务规则": false,
+      "内容类型": "全局扫描报告"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/prototype-context-sync-result.json",
+      "角色": "本次派生产物",
+      "SHA-256": "980b7a2cf9465602e5d32a8d8683617664d59da7b7354a657b3ac882bf1e2a5d",
+      "允许定义业务规则": false,
+      "内容类型": "需求同步报告"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/mainbasis-discovery-preview.json",
+      "角色": "本次派生产物",
+      "SHA-256": "7ac35aa849b018e1e315c87eb0a9ab8a98928a8c32a4aa69f94c50157946b330",
+      "允许定义业务规则": false,
+      "内容类型": "MainBasis场景发现预览"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/admin/admin-candidate-filtered.json",
+      "角色": "本次派生产物",
+      "SHA-256": "d69649fbe1f4e40edbd4a492ac7582c77cb96b83550c2437b355fb59b274c7d6",
+      "允许定义业务规则": false,
+      "内容类型": "质量门禁过滤候选"
+    },
+    {
+      "路径": "AGENTS.md",
+      "角色": "执行工具",
+      "SHA-256": "6dd8f0e962e8a76bb49fa74250370d1112b0612008ced85f163984b418810a01",
+      "允许定义业务规则": false,
+      "内容类型": "AGENTS.md"
+    },
+    {
+      "路径": "Cem Kaner.txt",
+      "角色": "执行工具",
+      "SHA-256": "0a761d4afccc2e59cddfeb241ab14136fd31f24eaedabeae445d45772b22c081",
+      "允许定义业务规则": false,
+      "内容类型": "Cem Kaner.txt"
+    },
+    {
+      "路径": "scripts/mainbasis.mjs",
+      "角色": "执行工具",
+      "SHA-256": "2d5b73042d8a621ff26e68d901e171feb7c4dd0e63c57c4d4e3dd31c75cd7a02",
+      "允许定义业务规则": false,
+      "内容类型": "mainbasis.mjs"
+    },
+    {
+      "路径": "scripts/requirement-traceability.mjs",
+      "角色": "执行工具",
+      "SHA-256": "8f02a3816c323b228ce03ba7e0546bf240002b7c92ec903aaea5137ae1407eaa",
+      "允许定义业务规则": false,
+      "内容类型": "requirement-traceability.mjs"
+    },
+    {
+      "路径": "scripts/testcase-design.mjs",
+      "角色": "执行工具",
+      "SHA-256": "4204edf8b27b7759ac06cdf83139e430b8b93efa17f7d61fc42b46ab975ad6d9",
+      "允许定义业务规则": false,
+      "内容类型": "testcase-design.mjs"
+    },
+    {
+      "路径": "scripts/scenario-design.mjs",
+      "角色": "执行工具",
+      "SHA-256": "06860af7b81e9c33f6344be4b88e1bab44dfd1b7a89fc37b21d8757d5337ab65",
+      "允许定义业务规则": false,
+      "内容类型": "scenario-design.mjs"
+    },
+    {
+      "路径": "scripts/scope-scenario-design.mjs",
+      "角色": "执行工具",
+      "SHA-256": "ac42c65279d87c1c1e9ae9a9ef9aa372555c66b7aecd857629cfe9809098dd91",
+      "允许定义业务规则": false,
+      "内容类型": "scope-scenario-design.mjs"
+    },
+    {
+      "路径": "scripts/evidence-discovery.mjs",
+      "角色": "执行工具",
+      "SHA-256": "38e7ba5825783bc7b1658ad3ec6f427eebdbda07551682790678a8a9b0202cf6",
+      "允许定义业务规则": false,
+      "内容类型": "evidence-discovery.mjs"
+    },
+    {
+      "路径": "scripts/validate-generation-input.mjs",
+      "角色": "执行工具",
+      "SHA-256": "9ca45d50d8fab554d9b420949800a695433cf930818f6c27f9fb4a27d35ba31b",
+      "允许定义业务规则": false,
+      "内容类型": "validate-generation-input.mjs"
+    },
+    {
+      "路径": "scripts/validate-testcase-json.mjs",
+      "角色": "执行工具",
+      "SHA-256": "ba7b7693760aba7883988e805fb392d317992825e70b64b0ba7aa1e0d3634a2e",
+      "允许定义业务规则": false,
+      "内容类型": "validate-testcase-json.mjs"
+    },
+    {
+      "路径": "scripts/validate-testcase-delivery.mjs",
+      "角色": "执行工具",
+      "SHA-256": "116d58f809d2e25c9438a512f6fcaf1cafe0febe108fe4a92b57bbd16b90887d",
+      "允许定义业务规则": false,
+      "内容类型": "validate-testcase-delivery.mjs"
+    },
+    {
+      "路径": "scripts/pipeline-metrics.mjs",
+      "角色": "执行工具",
+      "SHA-256": "2bed5f8e03dfa78a8b5a77b05a644e89e9b17840f1e3537546d44351848de95c",
+      "允许定义业务规则": false,
+      "内容类型": "pipeline-metrics.mjs"
+    },
+    {
+      "路径": "scripts/build-testcase-workbook.mjs",
+      "角色": "执行工具",
+      "SHA-256": "b1d6c9520706a0d9e7b5d996e42763d83f171891ec2e3051f7609b005ba7e987",
+      "允许定义业务规则": false,
+      "内容类型": "build-testcase-workbook.mjs"
+    },
+    {
+      "路径": "scripts/workbook-candidates.mjs",
+      "角色": "执行工具",
+      "SHA-256": "e0f5dba4f3499d883835f5042d48420afef73154fbed061bda1e5293ca60f2ce",
+      "允许定义业务规则": false,
+      "内容类型": "workbook-candidates.mjs"
+    },
+    {
+      "路径": "scripts/prototype-directory.mjs",
+      "角色": "执行工具",
+      "SHA-256": "1ae51fb9a1252f2040d6ba24cbd37dcdb79a437c00ea880078950f8dcd0e0e5d",
+      "允许定义业务规则": false,
+      "内容类型": "prototype-directory.mjs"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/build-mainbasis-scenarios.mjs",
+      "角色": "执行工具",
+      "SHA-256": "83dd265604e75bda1cf4003690dd4850cb5e1b4c8dcdb1238cbf46f8294dcb69",
+      "允许定义业务规则": false,
+      "内容类型": "build-mainbasis-scenarios.mjs"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/build-case-candidates.mjs",
+      "角色": "执行工具",
+      "SHA-256": "779db2c2482ea1dae6964378f880d5c07231f49069390477832465c2908b9ee3",
+      "允许定义业务规则": false,
+      "内容类型": "build-case-candidates.mjs"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/filter-case-candidates.mjs",
+      "角色": "执行工具",
+      "SHA-256": "2ca7986ec74553a9f34948ef7d5d1613e1a0ca2e30bbc0aff112d52ff7fb1225",
+      "允许定义业务规则": false,
+      "内容类型": "filter-case-candidates.mjs"
+    },
+    {
+      "路径": "work/liveshow-full-261009-010/assemble-end-artifacts.mjs",
+      "角色": "执行工具",
+      "SHA-256": "970655c13f6bf49b7ad2de33db52a104f3813dfc1f97f4a0f4afafb188b6c0f7",
+      "允许定义业务规则": false,
+      "内容类型": "MainBasis场景整理脚本"
+    }
+  ]
+}

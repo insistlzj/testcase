@@ -60,10 +60,11 @@
         pending: "待审核",
         approved: "已通过",
         rejected: "已驳回",
+        invalid: "已失效",
       };
       const params = new URLSearchParams(location.search);
       const requestedReturnTab = params.get("tab");
-      const returnTab = ["approved", "rejected"].includes(requestedReturnTab)
+      const returnTab = ["approved", "rejected", "invalid"].includes(requestedReturnTab)
         ? requestedReturnTab
         : requestedReturnTab === "processed"
           ? "approved"
@@ -88,10 +89,18 @@
           status: selected.status,
           handledAt: selected.handledAt,
           rejectionReason: selected.rejectionReason || "",
+          invalidReason: selected.invalidReason || "",
         };
         sessionStorage.setItem(storageKey, JSON.stringify(saved));
       }
       function handleReview(result, rejectionReason = "") {
+        try {
+          Object.assign(selected, JSON.parse(sessionStorage.getItem(storageKey) || "{}")[selected.id] || {});
+        } catch (error) {}
+        if (selected.status !== "pending") {
+          renderDetail();
+          return Luma.toast("申请已处理，不可重复审核");
+        }
         const wasLive = selected.live;
         selected.status = result;
         if (result === "approved") selected.live = false;
@@ -127,13 +136,15 @@
               ><b>${LUMA_FORMAT.dateTime(selected.appliedAt)}</b>
             </div>
             ${selected.handledAt
-              ? `<div class="guild-detail-item"><span>处理时间</span><b>${LUMA_FORMAT.dateTime(selected.handledAt)}</b></div><div class="guild-detail-item"><span>处理结果</span><b>${labels[selected.status]}</b></div>`
+              ? `<div class="guild-detail-item"><span>${selected.status === "invalid" ? "失效时间" : "处理时间"}</span><b>${LUMA_FORMAT.dateTime(selected.handledAt)}</b></div><div class="guild-detail-item"><span>处理结果</span><b>${labels[selected.status]}</b></div>`
               : ""}
           </div>
           <div class="guild-detail-note">退会原因：${selected.reason}</div>
           ${selected.status === "rejected"
             ? `<div class="guild-detail-warning">驳回理由：${selected.rejectionReason || "未填写"}</div>`
-            : ""}`;
+            : selected.status === "invalid"
+              ? `<div class="guild-detail-warning">失效原因：${selected.invalidReason || "主播已被公会移除"}</div>`
+              : ""}`;
         reviewActions.innerHTML =
           selected.status === "pending"
             ? '<button class="review-reject" type="button" data-result="rejected">驳回</button><button class="review-approve" type="button" data-result="approved">通过</button>'

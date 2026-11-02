@@ -141,6 +141,44 @@
       .report-text::placeholder {
         color: var(--g4);
       }
+      .evidence-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .evidence-item,
+      .evidence-add {
+        aspect-ratio: 1;
+        border: 1px dashed var(--g5);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: var(--g7);
+        color: var(--g3);
+        font-size: 12px;
+      }
+      .evidence-item {
+        position: relative;
+        background: var(--g6);
+      }
+      .evidence-item button {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--g2);
+        color: var(--g7);
+        cursor: pointer;
+      }
+      .evidence-add {
+        cursor: pointer;
+      }
+      .evidence-add input {
+        display: none;
+      }
       .report-actions {
         position: fixed;
         bottom: 0;
@@ -183,7 +221,7 @@
     <main class="report-page">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="report-header">
-        <a class="report-back" href="live-room.html" aria-label="返回直播间"
+        <a class="report-back" id="reportBack" href="live-room.html" aria-label="返回来源页"
           >‹</a
         >
         <h1>举报用户</h1>
@@ -203,10 +241,14 @@
             maxlength="200"
             placeholder="请填写补充说明（选填）"
           ></textarea>
+          <span class="form-label">上传凭证（选填，最多3个）</span>
+          <div class="evidence-grid" id="evidenceGrid">
+            <label class="evidence-add" id="evidenceAdd">+ 图片/视频<input id="evidenceInput" type="file" accept="image/*,video/*" multiple /></label>
+          </div>
         </form>
       </section>
       <footer class="report-actions">
-        <a href="live-room.html">取消</a
+        <a id="cancelReport" href="live-room.html">取消</a
         ><button type="submit" form="reportForm" disabled>提交</button>
       </footer>
     </main>
@@ -214,13 +256,22 @@
       const room = LUMA_MOCK.liveRoom;
       const params = new URLSearchParams(location.search);
       const userName = params.get("name") || "Andi";
+      const userId = params.get("id") || "88231007";
+      const requestedReturn = params.get("return") || "";
+      const fixedReturns = ["live-room.html", "live-room-host.html", "live-room-host-password.html", "live-room-cohost-active.html", "../social/user-home.html", "../social/chat-settings.html"];
+      const returnTo = fixedReturns.includes(requestedReturn) || /^\.\.\/social\/(?:host-home\.html\?host|chat-settings\.html\?peer)=[a-z0-9-]+$/i.test(requestedReturn) ? requestedReturn : "live-room.html";
       const reasonList = document.querySelector("#reasonList");
       const submit = document.querySelector('[type="submit"]');
+      const evidenceGrid = document.querySelector("#evidenceGrid");
+      const evidenceInput = document.querySelector("#evidenceInput");
+      let evidenceFiles = [];
+      document.querySelector("#reportBack").href = returnTo;
+      document.querySelector("#cancelReport").href = returnTo;
       document.querySelector("[data-user-name]").textContent = userName;
       document.querySelector("[data-user-avatar]").textContent = userName
         .charAt(0)
         .toUpperCase();
-      document.querySelector("[data-user-meta]").textContent = "ID 88231007";
+      document.querySelector("[data-user-meta]").textContent = "ID " + userId;
       reasonList.innerHTML = room.reportReasons
         .map(
           (reason) =>
@@ -234,6 +285,27 @@
       reasonList.addEventListener("change", () => {
         submit.disabled = !reasonList.querySelector("input:checked");
       });
+      function renderEvidence() {
+        evidenceGrid.querySelectorAll(".evidence-item").forEach((item) => item.remove());
+        evidenceFiles.forEach((file, index) => {
+          document.querySelector("#evidenceAdd").insertAdjacentHTML("beforebegin", `<div class="evidence-item"><span>${file.type.startsWith("video/") ? "视频" : "图片"} ${index + 1}</span><button type="button" data-remove-evidence="${index}" aria-label="删除凭证">×</button></div>`);
+        });
+        document.querySelector("#evidenceAdd").classList.toggle("state-hide", evidenceFiles.length >= 3);
+      }
+      evidenceInput.onchange = () => {
+        const files = [...evidenceInput.files].filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
+        const remaining = 3 - evidenceFiles.length;
+        if (files.length > remaining) Luma.toast("最多上传3个图片或视频");
+        evidenceFiles.push(...files.slice(0, remaining));
+        evidenceInput.value = "";
+        renderEvidence();
+      };
+      evidenceGrid.onclick = (event) => {
+        const button = event.target.closest("[data-remove-evidence]");
+        if (!button) return;
+        evidenceFiles.splice(Number(button.dataset.removeEvidence), 1);
+        renderEvidence();
+      };
       document
         .querySelector("#reportForm")
         .addEventListener("submit", (event) => {
@@ -241,7 +313,7 @@
           if (submit.disabled) return;
           Luma.toast("举报已提交");
           setTimeout(() => {
-            location.href = "live-room.html";
+            location.href = returnTo;
           }, 650);
         });
     </script>

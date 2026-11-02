@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>开播提醒 · 消息 · Luma Live</title>
+    <script src="../../../assets/tailwind.js"></script>
+    <script src="../../../assets/tokens.js"></script>
+    <link rel="stylesheet" href="../../../assets/common.css" />
+    <script src="../../../assets/common.js"></script>
+    <script src="../../../assets/mock.js"></script>
+    <style>
+      .screen { padding-bottom: 34px; }
+      .nav a { position: absolute; left: 16px; color: var(--g2); font-size: 24px; line-height: 1; text-decoration: none; }
+      .notices { margin-top: 12px; background: var(--g7); }
+      .notice { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border-bottom: 1px solid var(--g6); color: var(--g1); text-decoration: none; }
+      .notice .avatar { width: 46px; height: 46px; flex: none; }
+      .copy { min-width: 0; flex: 1; }
+      .copy b, .copy span { display: block; }
+      .copy b { font-size: 15px; }
+      .copy span { margin-top: 5px; color: var(--g3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .side { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; white-space: nowrap; }
+      .side time { color: var(--g4); font-size: 11px; }
+      .side small { color: var(--g4); font-size: 12px; }
+      .side .live { color: var(--success); }
+    </style>
+  </head>
+  <body>
+    <main class="screen">
+      <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
+      <header class="nav"><a id="backLink" href="message-center.html" aria-label="返回">‹</a>开播提醒</header>
+      <section class="notices" id="notices" aria-label="开播提醒列表"></section>
+    </main>
+    <div class="homebar"><i></i></div>
+    <script>
+      Luma.markMessageRead("live");
+      backLink.href = Luma.messageHref("message-center.html");
+      const notices = document.querySelector("#notices");
+      [...window.LUMA_MOCK.liveNotifications].sort((a, b) => b.time.localeCompare(a.time)).forEach((item) => {
+        const row = document.createElement("a");
+        row.className = "notice";
+        row.href = Luma.messageHref(item.live
+          ? `../live/live-room.html?host=${encodeURIComponent(item.hostKey)}&session=${encodeURIComponent(item.sessionId)}`
+          : `host-home.html?host=${encodeURIComponent(item.hostKey)}&from=live`);
+        row.innerHTML = '<i class="avatar"></i><span class="copy"><b></b><span></span></span><span class="side"><time></time><small></small></span>';
+        row.querySelector(".avatar").textContent = item.avatar;
+        row.querySelector("b").textContent = `${item.name} 开播了`;
+        row.querySelector(".copy span").textContent = item.title;
+        row.querySelector("time").textContent = LUMA_FORMAT.dateTime(item.time);
+        row.querySelector("small").textContent = item.live ? "直播中 ›" : "已结束 ›";
+        row.querySelector("small").classList.toggle("live", item.live);
+        notices.append(row);
+      });
+    </script>
+  </body>
+</html>

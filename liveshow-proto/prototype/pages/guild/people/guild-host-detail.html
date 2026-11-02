@@ -61,14 +61,6 @@
                   <path d="M12 9v4M12 16h.01"></path></svg></span
               ><b>违规记录</b></a
             >
-            <a id="shareRecordsLink" href="../data/guild-share-ledger.html"
-              ><span class="guild-record-entry-icon" aria-hidden="true"
-                ><svg viewBox="0 0 24 24">
-                  <path
-                    d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"
-                  ></path></svg></span
-              ><b>主播分成</b></a
-            >
           </nav>
         </section>
 
@@ -175,7 +167,13 @@
       const violations = dataModel
         .getViolations(rangeStart, rangeEnd)
         .filter((record) => record.hostId === host.id);
-      const platformPermission = host.platformPermission !== false;
+      const hostLockDemoKey = "luma-guild-host-lock-demo";
+      const hostLockDemoStorage = Luma.storage("session");
+      let platformPermission = (() => {
+        const next = hostLockDemoStorage.getItem(hostLockDemoKey) !== "locked";
+        hostLockDemoStorage.setItem(hostLockDemoKey, next ? "locked" : "normal");
+        return !next;
+      })();
       const fromRoster = ["roster", "members"].includes(params.get("from"));
       const isDeparted = params.get("state") === "departed";
       let guildPermission = !isFormerHost && host.guildPermission !== false;
@@ -449,16 +447,9 @@
         rangeEnd,
         shortcut: "custom",
       });
-      const shareQuery = new URLSearchParams({
-        members: host.id,
-        hostId: host.id,
-        from: "host-detail",
-        shortcut: "thisMonth",
-      });
       fullDataLink.href = `../data/guild-host-summary.html?${dataQuery}`;
       liveRecordsLink.href = `../data/guild-host-data.html?${liveQuery}`;
       violationRecordsLink.href = `../data/guild-all-violations.html?${violationQuery}`;
-      shareRecordsLink.href = `../data/guild-share-ledger.html?${shareQuery}`;
       if (fromRoster) {
         backLink.href = "guild-member-list.html";
         backLink.setAttribute("aria-label", "返回主播列表");
@@ -520,6 +511,20 @@
           removalStorageKey,
           JSON.stringify([...new Set([...removedIds, host.id])]),
         );
+        const leaveStorageKey = "luma-guild-leave-review-results-v1";
+        const leaveApplication = LUMA_MOCK.guildPortal.leaveApplications.find(
+          (item) => item.id === host.id && item.status === "pending",
+        );
+        if (leaveApplication) {
+          let saved = {};
+          try {
+            saved = JSON.parse(sessionStorage.getItem(leaveStorageKey) || "{}");
+          } catch (error) {}
+          if (!saved[host.id] || saved[host.id].status === "pending") {
+            saved[host.id] = { status: "invalid", handledAt: new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta", hour12: false }), invalidReason: "主播已被公会移除" };
+            sessionStorage.setItem(leaveStorageKey, JSON.stringify(saved));
+          }
+        }
         appendOperation("移除公会", "在会 → 已移除", "公会主动移除");
         confirmAction.disabled = true;
         Luma.toast("主播已移除");
@@ -541,6 +546,7 @@
       renderDataSummary();
       renderPermission();
       managementButton.hidden = isDeparted;
+      if (!isDeparted && !platformPermission) openManagement();
       hostShortcuts.classList.toggle("is-readonly", isDeparted);
       renderCertification();
       renderEventTimeline();

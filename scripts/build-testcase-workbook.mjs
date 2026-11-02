@@ -5,6 +5,9 @@ import { execFileSync } from "node:child_process";
 import { SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 import { finishStage, startStage } from "./pipeline-metrics.mjs";
 import { validateTestcaseDelivery, validateWorkbookExportPaths, authorizeWorkbookExport, saveNewWorkbook } from "./validate-testcase-delivery.mjs";
+import { writeCandidateSheet, verifyCandidateSheet, preparationDraftRows, preparationDraftHeaders } from './workbook-candidates.mjs';
+import { fingerprint } from './requirement-traceability.mjs';
+import { buildExecutionScenarios, executionScenarioMap, writeExecutionScenarios, verifyExecutionScenarios } from './execution-scenarios.mjs';
 
 const root = path.resolve(import.meta.dirname, "..");
 const flags = process.argv.slice(5);
@@ -26,7 +29,7 @@ const headerFormat = {
   borders: { preset: "all", style: "thin", color: "#FFFFFF" },
 };
 
-const caseHeaders = ["序号", "用例编号", "功能模块", "功能结构", "用例类型", "优先级", "用例描述", "验证用例子项", "前置条件", "操作步骤", "预期结果", "流程编号", "测试结果", "测试人员", "备注"];
+const caseHeaders = ["序号", "用例编号", "功能模块", "功能结构", "用例类型", "优先级", "用例描述", "验证用例子项", "前置条件", "操作步骤", "预期结果", "流程编号", "测试结果", "测试人员", "备注", "说明", "执行场景编号"];
 const pendingHeaders = ["问题编号", "需求组编号", "父问题编号", "追问触发条件", "阻塞等级", "功能模块", "具体场景", "问题分类", "待决策问题", "可选方案", "测试建议", "产品结论", "结论补充", "已知依据", "影响范围", "已有用例编号", "确认后待补用例", "负责人", "期望确认时间", "确认状态"];
 
 const listText = (value, letters = false) => Array.isArray(value)
@@ -35,6 +38,7 @@ const listText = (value, letters = false) => Array.isArray(value)
 
 function toRows(items, headers, letterField = "") {
   return items.map((item) => headers.map((header) => {
+    if (header === '说明') return '正式用例；执行状态见“测试结果”列。';
     if (header === "预期结果" && item[header]?.length === 1) return item[header][0];
     return Array.isArray(item[header]) ? listText(item[header], header === letterField) : item[header] ?? "";
   }));
@@ -62,10 +66,10 @@ function setRowHeights(sheet, rows, widths, columnCount) {
 }
 
 function styleDataSheet(sheet, headers, rows, widths, tableName) {
-  const lastRow = rows.length + 1;
+  const lastRow = Math.max(2, rows.length + 1);
   const lastColumn = String.fromCharCode(64 + headers.length);
   const used = sheet.getRange(`A1:${lastColumn}${lastRow}`);
-  used.values = [headers, ...rows];
+  sheet.getRange(`A1:${lastColumn}${rows.length+1}`).values = [headers, ...rows];
   used.format = {
     font: { name: font, size: 10, color: "#111827" },
     verticalAlignment: "center",
@@ -100,14 +104,31 @@ const checkedInput = verifyOnly
   ? await validateTestcaseDelivery(taskDir,root,{phase:'final'})
   : await authorizeWorkbookExport(taskDir,root,sourcePath,outputPath,exportOptions);
 const manifest = JSON.parse(await fs.readFile(path.join(taskDir,'generation-input-manifest.json'),'utf8'));
+if(!verifyOnly){
+  const executionTool=manifest.输入文件.find(e=>e.路径==='scripts/execution-scenarios.mjs');
+  const executionHash=crypto.createHash('sha256').update(await fs.readFile(path.join(root,'scripts/execution-scenarios.mjs'))).digest('hex');
+  if(executionTool?.角色!=='执行工具' || executionTool['SHA-256']!==executionHash)throw new Error('导出前须登记当前执行场景模块为执行工具');
+}
 if (path.resolve(root,manifest.最终用例JSON || manifest.最终JSON) !== sourcePath) throw new Error('检查源必须为当前登记的最终JSON');
 const checkedSourceHash = checkedInput.候选SHA256 || crypto.createHash('sha256').update(await fs.readFile(sourcePath)).digest('hex');
 if (crypto.createHash('sha256').update(sourceText).digest('hex') !== checkedSourceHash) throw new Error('导出内容与刚通过校验的候选不一致');
 
 const inputCount = source.测试用例.length + source.需求待确认.length;
-const caseRows = toRows(source.测试用例, caseHeaders);
+const executionScenes = buildExecutionScenarios(source.测试用例);
+const sceneMap = executionScenarioMap(executionScenes);
+const caseRows = toRows(source.测试用例, caseHeaders).map((row,index)=>{row[16]=sceneMap.get(source.测试用例[index].用例编号);return row;});
+const candidateView = checkedInput.需求覆盖?.候选视图;
+const candidateViewHash = fingerprint(candidateView || null);
+const semanticEntry=manifest.输入文件.find(entry=>entry.路径===path.relative(root,path.join(taskDir,'semantic-scenario-designs.json')));
+let draftRows=[];
+if(semanticEntry){
+  if(semanticEntry.角色!=='本次派生产物'||semanticEntry.允许定义业务规则!==false)throw new Error('待准备设计必须登记为非业务来源的本次派生产物');
+  const bytes=await fs.readFile(path.resolve(root,semanticEntry.路径));
+  if(crypto.createHash('sha256').update(bytes).digest('hex')!==semanticEntry['SHA-256'])throw new Error('待准备设计哈希已变化');
+  draftRows=preparationDraftRows(JSON.parse(bytes));
+}
 const pendingRows = toRows(source.需求待确认, pendingHeaders, "可选方案");
-const caseLastRow = caseRows.length + 1, pendingLastRow = pendingRows.length + 1;
+const caseLastRow = caseRows.length + 1, pendingLastRow = Math.max(2,pendingRows.length + 1);
 if (!verifyOnly) {
 await startStage(taskDir, "xlsx-build", { 输入数量: inputCount });
 const workbook = Workbook.create();
@@ -115,7 +136,7 @@ const overview = workbook.worksheets.add("产品决策概览");
 const casesSheet = workbook.worksheets.add("功能测试用例");
 const pendingSheet = workbook.worksheets.add("需求待确认");
 
-styleDataSheet(casesSheet, caseHeaders, caseRows, [7, 13, 12, 24, 12, 8, 27, 20, 30, 32, 38, 18, 10, 12, 42], "LiveCasesTable");
+styleDataSheet(casesSheet, caseHeaders, caseRows, [7, 13, 12, 24, 12, 8, 27, 20, 30, 32, 38, 18, 10, 12, 42, 36, 23], "LiveCasesTable");
 styleDataSheet(pendingSheet, pendingHeaders, pendingRows, [12, 13, 13, 20, 11, 12, 28, 18, 34, 45, 36, 12, 24, 34, 30, 20, 30, 12, 21, 12], "LivePendingTable");
 pendingSheet.freezePanes.freezeColumns(3);
 
@@ -131,7 +152,7 @@ pendingSheet.getRange(`L2:M${pendingLastRow}`).format.fill = "#FFF4CC";
 pendingSheet.getRange(`L2:M${pendingLastRow}`).format.borders = border;
 
 overview.getRange("A1").values = [[`${path.basename(outputPath, ".xlsx")} 产品决策概览`]];
-overview.getRange("A2").values = [[exportOptions.stage ? "阶段性产物；本轮交付尚未完成" : `覆盖性质：${checkedInput.需求覆盖?.交付性质 || '见交付检查'}；问题数量由下表汇总`]];
+overview.getRange("A2").values = [[exportOptions.stage ? "阶段性产物；本轮交付尚未完成" : checkedInput.设计覆盖?.状态==='通过' ? '完整设计交付；环境待准备单独列示，全部用例未测，不表示执行覆盖完成' : `覆盖性质：${checkedInput.需求覆盖?.交付性质 || '见交付检查'}；问题数量由下表汇总`]];
 overview.getRange("A4:B10").values = [
   ["状态", "数量"], ["问题总数", null], ["当前可回答", null], ["待前置结论", null],
   ["确认中", null], ["已确认", null], ["无需处理", null],
@@ -163,6 +184,27 @@ for (const [column, width] of [["A", 22], ["B", 12], ["C", 4], ["D", 18], ["E", 
 overview.getRange("1:1").format.rowHeight = 30;
 overview.showGridLines = false;
 overview.freezePanes.freezeRows(3);
+writeCandidateSheet(workbook,candidateView,caseRows.length,pendingRows.length);
+writeExecutionScenarios(workbook,source.测试用例,executionScenes);
+if(draftRows.length){
+  const drafts=workbook.worksheets.add('待准备用例设计');
+  styleDataSheet(drafts,preparationDraftHeaders,draftRows,[31,28,24,13,12,34,8,32,44,38,38,34,42,42,42,16,10,18],'PreparationDraftsTable');
+  drafts.freezePanes.freezeColumns(3);
+  drafts.getRange(`P2:Q${draftRows.length+1}`).format.fill='#FFF4CC';
+  overview.getRange('A27:D28').values=[['环境待准备用例设计',draftRows.length,'',''],['说明','待准备用例已完成设计，执行环境尚未就绪，不计入可执行覆盖。','','']];
+  overview.getRange('E27:F27').values=[['执行状态','未测']];
+  overview.getRange('B27').formulas=[[`=COUNTA('待准备用例设计'!A2:A${draftRows.length+1})`]];
+  overview.getRange('B28:H28').merge();overview.getRange('A27:H28').format.wrapText=true;
+  overview.getRange('28:28').format.rowHeight=42;
+  if(candidateView?.记录.length && candidateView.记录.every(r=>r.当前状态==='生成待准备')){
+    overview.getRange('A14').values=[['待准备分支引用']];
+    overview.getRange('A18').values=[['同一设计可能关联多处需求，分支引用数不等于用例数；独立待准备设计数量见下方。所有设计均为未测。']];
+  }
+}
+overview.getRange('A13').values=[['独立验证点']];
+overview.getRange('A20:B23').values=[['执行口径','数量'],['执行场景',executionScenes.length],['独立验证点',caseRows.length],['多检查点场景',executionScenes.filter(s=>s.检查点.length>1).length]];
+overview.getRange('A25:H25').merge();overview.getRange('A25').values=[['从执行场景准备一次数据并操作；按原表执行场景编号筛选，逐检查点记录结果。数量不表示完整需求覆盖。']];overview.getRange('25:25').format.rowHeight=46;overview.getRange('A25:H25').format.wrapText=true;
+workbook.recalculate();
 
 const xlsx = await SpreadsheetFile.exportXlsx(workbook);
 // The artifact API has no documented column visibility setter; preserve the package and set only native Excel column flags.
@@ -174,17 +216,25 @@ await saveNewWorkbook({ async save(file) {
   const current = await authorizeWorkbookExport(taskDir,root,sourcePath,outputPath,exportOptions);
   const currentHash = current.候选SHA256 || crypto.createHash('sha256').update(await fs.readFile(sourcePath)).digest('hex');
   if (currentHash !== checkedSourceHash) throw new Error('导出期间候选发生变化，须重建受影响工作簿');
+  if (fingerprint(current.需求覆盖?.候选视图 || null) !== candidateViewHash) throw new Error('导出期间覆盖记录或候选视图变化');
 });
 await finishStage(taskDir, "xlsx-build", { 输入数量: inputCount, 输出数量: 1, 复用数量: 0 });
 }
 
 await startStage(taskDir, "xlsx-verify", { 输入数量: 1 });
 const saved = await SpreadsheetFile.importXlsx(await fs.readFile(outputPath));
+const hasCandidateSheet = await verifyCandidateSheet(saved,candidateView,caseRows.length,pendingRows.length,{allowLegacy:verifyOnly,preparationDrafts:draftRows.length>0});
+let hasExecutionScenes = false;
+try { saved.worksheets.getItem('执行场景'); hasExecutionScenes = true; } catch {}
+if(!verifyOnly && !hasExecutionScenes)throw new Error('新导出必须包含执行场景');
+const executionVerification = hasExecutionScenes ? verifyExecutionScenarios(saved,source.测试用例,executionScenes) : null;
+const caseColumn = hasExecutionScenes ? 'Q' : hasCandidateSheet ? 'P' : 'O';
+const caseColumnCount = hasExecutionScenes ? 17 : hasCandidateSheet ? 16 : 15;
 const inspections = [];
 for (const request of [
   { kind: "workbook,sheet,table", maxChars: 8000, tableMaxRows: 3, tableMaxCols: 6, tableMaxCellChars: 80 },
-  { kind: "table", range: "功能测试用例!A1:O6", include: "values,formulas", tableMaxRows: 6, tableMaxCols: 15, maxChars: 12000 },
-  { kind: "table", range: `功能测试用例!A${caseLastRow - 3}:O${caseLastRow}`, include: "values,formulas", tableMaxRows: 4, tableMaxCols: 15, maxChars: 12000 },
+  { kind: "table", range: `功能测试用例!A1:${caseColumn}${Math.min(6,caseLastRow)}`, include: "values,formulas", tableMaxRows: 6, tableMaxCols: caseColumnCount, maxChars: 12000 },
+  { kind: "table", range: `功能测试用例!A${Math.max(1,caseLastRow - 3)}:${caseColumn}${caseLastRow}`, include: "values,formulas", tableMaxRows: 4, tableMaxCols: caseColumnCount, maxChars: 12000 },
   { kind: "table", range: `需求待确认!A1:T${pendingLastRow}`, include: "values,formulas", tableMaxRows: 10, tableMaxCols: 20, maxChars: 24000 },
   { kind: "table", range: "产品决策概览!A1:H10", include: "values,formulas", tableMaxRows: 12, tableMaxCols: 8, maxChars: 12000 },
   { kind: "computedStyle", sheetId: "功能测试用例", range: "A1:O3", maxChars: 8000 },
@@ -200,36 +250,51 @@ inspections.push(errors.ndjson);
 await fs.writeFile(path.join(taskDir, "workbook-inspection.ndjson"), `${inspections.join("\n")}\n`);
 
 const normalized = (matrix) => matrix.map((row) => row.map((value) => value ?? ""));
-const expectedCases = normalized([caseHeaders, ...caseRows]);
+const expectedCases = normalized([caseHeaders, ...caseRows].map(row=>row.slice(0,caseColumnCount)));
 const expectedPending = normalized([pendingHeaders, ...pendingRows]);
-const actualCases = normalized(saved.worksheets.getItem("功能测试用例").getRange(`A1:O${caseLastRow}`).values);
-const actualPending = normalized(saved.worksheets.getItem("需求待确认").getRange(`A1:T${pendingLastRow}`).values);
+const actualCases = normalized(saved.worksheets.getItem("功能测试用例").getRange(`A1:${caseColumn}${caseLastRow}`).values);
+const actualPending = normalized(saved.worksheets.getItem("需求待确认").getRange(`A1:T${pendingRows.length+1}`).values);
 let differenceCount = 0;
 for (const [actual, expected] of [[actualCases, expectedCases], [actualPending, expectedPending]]) {
   for (let row = 0; row < expected.length; row += 1) {
     for (let column = 0; column < expected[row].length; column += 1) if (actual[row]?.[column] !== expected[row][column]) differenceCount += 1;
   }
 }
+if(draftRows.length){
+  const expected=[preparationDraftHeaders,...draftRows];
+  const actual=normalized(saved.worksheets.getItem('待准备用例设计').getUsedRange().values);
+  if(JSON.stringify(actual)!==JSON.stringify(expected))throw new Error('待准备用例设计与当前源设计不一致');
+}
 const hashFile = async (file) => crypto.createHash("sha256").update(await fs.readFile(file)).digest("hex");
 const candidatePath = path.resolve(root, manifest.当前候选用例);
+const currentInput=await validateTestcaseDelivery(taskDir,root,{phase:'final'});
+if (fingerprint(currentInput.需求覆盖?.候选视图 || null)!==candidateViewHash || await hashFile(sourcePath)!==checkedSourceHash) throw new Error('工作簿校验期间输入变化');
 await fs.writeFile(path.join(taskDir, "delivery-verification.json"), `${JSON.stringify({
   schemaVersion: "1.0", 状态: differenceCount === 0 ? "通过" : "不通过", JSON一致性差异数: differenceCount,
   导出用途: exportOptions.stage ? "阶段性" : "正式交付",
+  ...(checkedInput.设计覆盖?{设计交付核对:checkedInput.设计覆盖}:{}),
+  工作簿结构版本: hasExecutionScenes ? '3.0' : hasCandidateSheet ? '2.0' : '1.0',
+  ...(executionVerification?{执行场景核对:executionVerification}:{}),
+  ...(hasCandidateSheet ? {候选视图SHA256:candidateViewHash,候选视图差异数:0} : {}),
+  ...(draftRows.length?{待准备设计核对:{数量:draftRows.length,差异数:0,语义设计SHA256:semanticEntry['SHA-256']}}:{}),
   工作簿SHA256: await hashFile(outputPath), 候选SHA256: await hashFile(candidatePath),
-  工作表: { 产品决策概览: "A1:H10", 功能测试用例: `A1:O${caseLastRow}`, 需求待确认: `A1:T${pendingLastRow}` },
+  工作表: { 产品决策概览: draftRows.length?'A1:H28':hasExecutionScenes?'A1:H25':hasCandidateSheet?'A1:H18':'A1:H10', 功能测试用例: `A1:${caseColumn}${caseLastRow}`, 需求待确认: `A1:T${pendingLastRow}`, ...(hasExecutionScenes?{执行场景:`A1:M${executionScenes.length+1}`}:{}) ,...(hasCandidateSheet?{候选与待拆分:`A1:K${Math.max(3,(candidateView?.记录.length||0)+1)}`}:{}) ,...(draftRows.length?{待准备用例设计:`A1:R${draftRows.length+1}`}:{}) },
   公式错误数: 0, 网格抽查: "已确认明细表表头与正文四边均为细边框", 检查时间: new Date().toISOString(),
 }, null, 2)}\n`);
 if (differenceCount) throw new Error(`Excel 与最终 JSON 存在 ${differenceCount} 个单元格差异`);
 
 for (const [name, sheetName, range] of [
-  ["overview", "产品决策概览", "A1:H10"],
-  ["cases-top", "功能测试用例", "A1:O14"],
-  ["cases-bottom", "功能测试用例", `A${caseLastRow - 9}:O${caseLastRow}`],
+  ["overview", "产品决策概览", draftRows.length?'A1:H28':hasExecutionScenes?'A1:H25':hasCandidateSheet?'A1:H18':'A1:H10'],
+  ...(hasExecutionScenes?[['execution-scenes','执行场景',`A1:M${Math.min(4,executionScenes.length+1)}`]]:[]),
+  ["cases-top", "功能测试用例", `A1:${caseColumn}${Math.min(14,caseLastRow)}`],
+  ["cases-bottom", "功能测试用例", `A${Math.max(1,caseLastRow - 9)}:${caseColumn}${caseLastRow}`],
   ["pending", "需求待确认", `A1:T${Math.min(pendingLastRow, 8)}`],
+  ...(hasCandidateSheet ? [['candidates','候选与待拆分',`A1:K${Math.min(5,Math.max(3,(candidateView?.记录.length||0)+1))}`]] : []),
+  ...(draftRows.length?[['preparation-drafts','待准备用例设计','A1:R4']]:[]),
 ]) {
   const image = await saved.render({ sheetName, range, scale: 1, format: "png" });
   await fs.writeFile(path.join(previewDir, `${name}.png`), new Uint8Array(await image.arrayBuffer()));
 }
 await validateTestcaseDelivery(taskDir, root, { phase: "final", workbook: outputPath });
-await finishStage(taskDir, "xlsx-verify", { 输入数量: 1, 输出数量: 4, 复用数量: 0 });
-console.log(JSON.stringify({ 输出文件: outputPath, 工作表: ["产品决策概览", "功能测试用例", "需求待确认"], 测试用例数: caseRows.length, 需求待确认数: pendingRows.length, 预览目录: previewDir }, null, 2));
+await finishStage(taskDir, "xlsx-verify", { 输入数量: 1, 输出数量: 4+Number(hasCandidateSheet)+Number(hasExecutionScenes), 复用数量: 0 });
+console.log(JSON.stringify({ 输出文件: outputPath, 工作表: ["产品决策概览", "功能测试用例", "需求待确认",...(hasCandidateSheet?['候选与待拆分']:[]),...(hasExecutionScenes?['执行场景']:[]),...(draftRows.length?['待准备用例设计']:[])], 测试用例数: caseRows.length, 验证点数:caseRows.length, 执行场景数:executionVerification?.执行场景数, 待准备设计数:draftRows.length, 需求待确认数: pendingRows.length, 结果候选数:candidateView?.结果候选数,待拆分条款数:candidateView?.待拆分条款数, 预览目录: previewDir }, null, 2));

@@ -177,7 +177,7 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="nav">
-        <a href="direct-message.html" aria-label="返回">‹</a>单聊设置
+        <a id="backLink" href="direct-message.html" aria-label="返回" onclick="Luma.goBack(this.href); return false">‹</a>单聊设置
       </div>
       <a class="user" href="user-home.html"
         ><i class="avatar">S</i
@@ -223,10 +223,18 @@
     </section>
     <div class="homebar"><i></i></div>
     <script>
+      const peerKey = new URLSearchParams(location.search).get("peer") || "sari";
+      const host = LUMA_MOCK.hostProfiles[peerKey];
+      const peer = host || LUMA_MOCK.userProfile;
+      document.querySelector("#backLink").href = Luma.messageHref(`direct-message.html?peer=${encodeURIComponent(peerKey)}`);
+      document.querySelector(".user").href = host ? `host-home.html?host=${encodeURIComponent(peerKey)}` : `user-home.html?user=${encodeURIComponent(peerKey)}`;
+      document.querySelector(".user .avatar").textContent = peer.avatar;
+      document.querySelector(".user-name").textContent = peer.name;
+      document.querySelector(".user-tags .tag").textContent = host ? host.hostLevel : peer.wealthLevel;
       const action = {
-        title: "确认拉黑 Sari？",
-        detail: "确认后解除所有关系并进入黑名单。包括粉丝团、好友、关注。",
-        done: "已拉黑 Sari",
+        title: `确认拉黑 ${peer.name}？`,
+        detail: "确认后解除双方关注及粉丝团关系；好友关系保留，但暂不能私信。",
+        done: `已拉黑 ${peer.name}`,
       };
       const confirmOne = document.querySelector("#confirmOne");
       function closeConfirm() {
@@ -241,13 +249,29 @@
         confirmOne.classList.remove("state-hide");
       };
       report.onclick = () => {
-        location.href = "../live/live-room-user-report.html?name=Sari";
+        const query = new URLSearchParams({
+          name: peer.name,
+          id: peer.id,
+          return: `../social/chat-settings.html?peer=${encodeURIComponent(peerKey)}`,
+        });
+        location.href = "../live/live-room-user-report.html?" + query;
       };
       document
         .querySelectorAll("[data-cancel]")
         .forEach((button) => (button.onclick = closeConfirm));
       confirmOne.querySelector("[data-confirm]").onclick = () => {
         closeConfirm();
+        const previousState = sessionStorage.getItem("luma-demo-friend-state") || (host?.isFriend ? "friend" : "never");
+        if (previousState !== "blocked") sessionStorage.setItem("luma-demo-friend-before-block", previousState);
+        sessionStorage.setItem("luma-demo-friend-state", "blocked");
+        sessionStorage.setItem("luma-demo-blocked-name", peer.name);
+        if (host) {
+          sessionStorage.setItem("luma-demo-left-club-name", peer.name);
+          if (sessionStorage.getItem("luma-demo-joined-club-name") === peer.name) {
+            sessionStorage.removeItem("luma-demo-joined-club-name");
+          }
+        }
+        sessionStorage.removeItem("luma-demo-last-unblocked-name");
         blacklist.firstElementChild.textContent = "已拉黑";
         Luma.toast(action.done);
       };

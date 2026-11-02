@@ -144,13 +144,31 @@
         text-align: right;
         font-size: 12px;
       }
+      .relationship-notice {
+        position: fixed;
+        bottom: 56px;
+        width: 390px;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 9px 16px;
+        background: var(--g6);
+        color: var(--g3);
+        font-size: 12px;
+        text-align: center;
+      }
+      .empty-chat {
+        margin: 120px 0 0;
+        color: var(--g4);
+        font-size: 13px;
+        text-align: center;
+      }
     </style>
   </head>
   <body>
     <main class="screen" style="padding-bottom: 0">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="chat-head">
-        <button class="back" onclick="location.href='message-center.html'">
+        <button class="back" id="backButton" type="button">
           ‹
         </button>
         <div class="peer"><b>Sari</b></div>
@@ -172,55 +190,101 @@
         </div>
       </section>
     </main>
+    <p class="relationship-notice state-hide" id="relationshipNotice"></p>
     <div class="composer">
-      <button onclick="Luma.toast('打开表情')">☺</button
+      <button id="emojiButton" onclick="Luma.toast('打开表情')">☺</button
       ><textarea id="input" rows="1" placeholder="发送消息"></textarea
       ><button class="send" id="send" disabled>发送</button>
     </div>
     <script>
+      const peerKey = new URLSearchParams(location.search).get("peer") || "sari";
+      const conversation = LUMA_MOCK.directConversations.find((item) => item.key === peerKey)
+        || { key: peerKey, name: LUMA_MOCK.hostProfiles[peerKey]?.name || peerKey, avatar: peerKey[0]?.toUpperCase() || "?", messages: [] };
+      Luma.markMessageRead(`dm-${peerKey}`);
+      document.querySelector(".peer b").textContent = conversation.name;
+      const backButton = document.querySelector("#backButton");
+      let lastPreview = "";
+      backButton.onclick = () => {
+        const back = new URL(Luma.messageHref("message-center.html"));
+        if (lastPreview && ["sari", "budi"].includes(peerKey)) {
+          back.searchParams.set(`last${conversation.name}`, lastPreview);
+          back.searchParams.set(`lastTime${conversation.name}`, new Date().toISOString().slice(0, 16).replace("T", " "));
+        }
+        if (new URLSearchParams(location.search).get("from") === "message-center") location.href = back.href;
+        else Luma.goBack(back.href);
+      };
+      document.querySelector("#chat").innerHTML = conversation.messages.length
+        ? conversation.messages.map((item) => `<div class="msg${item.me ? " me" : ""}">${item.me ? "" : `<i class="avatar">${item.avatar}</i>`}<p class="bubble"></p>${item.me ? `<i class="avatar">${item.avatar}</i>` : ""}</div>`).join("")
+        : '<p class="empty-chat">暂无聊天记录</p>';
+      document.querySelectorAll("#chat .bubble").forEach((bubble, index) => bubble.textContent = conversation.messages[index].text);
       const input = document.querySelector("#input"),
         send = document.querySelector("#send"),
-        chat = document.querySelector("#chat");
+        chat = document.querySelector("#chat"),
+        relationshipNotice = document.querySelector("#relationshipNotice"),
+        emojiButton = document.querySelector("#emojiButton"),
+        originalChat = chat.innerHTML;
       let sentCount = 1,
         failNext = false,
-        blocked = false;
-      Luma.rejectBlockedMessage = (item) => {
-        if (!blocked) return false;
-        item.classList.add("blocked");
-        item.querySelector(".bubble").insertAdjacentHTML("afterend", '<span class="blocked-mark" aria-label="发送失败">❕&#xfe0e;</span>');
-        item.insertAdjacentHTML("beforeend", '<p class="blocked-reason">消息发送失败，对方拒收</p>');
-        return true;
-      };
+        relationship = "never";
+      function canSend() {
+        return ["never", "friend", "reconnectedByMe", "reconnectedByOther"].includes(relationship);
+      }
       function sync() {
-        send.disabled = !input.value.trim();
+        const allowed = canSend();
+        input.disabled = !allowed;
+        emojiButton.disabled = !allowed;
+        document.querySelectorAll(".chat-media-entry").forEach((button) =>
+          (button.disabled = !allowed),
+        );
+        send.disabled = !allowed || !input.value.trim();
+      }
+      Luma.canSendDirectMessage = canSend;
+      Luma.syncDirectMessageComposer = sync;
+      function setRelationship(state) {
+        relationship = state;
+        sessionStorage.setItem("luma-demo-friend-state", state);
+        const noHistory = state === "deletedByMe" || state === "reconnectedByMe";
+        chat.innerHTML = noHistory ? '<p class="empty-chat">暂无聊天记录</p>' : originalChat;
+        const notices = {
+          pending: "好友申请处理中，暂不能发送消息",
+          deletedByMe: "好友关系已解除，暂不能发送消息",
+          deletedByOther: "好友关系已解除，暂不能发送消息",
+          blocked: "拉黑关系下无法发送消息",
+        };
+        relationshipNotice.textContent = notices[state] || "";
+        relationshipNotice.classList.toggle("state-hide", !notices[state]);
+        input.placeholder = canSend() ? "发送消息" : "暂不能发送消息";
+        sync();
       }
       function append() {
         const text = input.value.trim();
         if (!text) return;
-        if (!blocked && sentCount >= 3) return Luma.toast("非好友最多发送三条");
+        if (!canSend()) return Luma.toast("当前关系下不能发送消息");
+        if (relationship === "never" && sentCount >= 3) return Luma.toast("最多发送三条");
         const item = document.createElement("div");
         item.className = "msg me";
-        item.innerHTML = `${failNext && !blocked ? '<button class="msg-failed" type="button" title="发送失败，点击重试" aria-label="发送失败，点击重试">!</button>' : ""}<p class="bubble"></p><i class="avatar">安</i>`;
+        item.innerHTML = `${failNext ? '<button class="msg-failed" type="button" title="发送失败，点击重试" aria-label="发送失败，点击重试">!</button>' : ""}<p class="bubble"></p><i class="avatar">安</i>`;
         item.querySelector(".bubble").textContent = text;
-        Luma.rejectBlockedMessage(item);
+        Luma.rejectBlockedMessage?.(item);
         chat.append(item);
-        if (!failNext && !blocked) sentCount += 1;
+        if (!failNext) { sentCount += 1; lastPreview = text; }
         input.value = "";
         sync();
         input.focus();
-        if (failNext && !blocked) Luma.toast("发送失败");
+        if (failNext) Luma.toast("发送失败");
         failNext = false;
         item.scrollIntoView({ block: "end" });
       }
       chat.addEventListener("click", (event) => {
         const retry = event.target.closest(".msg-failed");
         if (!retry) return;
-        if (blocked) {
-          Luma.rejectBlockedMessage(retry.parentElement);
+        if (!canSend()) {
+          Luma.rejectBlockedMessage?.(retry.parentElement);
           retry.remove();
           return;
         }
-        if (sentCount >= 3) return Luma.toast("非好友最多发送三条");
+        if (relationship === "never" && sentCount >= 3) return Luma.toast("最多发送三条");
+        lastPreview = retry.parentElement.querySelector(".bubble").textContent;
         retry.remove();
         sentCount += 1;
         sync();
@@ -235,12 +299,22 @@
       });
       send.onclick = append;
       Luma.registerStates({
-        消息发送: {
-          正常: () => { failNext = false; blocked = false; },
-          发送失败: () => { failNext = true; blocked = false; },
-          拉黑关系: () => { failNext = false; blocked = true; },
+        关系状态: {
+          从未成为好友: () => setRelationship("never"),
+          好友: () => setRelationship("friend"),
+          好友申请中: () => setRelationship("pending"),
+          已删除好友: () => setRelationship("deletedByMe"),
+          被删除好友: () => setRelationship("deletedByOther"),
+          "重新成为好友-删除方": () => setRelationship("reconnectedByMe"),
+          "重新成为好友-被删除方": () => setRelationship("reconnectedByOther"),
+          拉黑关系: () => setRelationship("blocked"),
+        },
+        发送结果: {
+          正常: () => { failNext = false; },
+          发送失败: () => { failNext = true; },
         },
       });
+      setRelationship(sessionStorage.getItem("luma-demo-friend-state") || "never");
     </script>
     <script src="../../../assets/chat-media.js"></script>
   </body>

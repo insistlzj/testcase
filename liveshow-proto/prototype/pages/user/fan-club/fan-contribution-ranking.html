@@ -225,7 +225,7 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="nav">
-        <button class="back" onclick="location.href='my-fan-clubs.html'">
+        <button class="back" id="backButton" type="button">
           ‹</button
         >贡献榜
       </header>
@@ -251,6 +251,16 @@
       </aside>
     </main>
     <script>
+      const query = new URLSearchParams(location.search);
+      const hostKey = query.get("host") || "sari";
+      const host = LUMA_MOCK.hostProfiles[hostKey] || LUMA_MOCK.hostProfiles.sari;
+      document.querySelector(".club-title .avatar").textContent = host.avatar;
+      document.querySelector(".club-title b").textContent = host.fanClubName;
+      document.querySelector("#backButton").onclick = () => Luma.goBack(Luma.messageHref(
+        query.get("from") === "host-home"
+          ? `../social/host-home.html?host=${encodeURIComponent(host.key)}`
+          : "my-fan-clubs.html"
+      ));
       const ranking = LUMA_MOCK.fanContributionRanking;
       const periods = LUMA_MOCK.fanContributionRankingPeriods;
       const podium = document.querySelector("#podium");

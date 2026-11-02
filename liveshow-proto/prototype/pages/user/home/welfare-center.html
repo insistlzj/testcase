@@ -70,6 +70,10 @@
         width: 100%;
         margin-top: 16px;
       }
+      .sign.is-disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
       .task {
         display: flex;
         gap: 10px;
@@ -131,7 +135,7 @@
           充值福利<small>+◆ 30</small>
         </button>
       </div>
-      <section class="sec">
+      <section class="sec" id="signInTask">
         <div class="head">
           <h2>每日签到</h2>
           <small>已连续签到 3 天</small>
@@ -153,10 +157,10 @@
         <div class="head">
           <h2>任务中心</h2>
         </div>
-        <div class="task">
+        <div class="task" id="watchLiveTask">
           <i>◷</i>
           <div>
-            <b>观看直播 30 分钟</b>
+            <b>观看直播</b>
             <p class="progress"><i style="width: 70%"></i></p>
             <small>21 / 30 分钟</small>
           </div>
@@ -168,10 +172,10 @@
             <i class="coin" aria-hidden="true"></i>20
           </button>
         </div>
-        <div class="task">
+        <div class="task" id="sendGiftTask">
           <i>♧</i>
           <div>
-            <b>送出任意 1 个礼物</b>
+            <b>送出礼物</b>
             <p class="progress"><i style="width: 100%"></i></p>
             <small>1 / 1 · 可领取</small>
           </div>
@@ -179,10 +183,10 @@
             <i class="coin" aria-hidden="true"></i>10
           </button>
         </div>
-        <div class="task">
+        <div class="task" id="shareLiveTask">
           <i>↗</i>
           <div>
-            <b>分享 1 个直播间</b>
+            <b>分享直播间</b>
             <p class="progress"><i style="width: 0"></i></p>
             <small>0 / 1</small>
           </div>
@@ -206,7 +210,17 @@
     <script>
       const signButton = document.querySelector("#signButton");
       const taskClaimButton = document.querySelector("#taskClaimButton");
+      let signInEnabled = true;
       let welfareState = { signedIn: false, taskClaimed: false };
+      try {
+        const storage = window.parent && window.parent !== window ? window.parent.localStorage : localStorage;
+        const tasks = JSON.parse(storage.getItem("luma-admin-fixed-task-config-v2") || "[]");
+        signInEnabled = tasks.find((task) => task.id === "TSK1001")?.status !== "disabled";
+        [["TSK1002","#watchLiveTask"],["TSK1003","#sendGiftTask"],["TSK1004","#shareLiveTask"]].forEach(([id,selector]) => {
+          const element = document.querySelector(selector);
+          if (tasks.find((task) => task.id === id)?.status === "disabled") element.hidden = true;
+        });
+      } catch (error) {}
       if (new URLSearchParams(location.search).get("guest") === "1") {
         Luma.setGuestMode(true);
       }
@@ -226,12 +240,15 @@
         welfareState = { ...welfareState, ...nextState };
         signButton.textContent = welfareState.signedIn ? "已签到" : "签到 ◎ 30";
         signButton.disabled = welfareState.signedIn;
+        signButton.classList.toggle("is-disabled", !signInEnabled && !welfareState.signedIn);
+        signButton.setAttribute("aria-disabled", String(!signInEnabled || welfareState.signedIn));
         taskClaimButton.innerHTML = welfareState.taskClaimed
           ? "已领取"
           : '<i class="coin" aria-hidden="true"></i>10';
       }
 
       signButton.onclick = () => {
+        if (!signInEnabled) return Luma.toast("暂无法签到");
         if (!Luma.requireLogin()) return;
         if (welfareState.signedIn) return;
         renderWelfareState({ signedIn: true });
@@ -243,6 +260,7 @@
         renderWelfareState({ taskClaimed: true });
         Luma.toast("已领取 ◎ 10");
       };
+      renderWelfareState();
       Luma.registerStates({
         已领取: () => {
           welfareState = { signedIn: false, taskClaimed: false };

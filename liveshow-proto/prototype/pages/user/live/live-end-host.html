@@ -84,6 +84,55 @@
         background: var(--g7);
         font: 15px inherit;
       }
+      .moderation-notice {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgb(0 0 0 / 42%);
+      }
+      .moderation-notice-card {
+        width: min(294px, 100%);
+        padding: 24px 18px 18px;
+        border-radius: 10px;
+        background: var(--g7);
+        text-align: center;
+        box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+      }
+      .moderation-notice-icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        margin: 0 auto 12px;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff1d6;
+        color: #a76b00;
+        font-style: normal;
+        font-weight: 700;
+      }
+      .moderation-notice-card h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .moderation-notice-card p {
+        margin: 9px 0 19px;
+        color: var(--g3);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .moderation-notice-card button {
+        width: 100%;
+        height: 38px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--g1);
+        color: var(--g7);
+        font: 14px inherit;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -104,5 +153,29 @@
         ><a class="sub" href="../host/host-center.html">返回主播中心</a>
       </section>
     </main>
+    <section
+      class="moderation-notice state-hide"
+      id="moderationNotice"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="moderationNoticeTitle"
+    >
+      <div class="moderation-notice-card">
+        <i class="moderation-notice-icon">!</i>
+        <h2 id="moderationNoticeTitle">直播已被关闭</h2>
+        <p id="moderationNoticeText">直播间存在违规，平台已关闭本场直播。</p>
+        <button type="button" id="moderationNoticeAction">知道了</button>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const notice = document.querySelector("#moderationNotice");
+        const action = document.querySelector("#moderationNoticeAction");
+        if (new URLSearchParams(location.search).get("moderation") === "force-close") {
+          notice.classList.remove("state-hide");
+        }
+        action.onclick = () => notice.classList.add("state-hide");
+      })();
+    </script>
   </body>
 </html>

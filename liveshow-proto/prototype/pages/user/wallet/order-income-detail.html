@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>充值订单详情 · 余额 · Luma Live</title>
+    <title>订单详情 · 余额 · Luma Live</title>
     <script src="../../../assets/tailwind.js"></script>
     <script src="../../../assets/tokens.js"></script>
     <link rel="stylesheet" href="../../../assets/common.css" />
@@ -12,7 +12,9 @@
     <style>
       .screen {
         padding-bottom: 34px;
+        scrollbar-width: none;
       }
+      body::-webkit-scrollbar, .screen::-webkit-scrollbar { display: none; }
       .nav a {
         position: absolute;
         left: 16px;
@@ -52,34 +54,33 @@
       .row:last-child {
         border: 0;
       }
+      .detail-gap { height: 10px; background: var(--g6); }
     </style>
   </head>
   <body>
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="nav">
-        <a href="balance-detail.html" aria-label="返回">‹</a>订单详情
+        <a href="balance-detail.html" aria-label="返回" onclick="Luma.goBack('balance-detail.html'); return false">‹</a>订单详情
       </div>
       <section class="order" id="order"></section>
     </main>
     <div class="homebar"><i></i></div>
     <script>
-      const data = window.LUMA_MOCK.orderDetails.income;
-      const fields = [
-        ["购买套餐名称", data.packageName],
-        ["数量", data.quantity],
-        ["支付时间", LUMA_FORMAT.dateTime(data.paidAt)],
-        ["套餐金币", data.packageCoins, "coin"],
-        ["赠送金币", data.bonusCoins, "coin"],
-        ["支付渠道", data.channel],
-        ["支付金额", data.amount, "money"],
+      const type = new URLSearchParams(location.search).get("type");
+      const data = type === "rechargeRefund" ? window.LUMA_MOCK.orderDetails.rechargeRefund : window.LUMA_MOCK.orderDetails.income;
+      const [summary, details] = type === "rechargeRefund" ? [
+        [["明细类型", "充值退款"], ["退款金额", data.refundAmount, "money"], ["退款时间", LUMA_FORMAT.dateTime(data.refundedAt)]],
+        [["套餐名称", data.packageName], ["套餐金币", data.packageCoins, "coin"], ["赠送金币", data.bonusCoins, "coin"], ["支付金额", data.amount, "money"], ["支付渠道", data.channel], ["支付时间", LUMA_FORMAT.dateTime(data.paidAt)], ["扣回金币", data.deductedCoins, "coin"], ["退款原因", data.reason]]
+      ] : [
+        [["明细类型", "金币充值"], ["支付金额", data.amount, "money"], ["支付时间", LUMA_FORMAT.dateTime(data.paidAt)]],
+        [["购买套餐名称", data.packageName], ["套餐金币", data.packageCoins, "coin"], ["赠送金币", data.bonusCoins, "coin"], ["支付渠道", data.channel]]
       ];
-      order.innerHTML = fields
-        .map(
+      const renderRows = (fields) => fields.map(
           ([label, value, className = ""]) =>
             `<div class="row"><span>${label}</span><b class="${className}">${value}</b></div>`,
-        )
-        .join("");
+        ).join("");
+      order.innerHTML = `<section>${renderRows(summary)}</section><div class="detail-gap"></div><section>${renderRows(details)}</section>`;
     </script>
   </body>
 </html>

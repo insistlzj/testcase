@@ -1,0 +1,548 @@
+--- AGENTS.md (修改前)
++++ AGENTS.md (修改后)
+@@ -759,6 +759,14 @@
+ - 每个验证点必须且只能属于一个执行场景；归组前后验证点总数及编号集合完全一致。共享准备和操作只执行一次，随后按各点原有观察步骤验证并逐点记录结果；一部分检查通过不能把整个场景记为通过。场景状态由各点结果汇总，存在不通过优先为不通过，其次为阻塞，全部通过才为通过，部分通过为部分执行，否则为未测。
+ - 全量、增量和局部导出使用同一归组实现，并回读实际 Excel 核对映射、数量及结果公式。工作簿结构版本 3.0 的交付报告必须绑定当前验证点归组哈希与实际工作簿哈希；旧版仅兼容检查，不得冒充已包含新执行视图。本次规则的最早影响层为工作簿执行视图及交付检查，未变化的证据和业务覆盖基线可复用。
+ 
++### 11.6 生成前粒度设计
++
++- 来源场景固定后，由 `scripts/design-source-contracts.mjs` 在批量草稿设计前执行粒度判定，结果内嵌在 `auto-source-contracts.json` 的 `粒度设计`，不新增平行业务台账。当前规则、端、角色、查看视角、页面入口、条件、字面输入、动作、结果及完整来源语义一致、仅场景编号不同的内容允许共用一次草稿设计；不得按相似标题、相同提示或来源数量推定等价。全部原场景及来源仍逐项保留；失败代表不能使其他来源跳过设计。
++- 不同测试输入只有完成当前证据的等价类语义复核后才可选择代表数据。复核记录保存在本任务已登记且哈希一致、禁止定义业务规则的 `semantic-scenario-designs.json` 中，绑定本任务、双方场景、当前规则及页面版本、具体理由和共同证据。当前自动入口只承接同字段、同规则及路径下已复核的整数普通有效区间内部值；上下界及相邻值、空值、零值、无效输入、不同字段、权限、状态、时间、拒绝原因、格式类别、处理路径和用户指定覆盖不据此合并。暂不支持的等价设计由执行者在现有语义设计与去重复核中完成，不把工具限制写成业务待确认。
++- 复核缺失、失效、跨任务、循环、链式合并或不存在的目标不得执行本次输入合并，相关来源继续独立设计，并保留生成待复核原因；其他来源继续。代表输入、原输入和保留目标均须可追溯。只改变代表选择时按第0.4.6节重建相关来源依赖，不缩小独立场景、需求分支及状态转换分母。正式共享契约仍执行 TRACE-01，草稿的合并建议不能直接核销原分支。
++- 草稿阶段使用第11.5节同一实现提前识别共享执行，按端、角色、查看视角及入口隔离；前置条件、动作和准备说明中的字面输入不得以空格、全角字符或措辞归一化消除差异。保留各单结果验证点及原观察步骤；仅共享准备和操作，不把执行归组记为语义去重或自动批准准备必要性。正式导出仍从已批准实际用例重新归组核对，不直接采用草稿分组。
++- 执行者按 `独立设计场景` 复核共用部分，再逐项核对 `来源承接` 的实际差异，并把最终保留/合并依据写入本轮 `semantic-dedup-review.json`；未完成差异复核的内容仍为生成待复核。分别统计来源场景、实际设计调用、共用设计来源、验证点、执行场景及未复核项，不将共用来源数当作用例删除数，不预设数量降幅。公共反例须覆盖错误合并及承接丢失；性能报告区分脚本耗时与实际业务分析、语义复核耗时。
++
+ ## 12. 旧 10 字段兼容规则
+ 
+ 旧 JSON 只允许以 `历史参照` 角色进入格式转换和历史比较，不得作为当前业务证据或候选用例数据源。旧字段转换后的记录仍是历史记录，只能写入 `historical-case-comparison.json` 或专用迁移结果；不能直接写入当前正式用例数组。转换关系如下：
+--- Cem Kaner.txt (修改前)
++++ Cem Kaner.txt (修改后)
+@@ -75,7 +75,7 @@
+ 2. 完整读取当前 `AGENTS.md`，并按第 3 节“标准工作流”执行。
+ 3. 根据项目来源策略调用对应的全局证据扫描和原型同步指令；已配置 MainBasis 时，每个新批次先执行 `AGENTS.md` 的 `BASIS-01` 和同步指令第 3.9 节，从当前上游重新生成两文档、回读逐项核对、seal 并 verify。将本批需求更新任务目录和 MainBasis 哈希写入输入清单；调用 `scripts/validate-generation-input.mjs --phase pre-generate` 前不得把 MainBasis 内容交给场景/用例生成器。扫描/同步记录只证明过程，不参与定义业务预期。问题按 `GATE-01` 处理。
+ 4. 执行 `AGENTS.md` 的 `DISC-01`、`TRACE-01`：先从完整当前需求建立覆盖分母，再独立建立规则、状态转换及端侧场景；按 `流程追溯文件说明.md` 登记覆盖、场景与状态接口。执行 `pre-generate` 校验。仅允许历史比较的项目在此后映射已有用例；全新模式跳过历史读取和比较。
+-   MainBasis 来源场景自动草稿入口：`node scripts/design-source-contracts.mjs work/<本轮任务>/<端目录>`，该入口先执行公共正反例与代表草稿检查。手工批量设计先运行 `node scripts/generator-preflight.mjs`。局部重做可在指定新版输出路径后追加 `--reuse <本任务已登记的auto-source-contracts.json路径>`。草稿承接、复核及输入登记执行 `AGENTS.md` 第 0.4.6 节，不直接作为正式用例输出。
++   MainBasis 来源场景自动草稿入口：`node scripts/design-source-contracts.mjs work/<本轮任务>/<端目录>`，该入口先执行公共正反例与代表草稿检查。手工批量设计先运行 `node scripts/generator-preflight.mjs`。局部重做可在指定新版输出路径后追加 `--reuse <本任务已登记的auto-source-contracts.json路径>`。本任务已登记的 `semantic-scenario-designs.json` 可附带 `粒度复核`，字段见《流程追溯文件说明.md》，按 `AGENTS.md` 第11.6节承接 `粒度设计` 输出。草稿承接、复核及输入登记执行 `AGENTS.md` 第 0.4.6 节，不直接作为正式用例输出。
+ 5. 按 `AGENTS.md` 执行目标端检查、结果完整性扫描、单结果拆分和语义去重后，将本文件输出保存为本次任务的 `current-testcase-candidate.json`，此时不得作为最终交付。
+ 6. 本文件仅使用状态转换基线及独立场景库中的真实未覆盖项生成用例；全新模式不读取不比较历史。允许历史比较的项目由外层流程在状态转换和场景固定后映射历史并保存 `historical-case-comparison.json`。既有用例只能经当前来源复核后保留，不得反向定义规则、状态或场景。未解释条款、待补转换与业务待确认问题分开记录。
+ 7. 跨端或跨模块场景必须绑定状态转换标识和流程编号；每条正式用例仍只执行一个角色在一个端的动作，并只验证一个观察端的一个结果。
+--- 流程追溯文件说明.md (修改前)
++++ 流程追溯文件说明.md (修改后)
+@@ -29,6 +29,37 @@
+ 返工先 `finish ... 状态=失败 原因=...`，再 `start ... 原因=...`；实际中断使用 `状态=中断`，同时传入 `中断类型=用户暂停|外部阻塞|恢复历史中断` 中的一种，以及 `中断依据=... 影响范围=... 恢复条件=...`，外部阻塞另传 `已尝试替代=...`。类型与依据执行 AGENTS.md 0.4.6；局部失败不需伪装成中断。CLI `finish` 成功后附带只读的执行衔接检查（不写入计时记录），检查失败也不表示任务完成。再次运行内部自动计时的现有脚本时，使用 `PIPELINE_RETRY_REASON` 传入具体返工原因。工具只追加尝试，不覆盖旧记录；旧中断记录不补造新字段。普通重跑不能重置已完成记录。异常退出遗留计时锁时先确认对应进程已退出，再移除该任务的确切锁文件；不得盲删活动锁。历史禁用执行 `node scripts/pipeline-metrics.mjs skip work/<本轮任务> history-compare 不适用：用户禁用`，其他质量阶段不可 skip。
+ 
+ 整轮文件由主执行者顺序写入；按阶段包住三端的对应工作，端内工具另写各自子目录计时，禁止把端内耗时重复累加为整轮墙钟。完成全部交付检查后运行 `task-finish work/<本轮任务>`；该命令重新执行批次 `--workbooks` 检查，要求交付要求满足，随后原子写入 `任务.完成校验`、结束状态及时间，汇总每阶段全部尝试、整轮墙钟和未归属时间。检查失败不写结束状态。缺少记录时保持未完成并说明，不能补造已经过去的阶段时间。`status work/<本轮任务>` 可查看当前累计，不表示业务门禁已通过。
++
++## 自动草稿粒度接口
++
++治理与判定要求见 AGENTS.md 第11.6节。原自动入口命令不变。存在等价输入复核时，在当前端已登记的 `semantic-scenario-designs.json` 增加可选 `粒度复核` 数组，不新增文件或正式 JSON/Excel 字段。每项结构为：
++
++```json
++{
++  "任务目录": "work/<本轮任务>/<端目录>",
++  "场景标识": "SC-待选代表的来源",
++  "共用设计场景": "SC-保留代表",
++  "状态": "已复核",
++  "判定": "合并",
++  "输入等价类": "普通有效值",
++  "判定理由": "根据当前完整条款逐项核对角色、字段、路径及非边界输入为何等价",
++  "证据": [{"路径": "<当前MainBasis路径>", "SHA256": "<当前哈希>", "原文": "<双方共有的直接证据>"}],
++  "绑定SHA256": "<复核后的内容指纹>"
++}
++```
++
++`granularityReviewHash(review, scene, target, pages, rules)` 从 `scripts/source-granularity.mjs` 导出；`scene/target` 为当前来源场景，`pages` 为当前页面索引对象，`rules` 为当前完整规则 Map。指纹包含除绑定字段外的复核记录、双方场景、完整页面及规则内容；函数只计算指纹，不执行语义复核。当前整数内部值检查要求两端参数包含整数 `最小/最大/value`，条件的 `值`（输入范围）或 `长度`（文本长度）与 value 一致；入口不会补造缺失的区间。
++
++自动入口只从当前输入清单登记的本端文件读取该数组；文件重新哈希并参与保存前复核与输出输入绑定。无该文件或无数组时不选择不同输入的代表。数组结构不可读属于输入问题；单项无效时在输出列出原因并保持独立设计。
++
++`auto-source-contracts.json` 保留原 `场景契约/汇总` 接口，新增 `粒度设计`：
++
++- `实际调用设计器`：本次真正执行的来源设计次数，排除同任务缓存与共用设计。
++- `共用设计来源数/独立设计场景/来源承接`：来源到设计代表的映射。每个原场景仍在 `场景契约` 占一项；共用草稿含代表输入，原输入及复核依据保存在承接记录，不能将其当作原具体样本已执行。失败代表恢复独立设计。
++- `待复核`：无效合并记录及局部原因；正式设计仍须逐项完成原准备、优先级和分支门禁。
++- `共享执行草稿/验证点数/执行场景数`：从已形成的契约草稿调用共用执行归组派生，不能直接作为正式 Excel 映射或覆盖结果。
++
++设计缓存升级到1.1，关联代表场景及复核绑定；1.0缓存首次重建，不沿用其通过状态。
+ 
+ ## 需求阶段
+ 
+--- scripts/source-contract-design.mjs (修改前)
++++ scripts/source-contract-design.mjs (修改后)
+@@ -1,7 +1,14 @@
+ import {hash} from './evidence-discovery.mjs';
+-import {designScenario} from './scenario-design.mjs';
++import {designScenario, groupSources} from './scenario-design.mjs';
+ import {designScopeScenario} from './scope-scenario-design.mjs';
+ import {validateTestcaseRecords} from './validate-testcase-json.mjs';
++import {planSourceGranularity, draftExecutionScenarios, separateSourceExecution} from './source-granularity.mjs';
++
++function bindDraft(design, scene, pages, rules) {
++  design.自动设计绑定 = {输入SHA256: hash([scene, pages[scene.页面?.[0]], scene.规则标识.map(id => rules.get(id))]),
++    契约SHA256: hash([design.执行角色, design.目标端, design.入口, design.场景, design.验证子项, design.用例契约])};
++  return design;
++}
+ 
+ // Draft authoring and semantic approval are separate. Never read rendered or
+ // historical cases to manufacture a source contract.
+@@ -11,6 +18,8 @@
+   const page = pages[scene.页面?.[0]];
+   const plan = {场景标识: scene.场景标识, 规则标识: scene.规则标识,
+     源场景类型: scene.场景类型, 来源: scene.证据, 页面: scene.页面,
++    ...Object.fromEntries(['流程编号', '查看视角'].filter(key => scene[key] !== undefined).map(key => [key, scene[key]])),
++    ...(separateSourceExecution(scene) ? {独立执行: true} : {}),
+     尚缺内容: [], 可生成正式用例: false};
+   const reject = (reason, missing = ['依据当前来源补齐语义设计']) => ({...plan,
+     自动设计状态: '生成待复核', 尚缺内容: missing, 说明: reason,
+@@ -55,20 +64,22 @@
+     尚缺内容: ['执行准备必要性及业务预期语义复核', '本条优先级及依据复核'],
+     说明: '共用设计器已生成数据、动作和单一结果草稿；不得视为已复核或正式覆盖',
+     设计处理: scene.设计处理};
+-  design.自动设计绑定 = {输入SHA256: hash([sourceScene, page, related]),
+-    契约SHA256: hash([design.执行角色, design.目标端, design.入口, design.场景, design.验证子项, contract])};
+-  return design;
+-}
+-
+-export function designSourceContracts(library, pages, rules, language, {previous, version} = {}) {
++  return bindDraft(design, sourceScene, pages, rules);
++}
++
++export function designSourceContracts(library, pages, rules, language, {previous, version, granularityReviews = [], task} = {}) {
+   const ids = new Set();
+   // Check the identity baseline before rendering even a representative.
+   for (const scene of library.场景) {
+     if (!scene.场景标识 || ids.has(scene.场景标识)) throw new Error('来源场景标识为空或重复');
+     ids.add(scene.场景标识);
+   }
++  const granularity = planSourceGranularity(library, pages, rules, granularityReviews, task);
++  const scenes = new Map(library.场景.map(scene => [scene.场景标识, scene]));
++  const completed = new Map();
++  let rendered = 0;
+   const old = previous?.设计缓存;
+-  const reusable = version && old?.schemaVersion === '1.0' && old.版本 === version
++  const reusable = version && old?.schemaVersion === '1.1' && old.版本 === version
+     && Array.isArray(old.条目) && Array.isArray(previous.场景契约);
+   const cached = new Map(reusable ? old.条目.map(entry => [entry.场景标识, entry]) : []);
+   const oldPlans = new Map(reusable ? previous.场景契约.map(plan => [plan.场景标识, plan]) : []);
+@@ -78,13 +89,14 @@
+   // rather than serializing the entire rule library for every cross-rule scene.
+   const pageHashes = new Map(), ruleHashes = new Map([...rules].map(([id, rule]) => [id, hash(rule)]));
+   let allRuleHash, pageKeyHash;
+-  const binding = (scene, keys, enumeration, allRules) => hash([scene, scene.规则标识?.map(id => ruleHashes.get(id)),
++  const binding = (scene, keys, enumeration, allRules) => hash([scene, granularity.bindings.get(scene.场景标识), scene.规则标识?.map(id => ruleHashes.get(id)),
+     keys.map(key => {
+       if (!pageHashes.has(key)) pageHashes.set(key, hash(pages[key] ?? null));
+       return [key, pageHashes.get(key)];
+     }), enumeration ? (pageKeyHash ??= hash(Object.keys(pages))) : null,
+     allRules ? (allRuleHash ??= hash([...ruleHashes])) : null]);
+   const design = scene => {
++    if (completed.has(scene.场景标识)) return completed.get(scene.场景标识);
+     const entry = cached.get(scene.场景标识), plan = oldPlans.get(scene.场景标识);
+     if (entry && plan && Array.isArray(entry.页面依赖) && typeof entry.遍历页面 === 'boolean'
+       && typeof entry.遍历规则 === 'boolean' && plan.可生成正式用例 === false
+@@ -92,7 +104,29 @@
+       && entry.输入SHA256 === binding(scene, entry.页面依赖, entry.遍历页面, entry.遍历规则)) {
+       next.set(scene.场景标识, entry);
+       reused++;
+-      return structuredClone(plan);
++      const current = structuredClone(plan);
++      completed.set(scene.场景标识, current);
++      return current;
++    }
++    const target = granularity.targets.get(scene.场景标识);
++    if (target !== scene.场景标识) {
++      const base = design(scenes.get(target));
++      // Failed drafts are local: an unsupported representative cannot silence
++      // another source. Exact evidence/semantics or a current review is required.
++      if (base.用例契约) {
++        const current = structuredClone(base);
++        Object.assign(current, {场景标识: scene.场景标识, 规则标识: scene.规则标识, 来源: scene.证据, 页面: scene.页面});
++        current.用例契约.备注 = [...groupSources(scene.证据), `规则：${scene.规则标识.join('、')}`, `场景：${scene.场景标识}`,
++          ...current.用例契约.备注.filter(note => !/^来源（|^规则：|^场景：/u.test(note))];
++        bindDraft(current, scene, pages, rules);
++        const dependency = next.get(target);
++        next.set(scene.场景标识, {...dependency, 场景标识: scene.场景标识,
++          输入SHA256: binding(scene, dependency.页面依赖, dependency.遍历页面, dependency.遍历规则), 草稿SHA256: hash(current)});
++        completed.set(scene.场景标识, current);
++        return current;
++      }
++      Object.assign(granularity.records.get(scene.场景标识), {共用设计场景: scene.场景标识,
++        判定: '保留', 判定理由: '代表草稿未形成有效契约，本来源继续独立设计'});
+     }
+     // Record actual page reads, including cross-page lookups. Enumeration also
+     // binds the key list so adding a previously absent lookup target invalidates it.
+@@ -108,10 +142,12 @@
+       if (key !== 'get') allRules = true;
+       return typeof value === 'function' ? value.bind(target) : value;
+     }});
++    rendered++;
+     const current = designSourceContract(scene, tracked, trackedRules, language);
+     const dependencies = [...keys].sort();
+     next.set(scene.场景标识, {场景标识: scene.场景标识, 页面依赖: dependencies, 遍历页面: enumeration, 遍历规则: allRules,
+       输入SHA256: binding(scene, dependencies, enumeration, allRules), 草稿SHA256: hash(current)});
++    completed.set(scene.场景标识, current);
+     return current;
+   };
+   const representatives = selectDesignRepresentatives(library, pages);
+@@ -125,12 +161,25 @@
+         问题: plan.用例契约 ? [] : plan.尚缺内容};
+     })};
+   const plans = library.场景.map(scene => checked.get(scene.场景标识) || design(scene));
++  const execution = draftExecutionScenarios(plans, pages);
++  for (const scene of library.场景) {
++    const target = granularity.targets.get(scene.场景标识);
++    if (target !== scene.场景标识 && !completed.get(target)?.用例契约)
++      Object.assign(granularity.records.get(scene.场景标识), {共用设计场景: scene.场景标识,
++        判定: '保留', 判定理由: '代表草稿未形成有效契约，本来源继续独立设计'});
++  }
++  const records = library.场景.map(scene => granularity.records.get(scene.场景标识));
+   preflight.质量问题定位 = plans.filter(p => p.质量问题).map(p => ({场景标识: p.场景标识,
+     规则标识: p.规则标识, 来源位置: p.来源.map(e => `${e.路径}；${e.位置 || e.页面 || ''}`),
+     问题: p.质量问题, 处理: '修正本场景源设计及直接依赖；其他有效场景继续，不重建全部用例'}));
+   return {schemaVersion: '1.0', 设计顺序: '只从当前来源场景及规则自动设计，不读取候选或历史用例',
+     生成前检查: preflight, 场景契约: plans,
+-    设计缓存: {schemaVersion: '1.0', 版本: version || null, 条目: library.场景.map(s => next.get(s.场景标识))},
++    粒度设计: {说明: '保留全部来源场景及独立分支；复用设计与共享执行不表示正式覆盖或语义批准',
++      实际调用设计器: rendered, 共用设计来源数: records.filter(r => r.判定 === '合并').length,
++      独立设计场景: [...new Set(records.map(r => r.共用设计场景))], 来源承接: records, 待复核: granularity.issues,
++      共享执行草稿: execution, 执行场景数: execution.length,
++      验证点数: execution.reduce((sum, group) => sum + group.检查点.length, 0)},
++    设计缓存: {schemaVersion: '1.1', 版本: version || null, 条目: library.场景.map(s => next.get(s.场景标识))},
+     增量设计: {复用草稿: reused, 重建设计: plans.length - reused,
+       失效原因: !previous ? '未指定本任务草稿' : !reusable ? '缓存格式或规则工具版本变化' : '按场景、关联规则及实际页面依赖核对'},
+     汇总: {来源场景: plans.length, 契约草稿: plans.filter(p => p.用例契约).length,
+--- scripts/design-source-contracts.mjs (修改前)
++++ scripts/design-source-contracts.mjs (修改后)
+@@ -45,6 +45,8 @@
+   snapshots.set(path.join(root, 'AGENTS.md'), hash(await fs.readFile(path.join(root, 'AGENTS.md'))));
+   const [index, extraction, library, language] = await Promise.all([
+     read(`${task}/mainbasis-page-index.json`), read(`${task}/source-rule-extraction.json`), read(`${task}/source-scenario-discovery.json`), loadTestcaseLanguageRules(path.join(root, 'AGENTS.md'))]);
++  const semanticPath = `${task}/semantic-scenario-designs.json`;
++  const semantic = entries.has(semanticPath) ? await read(semanticPath) : null;
+   let previous;
+   if (reuseRelative) {
+     previous = await read(reuseRelative);
+@@ -63,14 +65,15 @@
+   for (const scene of library.场景) for (const evidence of scene.证据) checkEvidence(evidence);
+   const regression = await runGeneratorPreflight(root);
+   const result = designSourceContracts(library, index.页面, new Map(extraction.规则.map(r => [r.规则标识, r])), language,
+-    {previous, version: hash([regression.输入版本, language])});
++    {previous, version: hash([regression.输入版本, language]), granularityReviews: semantic?.粒度复核, task});
+   result.增量设计.复用来源 = reuse || null;
+   result.生成前检查.公共反例检查 = regression;
+   result.输入绑定 = {任务目录: task, MainBasis基线: manifest.MainBasis基线,
+-    输入文件: ['mainbasis-page-index.json', 'source-rule-extraction.json', 'source-scenario-discovery.json'].map(name => {
++    输入文件: ['mainbasis-page-index.json', 'source-rule-extraction.json', 'source-scenario-discovery.json',
++      ...(semantic ? ['semantic-scenario-designs.json'] : [])].map(name => {
+       const entry = entries.get(`${task}/${name}`);
+       return {路径: entry.路径, SHA256: entry['SHA-256']};
+-    }), 工具版本: await Promise.all(['design-source-contracts.mjs', 'source-contract-design.mjs', 'scenario-design.mjs', 'scope-scenario-design.mjs', 'generator-preflight.mjs'].map(async name =>
++    }), 工具版本: await Promise.all(['design-source-contracts.mjs', 'source-contract-design.mjs', 'source-granularity.mjs', 'execution-scenarios.mjs', 'scenario-design.mjs', 'scope-scenario-design.mjs', 'generator-preflight.mjs'].map(async name =>
+       ({路径: `scripts/${name}`, SHA256: hash(await fs.readFile(new URL(name, import.meta.url)))}))),
+     语言规则SHA256: hash(await fs.readFile(path.join(root, 'AGENTS.md')))};
+   // A draft must never replace a locked contract, final JSON or workbook.
+--- scripts/generator-preflight.mjs (修改前)
++++ scripts/generator-preflight.mjs (修改后)
+@@ -7,7 +7,7 @@
+ 
+ const execute = promisify(execFile);
+ const tests = ['generator-quality.test.mjs', 'precondition-quality.test.mjs', 'validate-testcase-json.test.mjs',
+-  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs'];
++  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'source-granularity.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs'];
+ const runs = new Map();
+ 
+ async function versions(root) {
+--- scripts/generator-preflight.test.mjs (修改前)
++++ scripts/generator-preflight.test.mjs (修改后)
+@@ -6,7 +6,7 @@
+ import {runGeneratorPreflight, assertGeneratorPreflightCurrent} from './generator-preflight.mjs';
+ 
+ const names = ['generator-quality.test.mjs', 'precondition-quality.test.mjs', 'validate-testcase-json.test.mjs',
+-  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs'];
++  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'source-granularity.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs'];
+ async function fixture() {
+   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'generator-preflight-'));
+   await fs.mkdir(path.join(root, 'scripts'));
+@@ -22,7 +22,7 @@
+   const root = await fixture();
+   try {
+     const first = await runGeneratorPreflight(root);
+-    assert.equal(first.状态, '通过'); assert.equal(first.测试数, 7);
++    assert.equal(first.状态, '通过'); assert.equal(first.测试数, 8);
+     assert(first.输入版本.some(v => v.路径 === 'scripts/fixture-guard.mjs'));
+     const originalHash = first.内容SHA256;
+     await assertGeneratorPreflightCurrent(root, first);
+--- scripts/execution-scenarios.mjs (修改前)
++++ scripts/execution-scenarios.mjs (修改后)
+@@ -15,7 +15,7 @@
+     const actions = [...c.操作步骤], observations = [];
+     while (actions.length && viewing(actions.at(-1))) observations.unshift(actions.pop());
+     const separate = (c.备注 || []).some(n => /实现变体|用户指定覆盖/u.test(n));
+-    const key = JSON.stringify([text(c.功能模块), text(c.功能结构), c.前置条件.map(text), executionInputs(c), actions.map(text), text(c.流程编号), separate || !actions.length ? c.用例编号 : '']);
++    const key = JSON.stringify([text(c.功能模块), text(c.功能结构), c.前置条件, executionInputs(c), actions, c.流程编号 ?? '', separate || !actions.length ? c.用例编号 : '']);
+     if (!groups.has(key)) groups.set(key, { 场景编号: 'EXEC-' + crypto.createHash('sha256').update(key).digest('hex').slice(0, 12).toUpperCase(), 功能模块: c.功能模块, 功能结构: c.功能结构, 前置条件: [...c.前置条件], 准备说明: executionInputs(c), 操作步骤: actions.length ? actions : [...c.操作步骤], 检查点: [], 优先级: c.优先级 });
+     const group = groups.get(key);
+     group.检查点.push({ 用例编号: c.用例编号, 验证目标: c.验证用例子项, 观察步骤: actions.length ? observations : [], 预期结果: c.预期结果[0] });
+--- scripts/source-granularity.mjs (修改前)
++++ scripts/source-granularity.mjs (修改后)
+@@ -0,0 +1,111 @@
++import {hash} from './evidence-discovery.mjs';
++import {buildExecutionScenarios} from './execution-scenarios.mjs';
++
++const ignored = new Set(['场景标识', '处理状态', '生成状态', '设计', '覆盖契约', '语义设计', '执行准备设计', '设计处理']);
++const stable = value => Array.isArray(value) ? value.map(stable) : value && typeof value === 'object'
++  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
++export const separateSourceExecution = scene => Boolean(scene.实现变体 || scene.用户指定覆盖
++  || /实现变体|用户指定覆盖/u.test(JSON.stringify([scene.覆盖类型, scene.备注])));
++
++// Keep literal inputs, paths, evidence text/types and unknown fields. Similar
++// titles or identical error messages cannot establish equivalence.
++export function sourceDesignKey(scene, interior = false) {
++  const value = structuredClone(scene);
++  for (const key of ignored) delete value[key];
++  if (separateSourceExecution(scene)) value.场景标识 = scene.场景标识;
++  if (interior) {
++    delete value.参数.value;
++    if (scene.场景类型 === '文本长度') delete value.条件.长度;
++    else delete value.条件.值;
++  }
++  return hash(stable(value));
++}
++
++function ordinaryInput(scene) {
++  const p = scene.参数 || {};
++  // Only reviewed integer interiors are supported. Boundaries and their
++  // neighbours, empty/zero, invalid data and compound format rules stay separate.
++  return ['输入范围', '文本长度'].includes(scene.场景类型)
++    && ['范围内', '有效'].includes(scene.结果)
++    && [p.value, p.最小, p.最大].every(Number.isSafeInteger)
++    && p.value !== 0 && p.value > p.最小 + 1 && p.value < p.最大 - 1
++    && Boolean(p.字段)
++    && (scene.场景类型 === '文本长度' ? scene.条件?.长度 : scene.条件?.值) === p.value;
++}
++
++export function granularityReviewHash(review, scene, target, pages, rules) {
++  const {绑定SHA256, ...content} = review;
++  return hash([content, scene, target, pages, [...rules]]);
++}
++
++export function planSourceGranularity(library, pages, rules, reviews = [], task) {
++  if (!Array.isArray(reviews)) throw new Error('粒度复核必须为数组');
++  const scenes = new Map(library.场景.map(scene => [scene.场景标识, scene]));
++  const groups = new Map(), targets = new Map(), records = new Map(), bindings = new Map();
++  for (const scene of [...library.场景].sort((a, b) => a.场景标识.localeCompare(b.场景标识))) {
++    const key = sourceDesignKey(scene), target = groups.get(key);
++    if (!target) groups.set(key, scene);
++    const id = target?.场景标识 || scene.场景标识;
++    targets.set(scene.场景标识, id);
++    records.set(scene.场景标识, {场景标识: scene.场景标识, 规则标识: scene.规则标识,
++      来源: scene.证据, 共用设计场景: id, 判定: target ? '合并' : '保留',
++      判定理由: target ? '同一当前规则、页面及完整来源语义相同，仅场景编号不同；只复用草稿设计' : '未证明与其他来源场景等价，独立保留'});
++  }
++  const counts = new Map();
++  for (const review of reviews) counts.set(review?.场景标识, (counts.get(review?.场景标识) || 0) + 1);
++  const requested = new Set(reviews.map(r => r?.场景标识));
++  const issues = [];
++  for (const review of reviews) {
++    const scene = scenes.get(review?.场景标识), target = scenes.get(review?.共用设计场景);
++    let reason;
++    if (!scene || !target || scene === target) reason = '复核必须指向两个实际存在的不同来源场景';
++    else if (task && review.任务目录 !== task) reason = '粒度复核不属于当前任务，不能跨任务沿用';
++    else if (counts.get(scene.场景标识) !== 1 || requested.has(target.场景标识)
++      || targets.get(target.场景标识) !== target.场景标识) reason = '重复决定、链式合并或非独立目标不允许复用';
++    else if (review.状态 !== '已复核' || review.判定 !== '合并' || review.输入等价类 !== '普通有效值'
++      || !String(review.判定理由 || '').trim() || !Array.isArray(review.证据) || !review.证据.length) reason = '缺少明确的等价类、语义复核理由或当前证据';
++    else if (!review.证据.every(e => [scene, target].every(s => s.证据?.some(source =>
++      source.路径 === e.路径 && source.SHA256 === e.SHA256 && source.原文 === e.原文)))) reason = '复核证据不属于双方当前规则来源';
++    else if (review.绑定SHA256 !== granularityReviewHash(review, scene, target, pages, rules)) reason = '粒度复核绑定已失效';
++    else if (separateSourceExecution(scene) || separateSourceExecution(target) || !ordinaryInput(scene) || !ordinaryInput(target)
++      || sourceDesignKey(scene, true) !== sourceDesignKey(target, true)) reason = '边界、角色、字段、条件、路径或结果存在独立差异；不能按普通有效值合并';
++    if (reason) {
++      issues.push({场景标识: review?.场景标识, 共用设计场景: review?.共用设计场景, 原因: reason,
++        处理: '不执行本次合并，按原来源独立设计；继续复核，不转产品待确认'});
++      if (scene) {
++        targets.set(scene.场景标识, scene.场景标识);
++        Object.assign(records.get(scene.场景标识), {共用设计场景: scene.场景标识, 判定: '待人工复核', 判定理由: reason});
++      }
++      continue;
++    }
++    targets.set(scene.场景标识, target.场景标识);
++    bindings.set(scene.场景标识, review.绑定SHA256);
++    Object.assign(records.get(scene.场景标识), {共用设计场景: target.场景标识, 判定: '合并',
++      判定理由: review.判定理由, 输入等价类: review.输入等价类, 代表输入: target.参数.value,
++      原输入: scene.参数.value, 复核绑定SHA256: review.绑定SHA256});
++  }
++  // Bind exact aliases to the target bytes too. A changed or deleted target
++  // must invalidate its aliases even when their own source has not changed.
++  for (const [id, target] of targets) bindings.set(id, hash([bindings.get(id), scenes.get(target)]));
++  return {targets, records, bindings, issues};
++}
++
++// Reuse the workbook grouping implementation now, before semantic approval.
++// Identity buckets prevent cross-role/endpoint/view sharing; preparation and
++// literal input comparisons remain the same as the final execution view.
++export function draftExecutionScenarios(plans, pages) {
++  const buckets = new Map();
++  for (const plan of plans.filter(p => p.用例契约)) {
++    const page = pages[plan.页面[0]], identity = [plan.目标端, plan.执行角色, plan.查看视角 || plan.执行角色, plan.入口];
++    const key = JSON.stringify(identity);
++    if (!buckets.has(key)) buckets.set(key, {identity, cases: []});
++    buckets.get(key).cases.push({...plan.用例契约,
++      备注: [...plan.用例契约.备注, ...(plan.独立执行 ? ['用户指定覆盖：本来源要求独立执行'] : [])], 用例编号: plan.场景标识,
++      功能模块: page.module, 功能结构: page.name, 流程编号: plan.流程编号,
++      优先级: plan.优先级建议, 验证用例子项: plan.验证子项});
++  }
++  return [...buckets.values()].flatMap(({identity, cases}) => buildExecutionScenarios(cases).map(group => ({
++    ...group, 场景编号: `DRAFT-EXEC-${hash([identity, group.场景编号]).slice(0, 16).toUpperCase()}`,
++    目标端: identity[0], 执行角色: identity[1], 查看视角: identity[2], 入口: identity[3],
++    状态: '共享执行草稿，准备必要性及逐点业务语义仍待复核'})));
++}
+--- scripts/source-granularity.test.mjs (修改前)
++++ scripts/source-granularity.test.mjs (修改后)
+@@ -0,0 +1,147 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {designSourceContracts} from './source-contract-design.mjs';
++import {loadTestcaseLanguageRules} from './validate-testcase-json.mjs';
++import {planSourceGranularity, granularityReviewHash, draftExecutionScenarios} from './source-granularity.mjs';
++
++const language = await loadTestcaseLanguageRules();
++const evidence = {路径: 'project/MainBasis/统一需求文档.md', SHA256: 'a'.repeat(64),
++  位置: '需求:20', 原文: '昵称长度为2-20个字符', 证据类型: 'MainBasis当前批注'};
++const pages = {'profile.html': {name: '个人资料', module: '个人资料', role: '用户', endName: '用户App',
++  file: 'project/prototype/pages/user/profile.html', steps: ['进入个人资料'], preconditions: ['用户已登录']}};
++const rules = new Map([['BR-LENGTH', {规则标识: 'BR-LENGTH', 字段: '昵称', 章节: '字段', 来源: [evidence], 上下文: evidence.原文}]]);
++const input = (id, value) => ({场景标识: id, 规则标识: ['BR-LENGTH'], 角色: '用户', 页面: ['profile.html'],
++  业务对象: '个人资料', 场景类型: '文本长度', 条件: {字段: '昵称', 长度: value}, 结果: '有效',
++  维度: ['输入边界', '可观察结果'], 参数: {字段: '昵称', 最小: 2, 最大: 20, value}, 证据: [evidence]});
++function review(scene, target, p = pages, r = rules) {
++  const result = {场景标识: scene.场景标识, 共用设计场景: target.场景标识, 状态: '已复核', 判定: '合并',
++    输入等价类: '普通有效值', 判定理由: '同一昵称长度规则的两个区间内部值；已核对相同角色、入口和校验路径，无独立边界与格式差异', 证据: [evidence]};
++  result.绑定SHA256 = granularityReviewHash(result, scene, target, p, r);
++  return result;
++}
++const design = (scenes, options = {}) => designSourceContracts({场景: scenes}, pages, rules, language, {version: 'current-v1', ...options});
++
++test('完全等价的当前来源共用一次设计，保留每个来源、单结果和未批准状态', () => {
++  const a = input('SC-A', 8), b = {...input('SC-B', 8)}, source = JSON.stringify([a, b, pages, [...rules]]);
++  const result = design([b, a]);
++  assert.equal(result.粒度设计.实际调用设计器, 1);
++  assert.equal(result.粒度设计.共用设计来源数, 1);
++  assert.deepEqual(result.场景契约.map(p => p.场景标识), ['SC-B', 'SC-A']);
++  assert(result.场景契约.every(p => p.用例契约.预期结果.length === 1 && p.可生成正式用例 === false));
++  assert(result.场景契约[0].用例契约.备注.includes('场景：SC-B'));
++  assert(!result.场景契约[0].用例契约.备注.includes('场景：SC-A'));
++  assert.equal(result.汇总.已语义复核, 0);
++  assert.equal(result.粒度设计.来源承接.length, 2);
++  assert.equal(JSON.stringify([a, b, pages, [...rules]]), source);
++});
++
++test('普通有效样本无复核不压缩，复核后选代表数据且原输入仍可追溯', () => {
++  const a = input('SC-A', 8), b = input('SC-B', 10);
++  assert.equal(design([a, b]).粒度设计.共用设计来源数, 0);
++  const result = design([a, b], {granularityReviews: [review(b, a)]});
++  assert.equal(result.粒度设计.实际调用设计器, 1);
++  assert.equal(result.粒度设计.共用设计来源数, 1);
++  assert.deepEqual(result.场景契约[1].用例契约.操作步骤, result.场景契约[0].用例契约.操作步骤);
++  assert.deepEqual(result.粒度设计.来源承接[1].代表输入, 8);
++  assert.deepEqual(result.粒度设计.来源承接[1].原输入, 10);
++  assert.equal(result.粒度设计.待复核.length, 0);
++});
++
++test('边界及相邻值、空零、非法输入、不同角色字段状态路径和用户指定覆盖不得按结果相同合并', () => {
++  const a = input('SC-A', 8);
++  const variants = [0, 1, 2, 3, 19, 20, 21].map(v => input('SC-B', v));
++  variants.push({...input('SC-B', 10), 结果: '无效'}, {...input('SC-B', 10), 角色: '主播'},
++    {...input('SC-B', 10), 查看视角: '查看他人'}, {...input('SC-B', 10), 来源状态: '冻结'},
++    {...input('SC-B', 10), 流程编号: 'FLOW-OTHER'}, {...input('SC-B', 10), 页面: ['other.html']},
++    {...input('SC-B', 10), 参数: {...a.参数, 字段: '简介', value: 10}},
++    {...input('SC-B', 10), 实现变体: true}, {...input('SC-B', 10), 用户指定覆盖: true});
++  for (const b of variants) {
++    const result = planSourceGranularity({场景: [a, b]}, pages, rules, [review(b, a)]);
++    assert.equal(result.targets.get('SC-B'), 'SC-B');
++    assert.equal(result.issues.length, 1);
++  }
++  const b = {...input('SC-B', 8), 实现变体: true};
++  assert.equal(planSourceGranularity({场景: [a, b]}, pages, rules).targets.get('SC-B'), 'SC-B');
++});
++
++test('证据、输入、页面、规则及复核说明变化均使决定失效，只放弃本次合并', () => {
++  const a = input('SC-A', 8), b = input('SC-B', 10), approved = review(b, a);
++  for (const [scenes, p, r, reviews] of [
++    [[a, input('SC-B', 11)], pages, rules, [approved]],
++    [[a, b], {...pages, extra: {name: '新入口'}}, rules, [approved]],
++    [[a, b], pages, new Map([...rules, ['BR-EXTRA', {规则标识: 'BR-EXTRA'}]]), [approved]],
++    [[a, b], pages, rules, [{...approved, 判定理由: '改过的理由'}]],
++    [[a, b], pages, rules, [{...approved, 证据: [{...evidence, 原文: '旧原文'}]}]],
++    [[a, b], pages, rules, [{...approved, 状态: '待复核'}]]]) {
++    const result = planSourceGranularity({场景: scenes}, p, r, reviews);
++    assert.equal(result.targets.get('SC-B'), 'SC-B');
++    assert.equal(result.records.size, 2);
++    assert.equal(result.issues.length, 1);
++  }
++  const result = design([a, b], {granularityReviews: [{...approved, 绑定SHA256: 'outdated'}]});
++  assert.equal(result.粒度设计.实际调用设计器, 2);
++  assert.equal(result.汇总.契约草稿, 2);
++});
++
++test('链式、循环、重复或不存在的承接目标不改变覆盖分母', () => {
++  const a = input('SC-A', 8), b = input('SC-B', 10), c = input('SC-C', 12);
++  for (const reviews of [[review(a, b), review(b, a)], [review(c, b), review(b, a)],
++    [review(b, a), review(b, a)], [{...review(b, a), 共用设计场景: 'SC-MISSING'}]]) {
++    const result = planSourceGranularity({场景: [a, b, c]}, pages, rules, reviews);
++    assert(result.issues.length);
++    assert.equal(result.records.size, 3);
++    for (const [id, target] of result.targets) assert.equal(result.targets.get(target), target, id);
++  }
++});
++
++test('跨任务决定及损坏证据记录局部拒绝，不成为另一任务的语义审批', () => {
++  const a = input('SC-A', 8), b = input('SC-B', 10);
++  const decision = {...review(b, a), 任务目录: 'work/old/user'};
++  decision.绑定SHA256 = granularityReviewHash(decision, b, a, pages, rules);
++  const result = planSourceGranularity({场景: [a, b]}, pages, rules, [decision], 'work/current/user');
++  assert.match(result.issues[0].原因, /跨任务/);
++  assert.equal(result.targets.get('SC-B'), 'SC-B');
++  const malformed = planSourceGranularity({场景: [a, b]}, pages, rules, [{...review(b, a), 证据: '损坏记录'}]);
++  assert.equal(malformed.issues.length, 1);
++});
++
++test('复核变化只使相关来源失效，增量复用结果与完整重建一致', () => {
++  const a = input('SC-A', 8), b = input('SC-B', 10), reviews = [review(b, a)];
++  const first = design([a, b], {granularityReviews: reviews});
++  const next = design([a, b], {granularityReviews: reviews, previous: first});
++  assert.equal(next.增量设计.复用草稿, 2);
++  assert.deepEqual(next.场景契约, first.场景契约);
++  const changed = design([a, b], {previous: first});
++  assert.equal(changed.增量设计.重建设计, 1);
++  assert.deepEqual(changed.场景契约, design([a, b]).场景契约);
++  const unsupported = {...a, 场景类型: '计算公式'};
++  const failures = design([unsupported, {...unsupported, 场景标识: 'SC-OTHER'}]);
++  assert.equal(failures.粒度设计.共用设计来源数, 0);
++  assert.equal(failures.汇总.待补设计, 2);
++});
++
++const draft = (id, field) => ({场景标识: id, 页面: ['profile.html'], 目标端: '用户App', 执行角色: '用户',
++  入口: pages['profile.html'].file, 验证子项: `${field}回显`, 优先级建议: 'P2',
++  用例契约: {前置条件: ['用户已登录'], 操作步骤: ['进入个人资料', `查看${field}`], 预期结果: [`${field}显示已保存内容`], 备注: []}});
++test('源设计阶段共享一次操作并保留不同检查点，不把动作步骤当观察步骤删除', () => {
++  const a = draft('SC-A', '昵称'), b = draft('SC-B', '简介');
++  const groups = draftExecutionScenarios([a, b], pages);
++  assert.equal(groups.length, 1);
++  assert.deepEqual(groups[0].操作步骤, ['进入个人资料']);
++  assert.deepEqual(groups[0].检查点.map(p => p.用例编号), ['SC-A', 'SC-B']);
++  assert.deepEqual(groups[0].检查点[1].观察步骤, ['查看简介']);
++  assert.equal(draftExecutionScenarios([a, {...b, 用例契约: {...b.用例契约, 操作步骤: ['进入个人资料', '点击查询', '查看简介']}}], pages).length, 2);
++});
++
++test('共享执行不得混合角色、端、视角、入口、流程、准备数据或输入字面差异', () => {
++  const a = draft('SC-A', '昵称'), b = draft('SC-B', '简介');
++  for (const change of [{执行角色: '主播'}, {目标端: '管理后台'}, {查看视角: '查看他人'}, {入口: 'another.html'},
++    {流程编号: 'FLOW-OTHER'}, {独立执行: true},
++    {用例契约: {...b.用例契约, 备注: ['测试数据：昵称A']}},
++    {用例契约: {...b.用例契约, 前置条件: ['用户已登录', '昵称为“A  B”']}}])
++    assert.equal(draftExecutionScenarios([a, {...b, ...change}], pages).length, 2);
++  const withName = (p, name) => ({...p, 用例契约: {...p.用例契约, 前置条件: [`昵称为“${name}”`]}});
++  assert.equal(draftExecutionScenarios([withName(a, 'A B'), withName(b, 'A  B')], pages).length, 2);
++  assert.equal(draftExecutionScenarios([withName(a, '１'), withName(b, '1')], pages).length, 2);
++  assert.equal(draftExecutionScenarios([{...a, 流程编号: 'FLOW-１'}, {...b, 流程编号: 'FLOW-1'}], pages).length, 2);
++});

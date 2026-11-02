@@ -89,14 +89,6 @@
                 </select>
               </div>
               <div class="admin-field">
-                <label for="statusKey">订单状态</label
-                ><select class="admin-select" id="statusKey">
-                  <option value="">全部状态</option>
-                  <option value="paid">已支付</option>
-                  <option value="refunded">已退款</option>
-                </select>
-              </div>
-              <div class="admin-field">
                 <label for="targetKey">消费主播/ID</label
                 ><input
                   class="admin-input"
@@ -129,7 +121,7 @@
               </div>
             </div>
             <div class="admin-table-wrap">
-              <table class="admin-table has-actions" style="min-width: 1380px">
+              <table class="admin-table has-actions" style="min-width: 1270px">
                 <colgroup>
                   <col style="width: 146px" />
                   <col style="width: 166px" />
@@ -138,7 +130,6 @@
                   <col style="width: 170px" />
                   <col style="width: 90px" />
                   <col style="width: 100px" />
-                  <col style="width: 110px" />
                   <col style="width: 190px" />
                   <col style="width: 80px" />
                 </colgroup>
@@ -151,7 +142,6 @@
                     <th>商品</th>
                     <th>数量</th>
                     <th>消费金币</th>
-                    <th>订单状态</th>
                     <th>主播信息</th>
                     <th>操作</th>
                   </tr>
@@ -171,29 +161,22 @@
     </div>
     <script>
       const orders = window.LUMA_ADMIN_MOCK.consumptionOrders,
-        { coins: formatCoins } = window.LUMA_ADMIN_FORMAT,
-        statusText = { paid: "已支付", refunded: "已退款" },
-        statusClass = { paid: "success", refunded: "banned" };
+        { coins: formatCoins } = window.LUMA_ADMIN_FORMAT;
       let visible = orders;
       const rows = document.querySelector("#orderRows"),
         count = document.querySelector("#resultCount"),
         pagination = document.querySelector("#pagination");
-      function displayStatus(item) {
-        return item.refund || item.status === "reversed" ? "refunded" : "paid";
-      }
       function render(items) {
         visible = items;
         count.textContent = `共 ${items.length} 条`;
         pagination.classList.toggle("state-hide", !items.length);
         if (!items.length) {
           rows.innerHTML =
-            '<tr><td colspan="10"><div class="admin-empty"><strong>未找到消费订单</strong><span>请调整筛选条件后重新查询</span></div></td></tr>';
+            '<tr><td colspan="9"><div class="admin-empty"><strong>未找到消费订单</strong><span>请调整筛选条件后重新查询</span></div></td></tr>';
           return;
         }
         rows.innerHTML = items
-          .map((item) => {
-            const status = displayStatus(item);
-            return /* HTML */ `<tr>
+          .map((item) => /* HTML */ `<tr>
               <td>${item.createdAt}</td>
               <td>${item.orderNo}</td>
               <td>
@@ -218,11 +201,6 @@
               <td>${item.quantity}</td>
               <td>${formatCoins(item.coins)}</td>
               <td>
-                <span class="admin-status ${statusClass[status]}"
-                  >${statusText[status]}</span
-                >
-              </td>
-              <td>
                 <b>${item.targetName}</b
                 ><span class="admin-cell-sub">${item.targetId}</span>
               </td>
@@ -233,15 +211,13 @@
                   >详情</a
                 >
               </td>
-            </tr>`;
-          })
+            </tr>`)
           .join("");
       }
       function filter() {
         const order = orderKey.value.trim().toLowerCase(),
           user = userKey.value.trim().toLowerCase(),
           type = typeKey.value,
-          status = statusKey.value,
           target = targetKey.value.trim().toLowerCase(),
           start = startDate.value,
           end = endDate.value;
@@ -252,7 +228,6 @@
             item.orderNo.toLowerCase().includes(order) &&
             `${item.userId} ${item.userName}`.toLowerCase().includes(user) &&
             (!type || item.type === type) &&
-            (!status || displayStatus(item) === status) &&
             `${item.targetId} ${item.targetName} ${item.roomId} ${item.sessionId}`
               .toLowerCase()
               .includes(target) &&

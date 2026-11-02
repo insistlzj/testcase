@@ -209,7 +209,7 @@
       const records = LUMA_MOCK.guildPortal.joinApplications;
       const params = new URLSearchParams(location.search);
       const requestedReturnTab = params.get("tab");
-      const returnTab = ["rejected", "approved"].includes(requestedReturnTab)
+      const returnTab = ["rejected", "approved", "invalid"].includes(requestedReturnTab)
         ? requestedReturnTab
         : "reviewing";
       const selected =
@@ -259,17 +259,19 @@
           selected.status === "rejected" && selected.reviewStage === "guild";
         const platformRejected =
           selected.status === "rejected" && selected.reviewStage === "platform";
-        const guildCompleted = selected.status !== "pending";
+        const guildInvalid = selected.status === "invalid" && selected.reviewStage === "guild";
+        const platformInvalid = selected.status === "invalid" && selected.reviewStage !== "guild";
+        const guildCompleted = selected.status !== "pending" && !guildInvalid;
         const platformCompleted = ["approved", "rejected"].includes(
           selected.status,
         ) && selected.reviewStage === "platform";
         const joined = selected.status === "approved";
-        const guildState = guildRejected
+        const guildState = guildRejected || guildInvalid
           ? "is-rejected"
           : guildCompleted
             ? "is-complete"
             : "is-active";
-        const platformState = platformRejected
+        const platformState = platformInvalid || platformRejected
           ? "is-rejected"
           : platformCompleted
             ? "is-complete"
@@ -277,20 +279,24 @@
               ? "is-active"
               : "";
         const hostState = joined ? "is-complete" : "";
-        const guildTitle = guildRejected
+        const guildTitle = guildInvalid
+          ? "公会审核已失效"
+          : guildRejected
           ? "公会驳回"
           : guildCompleted
             ? "公会通过"
             : "公会审核";
-        const platformTitle = platformRejected
-          ? "平台驳回"
+        const platformTitle = platformInvalid
+          ? "平台审核已失效"
+          : platformRejected
+            ? "平台驳回"
           : platformCompleted
             ? "平台通过"
             : "平台审核";
         reviewTimeline.innerHTML = `<ol>
           <li class="guild-join-review-step is-complete"><header><h2>用户提交</h2></header><p>${LUMA_FORMAT.dateTime(selected.appliedAt)}</p></li>
-          <li class="guild-join-review-step ${guildState}"><header><h2>${guildTitle}</h2></header>${selected.guildReviewedAt ? `<p>${LUMA_FORMAT.dateTime(selected.guildReviewedAt)}</p>` : ""}${guildRejected ? `<p class="is-reason">${selected.rejectionReason || "未填写"}</p>` : ""}</li>
-          <li class="guild-join-review-step ${platformState}"><header><h2>${platformTitle}</h2></header>${selected.platformReviewedAt ? `<p>${LUMA_FORMAT.dateTime(selected.platformReviewedAt)}</p>` : ""}${platformRejected ? `<p class="is-reason">${selected.rejectionReason || "未填写"}</p>` : ""}</li>
+          <li class="guild-join-review-step ${guildState}"><header><h2>${guildTitle}</h2></header>${guildInvalid ? `<p>${LUMA_FORMAT.dateTime(selected.invalidAt)}</p><p class="is-reason">${selected.invalidReason}</p>` : selected.guildReviewedAt ? `<p>${LUMA_FORMAT.dateTime(selected.guildReviewedAt)}</p>` : ""}${guildRejected ? `<p class="is-reason">${selected.rejectionReason || "未填写"}</p>` : ""}</li>
+          <li class="guild-join-review-step ${platformState}"><header><h2>${platformTitle}</h2></header>${platformInvalid ? `<p>${LUMA_FORMAT.dateTime(selected.invalidAt)}</p>` : selected.platformReviewedAt ? `<p>${LUMA_FORMAT.dateTime(selected.platformReviewedAt)}</p>` : ""}${platformInvalid ? `<p class="is-reason">${selected.invalidReason}</p>` : platformRejected ? `<p class="is-reason">${selected.rejectionReason || "未填写"}</p>` : ""}</li>
           <li class="guild-join-review-step ${hostState}"><header><h2>成为主播</h2></header>${joined ? `<a class="guild-join-review-profile-link" href="../people/guild-host-detail.html?id=${encodeURIComponent(selected.id)}&from=join-review&applicationId=${encodeURIComponent(selected.id)}&tab=approved">查看主页 <span aria-hidden="true">›</span></a>` : ""}</li>
         </ol>`;
       }

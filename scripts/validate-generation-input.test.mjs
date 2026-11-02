@@ -1,10 +1,13 @@
+import {priorityDistribution,recordPriorityDistribution} from './priority-review.mjs';
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import {execFileSync} from 'node:child_process';
 
 import { validateGenerationInput } from "./validate-generation-input.mjs";
+import {selectPreparation,recordPreparationReview,preparationPlanFromRule} from './execution-preparation.mjs';
 import { caseFromRule, ruleDesignHash } from "./testcase-design.mjs";
 import { validateTestcaseDelivery } from "./validate-testcase-delivery.mjs";
 
@@ -85,10 +88,14 @@ try {
   };
   const rule = catalog.规则[0];
   Object.assign(rule, { 功能模块: "登录", 功能结构: "密码登录（已注册用户视角）", 用例设计: {
-    场景: "验证已注册用户输入正确账号密码并提交登录表单", 验证子项: "登录后首页跳转", 用例类型: "业务流程", 优先级: "P0", 优先级依据: "有效账号登录是核心业务冒烟的必要入口",
+    场景: "验证已注册用户输入正确账号密码并提交登录表单", 验证子项: "登录后首页跳转", 用例类型: "业务流程", 优先级: "P0", 优先级依据: "有效账号登录是核心业务冒烟的必要入口",优先级评估:{风险类型:"核心可用性",冒烟:true,失败影响:"正确账号不能登录使后续用户端测试阻断",发生条件:"启用账号输入正确密码后提交登录",影响范围:"当前账号登录入口及依赖登录的测试",恢复方式:"先恢复有效登录路径再执行后续业务测试"},
     观察端: "用户App", 观察页面: "首页", 观察对象: "首页", 观察证据: [0], 计算: null, 设计说明: "使用启用账号提交密码登录表单，在用户端观察首页跳转。",
     步骤: [{ 执行角色: "已注册用户", 动作: "输入", 对象: "账号和密码", 操作: "输入正确账号和密码", 证据: [0] }, { 执行角色: "已注册用户", 动作: "提交", 对象: "登录表单", 操作: "提交登录表单", 证据: [0] }],
   } });
+  const prep=preparationPlanFromRule(rule);
+  selectPreparation(prep,[{条件:'账号已启用',用途:'状态隔离',必要性:'停用账号不能用正确密码进入首页，须排除独立拒绝原因',关联步骤:[2]}],{删去条件的影响:'停用状态也会导致登录失败，不能归因于密码提交',优先级判断:'正确密码登录是进入首页的必要核心路径'});
+  recordPreparationReview(prep,'已按登录需求核对账号状态与提交步骤，启用状态排除账号停用造成的拒绝');
+  rule.用例设计.执行准备设计=prep.执行准备设计;
   rule.设计复核 = { 状态: "通过", 说明: "已核对测试来源中明确的登录表单、账号条件、输入、提交及首页结果", 设计SHA256: ruleDesignHash(rule) };
   const catalogText = `${JSON.stringify(catalog, null, 2)}\n`;
   await fs.writeFile(path.join(fixtureRoot, catalogPath), catalogText);
@@ -109,6 +116,7 @@ try {
     目标范围: scope,
     生成策略: "current-evidence-only",
     输入文件: baseInputs,
+    优先级分布复核:recordPriorityDistribution([preparationPlanFromRule(rule)],priorityDistribution([preparationPlanFromRule(rule)]).复核信号.map(信号=>({信号,结论:"本测试仅验证登录成功冒烟路径，不覆盖低风险异常或辅助体验"}))),
     当前业务规则清单: catalogPath,
     历史用例比较结果: comparisonPath,
     生成脚本: generatorPath,
@@ -118,6 +126,19 @@ try {
   const preResult = await validateGenerationInput(manifestPath, fixtureRoot, "pre-generate");
   assert.equal(preResult.状态, "通过");
   assert.equal(preResult.当前规则数, 1);
+  const preparationPath=`${taskWork}/independent-source-contracts.json`;
+  const preparationText=JSON.stringify({场景契约:[{场景标识:'SC-UNREVIEWED',尚缺内容:[],设计复核:{状态:'通过'}}]});
+  await fs.writeFile(path.join(fixtureRoot,preparationPath),preparationText);
+  manifest.输入文件.push({路径:preparationPath,'SHA-256':hash(preparationText),角色:'本次派生产物',内容类型:'独立来源契约',允许定义业务规则:false});
+  await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+  assert.equal((await validateGenerationInput(manifestPath,fixtureRoot,'pre-generate')).状态,'通过','未引用的待复核候选不得阻断有完整复核的正式规则');
+  const unreviewedCatalog=structuredClone(catalog);delete unreviewedCatalog.规则[0].用例设计.执行准备设计;
+  const unreviewedText=JSON.stringify(unreviewedCatalog);await fs.writeFile(path.join(fixtureRoot,catalogPath),unreviewedText);
+  baseInputs.find(e=>e.路径===catalogPath)['SHA-256']=hash(unreviewedText);await fs.writeFile(manifestPath,JSON.stringify(manifest));
+  await assert.rejects(validateGenerationInput(manifestPath,fixtureRoot,'pre-generate'),/缺少执行准备设计/);
+  await fs.writeFile(path.join(fixtureRoot,catalogPath),catalogText);baseInputs.find(e=>e.路径===catalogPath)['SHA-256']=hash(catalogText);
+  manifest.输入文件.pop();
+  await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
   const isolatedCatalog = structuredClone(catalog);
   Object.assign(isolatedCatalog.规则[0], {
     执行角色: "", 适用角色和端: [], 原子动作数量: 0, 原子结果数量: 0,
@@ -308,6 +329,22 @@ try {
   await saveSupport('global-evidence-scan-result.json', scan);
   await saveSupport('coverage-matrix.json', support['coverage-matrix.json']);
   process.stdout.write("delivery gate: positive path and blocking regressions passed\n");
+
+  // Run the real CLI in an isolated project: one case, no pending questions,
+  // and no coverage interface. The fourth sheet must disclose that limitation.
+  await fs.cp(new URL('./',import.meta.url),path.join(fixtureRoot,'scripts'),{recursive:true,filter:file=>!String(file).endsWith('.test.mjs')});
+  await fs.symlink(await fs.realpath(new URL('../node_modules',import.meta.url)),path.join(fixtureRoot,'node_modules'),'dir');
+  manifest.输入文件.push({路径:'scripts/execution-scenarios.mjs','SHA-256':hash(await fs.readFile(path.join(fixtureRoot,'scripts/execution-scenarios.mjs'))),角色:'执行工具',内容类型:'执行场景归组及校验工具',允许定义业务规则:false});
+  await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+  const exportOutput=execFileSync(process.execPath,[path.join(fixtureRoot,'scripts/build-testcase-workbook.mjs'),taskWork,path.basename(finalPath),'outputs/示例项目-case/用户App-登录-261008-001.xlsx'],{cwd:fixtureRoot,encoding:'utf8',maxBuffer:1024*1024});
+  assert(exportOutput.includes('候选与待拆分'));
+  const exported=JSON.parse(await fs.readFile(path.join(fixtureRoot,taskWork,'delivery-verification.json'),'utf8'));
+  assert.equal(exported.工作簿结构版本,'3.0');assert.equal(exported.候选视图差异数,0);
+  const outputFile=path.join(fixtureRoot,'outputs/示例项目-case/用户App-登录-261008-001.xlsx');
+  assert.equal((await validateTestcaseDelivery(path.join(fixtureRoot,taskWork),fixtureRoot,{workbook:outputFile})).状态,'通过');
+  exported.候选视图SHA256='0'.repeat(64);
+  await fs.writeFile(path.join(fixtureRoot,taskWork,'delivery-verification.json'),JSON.stringify(exported));
+  await assert.rejects(validateTestcaseDelivery(path.join(fixtureRoot,taskWork),fixtureRoot,{workbook:outputFile}),/候选视图对应的覆盖/);
 
   const directHistoryGenerator = `${generator}const previous = "${historicalPath}";\n`;
   await fs.writeFile(path.join(fixtureRoot, generatorPath), directHistoryGenerator);

@@ -10,8 +10,8 @@
     </script>
     <script src="../../../assets/tailwind.js"></script>
     <script src="../../../assets/tokens.js"></script>
-    <link rel="stylesheet" href="../../../assets/common.css?v=p002-room-v45" />
-    <script src="../../../assets/common.js?v=20260914-direct-live-entry-v1"></script>
+    <link rel="stylesheet" href="../../../assets/common.css?v=20260917-room-messages-v1" />
+    <script src="../../../assets/common.js?v=20260917-room-messages-v1"></script>
     <script src="../../../assets/mock.js?v=20260811-guild-currency-v1"></script>
     <style>
       .room {
@@ -53,6 +53,71 @@
         font-style: normal;
         font-size: 12px;
         color: var(--g4);
+      }
+      .stream.cohost-active {
+        inset: 150px 0 296px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 2px;
+        background: var(--g7);
+      }
+      .cohost-pane {
+        position: relative;
+        min-width: 0;
+        background: var(--g4);
+        display: grid;
+        place-items: center;
+      }
+      .cohost-pane + .cohost-pane {
+        background: var(--g3);
+      }
+      .cohost-host-chip {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px 4px 5px;
+        border-radius: 6px;
+        background: var(--g7);
+        color: var(--g2);
+        font-size: 11px;
+      }
+      .cohost-host-chip i {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--g5);
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        font-size: 9px;
+      }
+      .cohost-pane .stream-mark {
+        width: auto;
+        height: auto;
+        padding: 7px 9px;
+        border-radius: 7px;
+        background: var(--g7);
+      }
+      .cohost-pane .stream-mark i {
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: transparent;
+        font-size: 11px;
+        color: var(--g3);
+      }
+      .cohost-state-trigger {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
       }
       .room-top {
         position: absolute;
@@ -180,11 +245,36 @@
         left: 16px;
         right: 16px;
         bottom: 78px;
+        max-height: 300px;
+        padding-right: 4px;
+        overflow-y: auto;
+        scrollbar-width: thin;
         z-index: 2;
         display: flex;
         flex-direction: column;
         gap: 7px;
+        pointer-events: auto;
+      }
+      .broadcast-slot {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        z-index: 2;
         pointer-events: none;
+      }
+      .lucky-broadcast {
+        top: 150px;
+        min-height: 42px;
+      }
+      .gift-broadcast {
+        position: static;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 102px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
       }
       .chat-item {
         display: flex;
@@ -196,18 +286,24 @@
         width: 30px;
         height: 30px;
         font-size: 11px;
+        flex: none;
       }
       .chat-body {
         min-width: 0;
         background: var(--g7);
         border-radius: 10px;
         padding: 6px 9px;
+        text-align: left;
+      }
+      .chat-inline {
+        display: block;
       }
       .chat-meta {
         display: flex;
         align-items: center;
         gap: 4px;
         min-width: 0;
+        flex: none;
       }
       .chat-meta b {
         font-size: 12px;
@@ -234,6 +330,8 @@
         margin: 3px 0 0;
         font-size: 13px;
         line-height: 1.35;
+        text-align: left;
+        overflow-wrap: anywhere;
       }
       .system {
         margin-left: 37px;
@@ -363,6 +461,12 @@
       <div class="stream">
         <div class="stream-mark"><i>直播画面</i></div>
       </div>
+      <button
+        type="button"
+        class="cohost-state-trigger"
+        data-cohost-toggle
+        aria-label="切换连麦中视图"
+      ></button>
       <header class="room-top">
         <div class="host-chip tap" onclick="Luma.toast('打开主播主页')">
           <a
@@ -397,28 +501,9 @@
           <span>Sari 粉丝团</span><i>Lv.3</i>
         </button>
       </div>
+      <section class="broadcast-slot lucky-broadcast" id="luckyBroadcast" aria-label="幸运礼物播报"></section>
       <section class="chat" id="chat">
-        <div class="system">Maya 进入直播间</div>
-        <article class="chat-item">
-          <i class="avatar">A</i>
-          <div class="chat-body">
-            <div class="chat-meta">
-              <b>Andi</b><span class="wealth">Lv.12</span
-              ><span class="lamp">Sari 灯牌 3</span>
-            </div>
-            <p>今晚的歌单太好听了</p>
-          </div>
-        </article>
-        <article class="chat-item">
-          <i class="avatar">D</i>
-          <div class="chat-body">
-            <div class="chat-meta">
-              <b>Dewi</b><span class="wealth">Lv.8</span
-              ><span class="lamp">Sari 灯牌 1</span>
-            </div>
-            <p>可以点一首慢歌吗？</p>
-          </div>
-        </article>
+        <section class="gift-broadcast" id="giftBroadcast" aria-label="普通和定制礼物播报"></section>
       </section>
       <section class="gift-drawer state-hide" id="giftDrawer">
         <div class="gift-head"><b>礼物</b><span>余额 ◎ 12.580</span></div>
@@ -539,23 +624,8 @@
           </button>
         </footer>
       </section>
-      <section
-        class="report-confirm state-hide"
-        id="reportConfirm"
-        role="dialog"
-        aria-modal="true"
-      >
-        <div class="report-confirm-card">
-          <b>是否举报</b>
-          <p data-report-copy></p>
-          <div>
-            <button type="button" data-cancel-report>取消</button
-            ><button type="button" data-confirm-report>举报</button>
-          </div>
-        </div>
-      </section>
       <form class="room-input" id="commentForm">
-        <input id="comment" maxlength="80" placeholder="说点什么..." /><button
+        <input id="comment" maxlength="50" placeholder="说点什么..." /><button
           class="btn send"
           id="send"
           type="submit"
@@ -579,7 +649,24 @@
         form = document.querySelector("#commentForm"),
         chat = document.querySelector("#chat"),
         drawer = document.querySelector("#giftDrawer"),
-        gift = document.querySelector("#gift");
+        gift = document.querySelector("#gift"),
+        stream = document.querySelector(".stream"),
+        cohostStateTrigger = document.querySelector("[data-cohost-toggle]");
+      const requestedSession = new URLSearchParams(location.search).get("session");
+      if (requestedSession) {
+        const liveRecord = LUMA_MOCK.liveNotifications.find((item) => item.sessionId === requestedSession && item.live);
+        if (!liveRecord) location.replace("../social/host-home.html");
+        else document.querySelector(".host-chip a").href = `../social/host-home.html?host=${encodeURIComponent(liveRecord.hostKey)}`;
+      }
+      function setCohostState(active) {
+        stream.classList.toggle("cohost-active", active);
+        stream.innerHTML = active
+          ? '<div class="cohost-pane"><div class="cohost-host-chip"><i>S</i><span>Sari</span></div><div class="stream-mark"><i>直播画面</i></div></div><div class="cohost-pane"><div class="cohost-host-chip"><i>M</i><span>Maya</span></div><div class="stream-mark"><i>直播画面</i></div></div>'
+          : '<div class="stream-mark"><i>直播画面</i></div>';
+      }
+      cohostStateTrigger.onclick = () => {
+        setCohostState(!stream.classList.contains("cohost-active"));
+      };
       follow.onclick = (e) => {
         e.stopPropagation();
         follow.textContent = "✓";
@@ -595,9 +682,10 @@
         const item = document.createElement("article");
         item.className = "chat-item";
         item.innerHTML =
-          '<i class="avatar">安</i><div class="chat-body"><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">Sari 灯牌 3</span></div><p></p></div>';
+          '<i class="avatar">安</i><div class="chat-body"><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">灯牌 3</span></div><p></p></div>';
         item.querySelector("p").textContent = text;
         chat.append(item);
+        window.trimChatHistory?.();
         comment.value = "";
         send.disabled = true;
         Luma.toast("评论已发送");
@@ -637,8 +725,9 @@
       var watchChip = document.querySelector(".watch-chip"),
         audienceAvatars = document.querySelectorAll(".watch-chip .people i"),
         giftsTotal = document.querySelector(".quick button"),
-        entryNotice = document.querySelector(".system"),
         chatFeed = document.querySelector("#chat"),
+        luckyBroadcast = document.querySelector("#luckyBroadcast"),
+        giftBroadcast = document.querySelector("#giftBroadcast"),
         giftButton = document.querySelector("#gift"),
         applyChatTone = (item) => {
           const level = Number(
@@ -675,48 +764,67 @@
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.5h3.8a1.8 1.8 0 0 1 0 3.6H10a2 2 0 0 0 0 4h4.5"/></svg><span>3.26K</span>';
       giftsTotal.onclick = () => Luma.toast("查看本场收到礼物");
       giftsTotal.setAttribute("aria-label", "本场收到礼物 3.26K");
-      var luckyNotice = document.createElement("article");
-      luckyNotice.className = "lucky-notice";
-      luckyNotice.innerHTML =
-        '<i class="avatar">L</i><div><div class="chat-meta"><b>Lina</b><span class="wealth">Lv.18</span><span class="lamp">Sari 灯牌 8</span></div><p>获得金币 <strong>x 100</strong></p></div>';
-      giftsTotal.after(luckyNotice);
-      function cycleLuckyNotice() {
-        luckyNotice.classList.remove("show");
-        requestAnimationFrame(() => luckyNotice.classList.add("show"));
-        setTimeout(() => {
-          luckyNotice.classList.remove("show");
-          setTimeout(cycleLuckyNotice, 4000);
-        }, 5000);
-      }
-      cycleLuckyNotice();
-      entryNotice.innerHTML =
-        '<b>Maya</b><span class="wealth">Lv.6</span><span class="lamp">Sari 灯牌 1</span><em>进入直播间</em>';
-      var giftFeed = document.createElement("section");
-      giftFeed.className = "gift-feed";
-      giftFeed.setAttribute("aria-label", "普通礼物消息");
-      giftFeed.innerHTML = /* HTML */ `<article class="gift-message">
-          <i class="avatar">M</i>
-          <div class="gift-copy">
-            <div class="chat-meta">
-              <b>Maya</b><span class="wealth">Lv.6</span
-              ><span class="lamp">Sari 灯牌 1</span>
-            </div>
-            <small>送出 鲜花</small>
-          </div>
-          <i class="gift-symbol">✦</i><b class="gift-count">x 1</b>
-        </article>
-        <article class="gift-message">
-          <i class="avatar">R</i>
-          <div class="gift-copy">
-            <div class="chat-meta">
-              <b>Rani</b><span class="wealth">Lv.15</span
-              ><span class="lamp">Sari 灯牌 5</span>
-            </div>
-            <small>送出 星光</small>
-          </div>
-          <i class="gift-symbol">☆</i><b class="gift-count">x 2</b>
-        </article>`;
-      entryNotice.after(giftFeed);
+      const textSamples = [
+        { avatar: "A", name: "Andi", level: "Lv.12", lamp: "灯牌 3", lines: ["今晚的歌单太好听了"] },
+        { avatar: "D", name: "Dewi", level: "Lv.8", lamp: "灯牌 1", lines: ["可以点一首慢歌吗？"] },
+        { avatar: "F", name: "Fina", level: "Lv.3", lamp: "", lines: ["第一次来看直播", "氛围很好"] },
+        { avatar: "N", name: "Nila", level: "Lv.5", lamp: "灯牌 2", lines: ["主播今天状态不错", "声音很有感染力", "谢谢分享"] },
+        { avatar: "L", name: "Lina", level: "Lv.18", lamp: "灯牌 8", lines: ["这首歌我循环很多次了"] },
+        { avatar: "R", name: "Rani", level: "Lv.15", lamp: "灯牌 5", lines: ["大家晚上好，刚下班来看看"] }
+      ];
+      const giftSamples = [
+        { avatar: "M", name: "Maya", level: "Lv.6", lamp: "灯牌 1", gift: "鲜花", symbol: "✦", count: "x 1" },
+        { avatar: "R", name: "Rani", level: "Lv.15", lamp: "灯牌 5", gift: "星光", symbol: "☆", count: "x 2" },
+        { avatar: "L", name: "Lina", level: "Lv.18", lamp: "灯牌 8", gift: "麦克风", symbol: "♩", count: "x 1" }
+      ];
+      const luckySamples = [
+        { avatar: "L", name: "Lina", level: "Lv.18", lamp: "灯牌 8", reward: "x 100" },
+        { avatar: "R", name: "Rani", level: "Lv.15", lamp: "灯牌 5", reward: "x 50" },
+        { avatar: "M", name: "Maya", level: "Lv.6", lamp: "灯牌 1", reward: "x 20" }
+      ];
+      const renderMeta = (item) => `<div class="chat-meta"><b>${item.name}</b><span class="wealth">${item.level}</span>${item.lamp ? `<span class="lamp">${item.lamp}</span>` : ""}</div>`;
+      const renderText = (item) => `<article class="chat-item"><i class="avatar">${item.avatar}</i><div class="chat-body">${renderMeta(item)}<p>${item.lines.join("<br>")}</p></div></article>`;
+      const renderSystem = (text) => `<div class="system">${text}</div>`;
+      const renderGift = (item) => `<article class="gift-message"><i class="avatar">${item.avatar}</i><div class="gift-copy"><div class="gift-meta">${renderMeta(item)}</div><div class="gift-line">送出 ${item.gift}</div></div><i class="gift-symbol">${item.symbol}</i><b class="gift-count">${item.count}</b></article>`;
+      const renderLucky = (item) => `<article class="lucky-message"><i class="avatar">${item.avatar}</i><div>${renderMeta(item)}<p>获得金币 <strong>${item.reward}</strong></p></div></article>`;
+      const withEnterAnimation = (html) => html.replaceAll('class="gift-message"', 'class="gift-message broadcast-enter"').replaceAll('class="lucky-message"', 'class="lucky-message broadcast-enter"');
+      const historyItems = Array.from({ length: 50 }, (_, index) => index === 4 ? renderSystem("请文明互动，友善交流。") : renderText(textSamples[index % textSamples.length]));
+      giftBroadcast.remove();
+      chatFeed.insertAdjacentHTML("beforeend", historyItems.slice(0, 46).join(""));
+      chatFeed.append(giftBroadcast);
+      chatFeed.insertAdjacentHTML("beforeend", historyItems.slice(46).join(""));
+      window.trimChatHistory = () => {
+        while (chatFeed.querySelectorAll(":scope > .chat-item, :scope > .gift-message, :scope > .system").length > 50) {
+          chatFeed.querySelector(":scope > .chat-item, :scope > .gift-message, :scope > .system")?.remove();
+        }
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+      };
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+      let luckyIndex = 0;
+      let giftIndex = 0;
+      const replaceBroadcast = (container, content) => {
+        [...container.children].forEach((item) => item.classList.add("broadcast-exit"));
+        window.setTimeout(() => (container.innerHTML = withEnterAnimation(content)), 240);
+      };
+      const renderBroadcasts = () => {
+        replaceBroadcast(luckyBroadcast, renderLucky(luckySamples[luckyIndex]));
+        replaceBroadcast(giftBroadcast, [
+          renderGift(giftSamples[giftIndex]),
+          renderGift(giftSamples[(giftIndex + 1) % giftSamples.length]),
+        ].join(""));
+        luckyIndex = (luckyIndex + 1) % luckySamples.length;
+        giftIndex = (giftIndex + 1) % giftSamples.length;
+      };
+      renderBroadcasts();
+      window.setInterval(renderBroadcasts, 2000);
+      let pauseCommentLoop = false;
+      chatFeed.addEventListener("pointerenter", () => (pauseCommentLoop = true));
+      chatFeed.addEventListener("pointerleave", () => (pauseCommentLoop = false));
+      window.setInterval(() => {
+        if (pauseCommentLoop) return;
+        if (chatFeed.scrollTop + chatFeed.clientHeight >= chatFeed.scrollHeight - 4) chatFeed.scrollTop = 0;
+        else chatFeed.scrollTop += 38;
+      }, 2200);
       var moreActions = document.createElement("button");
       moreActions.className = "more-actions";
       moreActions.type = "button";
@@ -752,6 +860,46 @@
           ><span>举报</span></a
         >`;
       document.querySelector(".room").append(allActions);
+      const shareSheet = document.createElement("section");
+      shareSheet.className = "viewer-share-sheet state-hide";
+      shareSheet.setAttribute("role", "dialog");
+      shareSheet.setAttribute("aria-modal", "true");
+      shareSheet.setAttribute("aria-label", "转发直播间");
+      shareSheet.innerHTML = `<header><b>转发直播间</b><button type="button" data-close-share aria-label="关闭转发">×</button></header>
+        <label class="viewer-share-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="搜索用户名" aria-label="搜索好友用户名" autocomplete="off"></label>
+        <div class="viewer-share-list"><button type="button" class="viewer-share-row" data-share-to="我的消息"><i>我</i><span><b>我的消息</b><small>发送给自己</small></span><span class="viewer-share-arrow">›</span></button><div data-share-friends></div></div>
+        <button type="button" class="viewer-share-copy" data-copy-share><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>复制链接</button>`;
+      document.querySelector(".room").append(shareSheet);
+      const shareSearch = shareSheet.querySelector("input"),
+        shareFriends = shareSheet.querySelector("[data-share-friends]");
+      function renderShareFriends() {
+        const keyword = shareSearch.value.trim().toLowerCase();
+        const friends = LUMA_MOCK.friends.filter((friend) =>
+          friend.name.toLowerCase().includes(keyword),
+        );
+        shareFriends.innerHTML = friends.length
+          ? friends.map((friend) => `<button type="button" class="viewer-share-row" data-share-to="${friend.name}"><i>${friend.avatar}</i><span><b>${friend.name}</b><small>${friend.level}</small></span><span class="viewer-share-arrow">›</span></button>`).join("")
+          : '<p class="viewer-share-empty">未找到好友</p>';
+      }
+      shareSearch.oninput = renderShareFriends;
+      renderShareFriends();
+      shareSheet.querySelector("[data-close-share]").onclick = () =>
+        shareSheet.classList.add("state-hide");
+      shareSheet.onclick = (event) => {
+        const recipient = event.target.closest("[data-share-to]");
+        if (!recipient) return;
+        shareSheet.classList.add("state-hide");
+        Luma.toast(`已发送至${recipient.dataset.shareTo}`);
+      };
+      shareSheet.querySelector("[data-copy-share]").onclick = async () => {
+        const link = new URL("live-room.html", location.href).href;
+        try {
+          await navigator.clipboard.writeText(link);
+          Luma.toast("链接已复制");
+        } catch (_) {
+          Luma.toast("复制失败，请重试");
+        }
+      };
       moreActions.onclick = () => {
         const isOpen = !allActions.classList.contains("state-hide");
         allActions.classList.toggle("state-hide", isOpen);
@@ -770,10 +918,11 @@
       };
       allActions.querySelector("[data-share-room]").onclick = () => {
         allActions.classList.add("state-hide");
-        Luma.toast("打开转发");
+        shareSearch.value = "";
+        renderShareFriends();
+        shareSheet.classList.remove("state-hide");
       };
       giftButton.before(moreActions);
-      setTimeout(() => entryNotice.remove(), 3000);
       document.querySelectorAll(".chat-item").forEach(applyChatTone);
       new MutationObserver((records) =>
         records.forEach((record) =>
@@ -899,29 +1048,17 @@
         };
       roomUserSheet.querySelector("[data-user-report]").onclick = function () {
         roomUserMoreMenu.classList.add("state-hide");
-        window.openRoomReportConfirm(
-          roomUserSheet.querySelector("[data-user-name]").textContent,
-        );
+        var query = new URLSearchParams({
+          name: roomUserSheet.querySelector("[data-user-name]").textContent.trim(),
+          id: roomUserSheet.querySelector("[data-user-id]").textContent.replace(/\D/g, ""),
+          return: "live-room.html",
+        });
+        location.href = "live-room-user-report.html?" + query;
       };
       roomUserSheet.querySelector("[data-user-block]").onclick = function () {
         roomUserMoreMenu.classList.add("state-hide");
         Luma.toast("已拉黑该用户");
       };
-      var roomReportConfirm = document.querySelector("#reportConfirm");
-      window.openRoomReportConfirm = function (name) {
-        roomReportConfirm.querySelector("[data-report-copy]").textContent =
-          "是否举报 " + name + "？";
-        roomReportConfirm.classList.remove("state-hide");
-      };
-      roomReportConfirm.querySelector("[data-cancel-report]").onclick =
-        function () {
-          roomReportConfirm.classList.add("state-hide");
-        };
-      roomReportConfirm.querySelector("[data-confirm-report]").onclick =
-        function () {
-          roomReportConfirm.classList.add("state-hide");
-          Luma.toast("已提交举报");
-        };
     </script>
     <style>
       .room,
@@ -1076,6 +1213,38 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
+      .viewer-share-sheet {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 14;
+        height: min(540px, 80%);
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        padding: 16px 16px 22px;
+        border-radius: 8px 8px 0 0;
+        background: var(--g7);
+        box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.16);
+      }
+      .viewer-share-sheet.state-hide { display: none; }
+      .viewer-share-sheet header { display: flex; align-items: center; justify-content: space-between; height: 34px; margin-bottom: 12px; }
+      .viewer-share-sheet header b { font-size: 17px; }
+      .viewer-share-sheet header button { width: 32px; height: 32px; border: 0; background: none; color: var(--g2); font: 24px/1 inherit; cursor: pointer; }
+      .viewer-share-search { display: flex; align-items: center; gap: 8px; height: 40px; flex: none; padding: 0 12px; border-radius: 8px; background: var(--g6); color: var(--g3); }
+      .viewer-share-search svg, .viewer-share-copy svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .viewer-share-search input { width: 100%; border: 0; outline: 0; background: none; color: var(--g1); font: 14px inherit; }
+      .viewer-share-list { flex: 1; min-height: 0; margin-top: 10px; overflow: auto; }
+      .viewer-share-row { display: flex; align-items: center; gap: 11px; width: 100%; height: 60px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--g6); background: none; color: var(--g1); text-align: left; cursor: pointer; }
+      .viewer-share-row > i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--g5); color: var(--g2); font: 15px inherit; }
+      .viewer-share-row > span:nth-child(2) { min-width: 0; flex: 1; }
+      .viewer-share-row b, .viewer-share-row small { display: block; }
+      .viewer-share-row b { font-size: 14px; }
+      .viewer-share-row small { margin-top: 3px; color: var(--g3); font-size: 11px; }
+      .viewer-share-arrow { color: var(--g4); font-size: 20px; }
+      .viewer-share-empty { padding: 32px 0; color: var(--g3); font-size: 13px; text-align: center; }
+      .viewer-share-copy { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 42px; flex: none; margin-top: 12px; border: 1px solid var(--g5); border-radius: 8px; background: var(--g7); color: var(--g1); font: 14px inherit; cursor: pointer; }
       .quick button:first-child {
         display: flex;
         align-items: center;
@@ -1097,46 +1266,6 @@
       .quick button:first-child span {
         font-size: 13px;
         font-weight: 600;
-      }
-      .lucky-notice {
-        position: absolute;
-        top: 36px;
-        left: 0;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 9px;
-        border-radius: 12px;
-        background: var(--g1);
-        color: var(--g7);
-        min-width: 206px;
-        opacity: 0;
-        transform: translateX(-120%);
-        transition:
-          transform 0.32s ease,
-          opacity 0.32s ease;
-      }
-      .lucky-notice.show {
-        opacity: 1;
-        transform: translateX(0);
-      }
-      .lucky-notice .avatar {
-        width: 28px;
-        height: 28px;
-        font-size: 10px;
-      }
-      .lucky-notice .chat-meta b,
-      .lucky-notice strong {
-        color: var(--g7);
-      }
-      .lucky-notice .wealth {
-        border-color: var(--g7);
-        color: var(--g7);
-      }
-      .lucky-notice p {
-        margin: 2px 0 0;
-        font-size: 11px;
-        color: var(--g5);
       }
       .chat-item {
         padding: 6px 8px;
@@ -1177,13 +1306,39 @@
         color: var(--g3);
         font-style: normal;
       }
-      .gift-feed {
+      .lucky-message {
         display: flex;
-        flex-direction: column;
-        gap: 6px;
+        align-items: center;
+        gap: 7px;
+        width: max-content;
         max-width: 306px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--g1);
+        color: var(--g7);
+        will-change: transform, opacity;
+      }
+      .lucky-message .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 11px;
+      }
+      .lucky-message .chat-meta b,
+      .lucky-message strong {
+        color: var(--g7);
+      }
+      .lucky-message .wealth {
+        border-color: var(--g7);
+        color: var(--g7);
+      }
+      .lucky-message p {
+        margin: 2px 0 0;
+        color: var(--g5);
+        font-size: 11px;
       }
       .gift-message {
+        max-width: 306px;
+        min-height: 48px;
         display: flex;
         align-items: center;
         gap: 7px;
@@ -1191,11 +1346,29 @@
         border-radius: 999px;
         background: var(--g1);
         color: var(--g7);
+        will-change: transform, opacity;
+      }
+      .broadcast-enter {
+        animation: broadcast-enter 280ms cubic-bezier(.2,.8,.2,1) both;
+      }
+      .broadcast-exit {
+        animation: broadcast-exit 240ms ease-in both;
+      }
+      @keyframes broadcast-enter {
+        from { opacity: 0; transform: translateX(-20px) scale(.96); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      @keyframes broadcast-exit {
+        to { opacity: 0; transform: translateY(-10px) scale(.98); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .broadcast-enter, .broadcast-exit { animation-duration: 1ms; }
       }
       .gift-message .avatar {
         width: 32px;
         height: 32px;
         font-size: 11px;
+        flex: none;
       }
       .gift-message .chat-meta b,
       .gift-count {
@@ -1208,8 +1381,10 @@
       .gift-copy {
         min-width: 0;
         flex: 1;
+        display: block;
+        text-align: left;
       }
-      .gift-copy small {
+      .gift-copy .gift-line {
         display: block;
         margin-top: 2px;
         color: var(--g5);
@@ -2179,13 +2354,17 @@
           return button;
         }
         var activities = sheet.querySelector(".live-activity-row");
-        activities.replaceChildren(
-          activity(recharge.activity, recharge.activity.badge),
-          activity(recharge.limited, recharge.limited.badge),
+        var featured = [recharge.activity, recharge.limited].sort(function (left, right) {
+          var typeOrder = { firstCharge: 0, activity: 1, regular: 2 };
+          return typeOrder[left.type] - typeOrder[right.type] || right.sort - left.sort;
+        });
+        activities.replaceChildren.apply(
+          activities,
+          featured.map(function (data) { return activity(data, data.badge); }),
         );
         var packages = sheet.querySelector(".live-recharge-grid");
         packages.replaceChildren();
-        recharge.packages.forEach(function (data) {
+        recharge.packages.slice().sort(function (left, right) { return right.sort - left.sort; }).forEach(function (data) {
           var button = node("button", "", "");
           button.type = "button";
           button.dataset.rechargePrice = data.price;
@@ -2221,7 +2400,7 @@
         });
         var packages = sheet.querySelector(".live-recharge-grid");
         packages.replaceChildren();
-        recharge.packages.forEach(function (data) {
+        recharge.packages.slice().sort(function (left, right) { return right.sort - left.sort; }).forEach(function (data) {
           var button = document.createElement("button"),
             art = document.createElement("i"),
             coins = document.createElement("b"),
@@ -2276,7 +2455,10 @@
         var sheet = document.querySelector(".live-recharge-sheet"),
           recharge = window.LUMA_MOCK?.recharge;
         if (!sheet || !recharge) return;
-        var data = [recharge.activity, recharge.limited];
+        var data = [recharge.activity, recharge.limited].sort(function (left, right) {
+          var typeOrder = { firstCharge: 0, activity: 1, regular: 2 };
+          return typeOrder[left.type] - typeOrder[right.type] || right.sort - left.sort;
+        });
         sheet
           .querySelectorAll(".live-activity-row button")
           .forEach(function (button, index) {
@@ -2849,255 +3031,7 @@
     </style>
     <script>
       window.addEventListener("load", function () {
-        var room = document.querySelector(".room"),
-          sheet = document.querySelector("#audienceSheet,#hostAudienceSheet");
-        if (!room || !sheet) return;
-        var host = !location.pathname.endsWith("live-room.html"),
-          nav = sheet.querySelector(".audience-tabs"),
-          close = nav.querySelector(".audience-close"),
-          viewer = sheet.querySelector("[data-audience-panel=viewers]");
-        nav.querySelectorAll("[data-manager-tab]").forEach(function (node) {
-          node.remove();
-        });
-        sheet.querySelectorAll("[data-manager-panel]").forEach(function (node) {
-          node.remove();
-        });
-        var online = document.createElement("button");
-        online.type = "button";
-        online.dataset.managerTab = "online";
-        online.textContent = "在线观众";
-        online.className = "active";
-        nav.insertBefore(online, close);
-        var managers = document.createElement("button");
-        managers.type = "button";
-        managers.dataset.managerTab = "managers";
-        managers.textContent = "房管";
-        nav.insertBefore(managers, close);
-        var oldTitle = nav.querySelector(".audience-title");
-        if (oldTitle && oldTitle !== online) oldTitle.remove();
-        viewer.dataset.managerPanel = "online";
-        viewer.classList.remove("state-hide");
-        var panel = document.createElement("section");
-        panel.className = "audience-panel state-hide";
-        panel.dataset.managerPanel = "managers";
-        panel.innerHTML = `<div class="manager-list"><article><i>A</i><b>Ari</b></article><article><i>D</i><b>Dewi</b></article><article><i>M</i><b>Maya</b></article></div>`;
-        viewer.after(panel);
-        nav.querySelectorAll("[data-manager-tab]").forEach(function (tab) {
-          tab.onclick = function () {
-            nav.querySelectorAll("[data-manager-tab]").forEach(function (item) {
-              item.classList.toggle("active", item === tab);
-            });
-            sheet
-              .querySelectorAll("[data-manager-panel]")
-              .forEach(function (item) {
-                item.classList.toggle(
-                  "state-hide",
-                  item.dataset.managerPanel !== tab.dataset.managerTab,
-                );
-              });
-          };
-        });
-        if (!host) return;
-        var confirm = document.createElement("section");
-        confirm.className = "manager-cancel-confirm state-hide";
-        confirm.innerHTML = `<div><b></b><p></p><footer><button type="button" data-cancel-manager>取消</button><button type="button" data-confirm-manager>确认</button></footer></div>`;
-        room.append(confirm);
-        var pending = null;
-        function openConfirm() {
-          confirm.querySelector("b").textContent = "取消房管？";
-          confirm.querySelector("p").textContent = "取消后将失去房管权限。";
-          confirm.classList.remove("state-hide");
-        }
-        panel
-          .querySelectorAll("[data-manager-toggle]")
-          .forEach(function (toggle) {
-            toggle.onchange = function () {
-              if (toggle.checked) return;
-              toggle.checked = true;
-              pending = toggle;
-              openConfirm();
-            };
-          });
-        confirm.querySelector("[data-cancel-manager]").onclick = function () {
-          confirm.classList.add("state-hide");
-          pending = null;
-        };
-        confirm.querySelector("[data-confirm-manager]").onclick = function () {
-          pending.checked = false;
-          confirm.classList.add("state-hide");
-          Luma.toast("已取消房管");
-          pending = null;
-        };
-      });
-    </script>
-    <style>
-      .audience-tabs [data-manager-tab] {
-        height: 34px;
-        padding: 0;
-        border: 0;
-        border-bottom: 2px solid transparent;
-        background: transparent;
-        color: var(--g4);
-        font: 14px inherit;
-        cursor: pointer;
-      }
-      .audience-tabs [data-manager-tab].active {
-        border-color: var(--g1);
-        color: var(--g1);
-        font-weight: 600;
-      }
-      .manager-list article {
-        min-height: 58px;
-        padding: 8px 2px;
-        border-bottom: 1px solid var(--g6);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .manager-list article:last-child {
-        border-bottom: 0;
-      }
-      .manager-list article > i {
-        width: 36px;
-        height: 36px;
-        border: 1px solid var(--g1);
-        border-radius: 50%;
-        background: var(--g7);
-        display: grid;
-        place-items: center;
-        font-size: 12px;
-        font-style: normal;
-      }
-      .manager-list article > b {
-        min-width: 0;
-        flex: 1;
-        font-size: 14px;
-      }
-      .manager-list label {
-        position: relative;
-        width: 38px;
-        height: 22px;
-      }
-      .manager-list label input {
-        position: absolute;
-        opacity: 0;
-      }
-      .manager-list label span {
-        position: absolute;
-        inset: 0;
-        border-radius: 11px;
-        background: var(--g5);
-        cursor: pointer;
-      }
-      .manager-list label span:after {
-        content: "";
-        position: absolute;
-        top: 3px;
-        left: 3px;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: var(--g7);
-        transition: transform 0.18s;
-      }
-      .manager-list label input:checked + span {
-        background: var(--g1);
-      }
-      .manager-list label input:checked + span:after {
-        transform: translateX(16px);
-      }
-      .manager-cancel-confirm {
-        position: absolute;
-        inset: 0;
-        z-index: 20;
-        background: rgba(0, 0, 0, 0.28);
-        display: grid;
-        place-items: center;
-      }
-      .manager-cancel-confirm.state-hide {
-        display: none !important;
-      }
-      .manager-cancel-confirm > div {
-        width: 276px;
-        padding: 20px 16px 16px;
-        border-radius: 8px;
-        background: var(--g7);
-        text-align: center;
-      }
-      .manager-cancel-confirm b {
-        display: block;
-        font-size: 17px;
-      }
-      .manager-cancel-confirm p {
-        margin: 8px 0 18px;
-        color: var(--g3);
-        font-size: 13px;
-      }
-      .manager-cancel-confirm footer {
-        display: flex;
-        gap: 10px;
-      }
-      .manager-cancel-confirm footer button {
-        flex: 1;
-        height: 38px;
-        border: 0;
-        border-radius: 8px;
-        font: 14px inherit;
-        cursor: pointer;
-      }
-      .manager-cancel-confirm [data-cancel-manager] {
-        background: var(--g6);
-        color: var(--g2);
-      }
-      .manager-cancel-confirm [data-confirm-manager] {
-        background: var(--g1);
-        color: var(--g7);
-      }
-    </style>
-    <script>
-      window.addEventListener("load", function () {
-        if (location.pathname.endsWith("live-room.html")) return;
-        var room = document.querySelector(".room"),
-          panel = document.querySelector("[data-manager-panel=managers]"),
-          confirm = room?.querySelector(".manager-cancel-confirm");
-        if (!room || !panel || !confirm) return;
-        panel.querySelectorAll(".manager-list article").forEach(function (row) {
-          row.querySelector("label")?.remove();
-          var label = document.createElement("label"),
-            input = document.createElement("input"),
-            track = document.createElement("span");
-          input.type = "checkbox";
-          input.checked = true;
-          input.setAttribute("data-manager-toggle", "");
-          label.append(input, track);
-          row.append(label);
-        });
-        var pending = null;
-        function openConfirm() {
-          confirm.querySelector("b").textContent = "取消房管？";
-          confirm.querySelector("p").textContent = "取消后将失去房管权限。";
-          confirm.classList.remove("state-hide");
-        }
-        panel
-          .querySelectorAll("[data-manager-toggle]")
-          .forEach(function (toggle) {
-            toggle.onchange = function () {
-              if (toggle.checked) return;
-              toggle.checked = true;
-              pending = toggle;
-              openConfirm();
-            };
-          });
-        confirm.querySelector("[data-cancel-manager]").onclick = function () {
-          confirm.classList.add("state-hide");
-          pending = null;
-        };
-        confirm.querySelector("[data-confirm-manager]").onclick = function () {
-          if (pending) pending.checked = false;
-          confirm.classList.add("state-hide");
-          Luma.toast("已取消房管");
-          pending = null;
-        };
+        Luma.setupRoomManagers(document.querySelector("#audienceSheet,#hostAudienceSheet"), false);
       });
     </script>
     <style>
@@ -3273,31 +3207,6 @@
         line-height: 1.5;
         text-align: center;
       }
-      .room-patrol-notice {
-        position: absolute;
-        top: 196px;
-        right: 16px;
-        z-index: 12;
-        width: 176px;
-        box-sizing: border-box;
-        padding: 10px 12px;
-        border-radius: 8px;
-        background: rgba(51, 51, 51, 0.94);
-        color: var(--g7);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      }
-      .room-patrol-notice b,
-      .room-patrol-notice span {
-        display: block;
-      }
-      .room-patrol-notice b {
-        font-size: 14px;
-      }
-      .room-patrol-notice span {
-        margin-top: 4px;
-        font-size: 11px;
-        line-height: 1.45;
-      }
     </style>
     <script>
       window.addEventListener("load", function () {
@@ -3336,13 +3245,6 @@
           '</section>';
         room.append(accessMask);
 
-        var patrolNotice = document.createElement("section");
-        patrolNotice.className = "room-patrol-notice state-hide";
-        patrolNotice.setAttribute("role", "status");
-        patrolNotice.innerHTML =
-          "<b>巡房中</b><span>本次巡房期间，主播和房管无法将你拉黑或踢出</span>";
-        room.append(patrolNotice);
-
         var passwordInput = accessMask.querySelector(".room-access-password input"),
           passwordError = accessMask.querySelector(".room-access-password-error"),
           passwordSubmit = accessMask.querySelector("[data-access-submit-password]");
@@ -3355,7 +3257,6 @@
         }
         function openAccessSheet(type) {
           closeAccessSheet();
-          patrolNotice.classList.add("state-hide");
           accessMask.classList.remove("state-hide");
           accessMask.querySelector('[data-access-sheet="' + type + '"]').classList.remove("state-hide");
           if (type === "password") {
@@ -3442,9 +3343,6 @@
         var requestedAccess = new URLSearchParams(location.search).get("access");
         if (!requestedAccess || requestedAccess === "normal") {
           closeAccessSheet();
-        } else if (requestedAccess === "patrol") {
-          closeAccessSheet();
-          patrolNotice.classList.remove("state-hide");
         } else if (["password", "ticket", "fan-club", "blocked"].includes(requestedAccess))
           openAccessSheet(requestedAccess);
       });

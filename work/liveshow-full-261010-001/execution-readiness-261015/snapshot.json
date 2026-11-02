@@ -1,0 +1,778 @@
+{
+  "开始时间": "2026-10-15T04:07:06.193996+00:00",
+  "范围": "修正执行准备源设计及复核机制；保持原目标端与允许部分交付范围",
+  "文件": [
+    {
+      "路径": "AGENTS.md",
+      "SHA256": "4e9cd2f85318e168a3e5fc6df6a44dcce4cfaf7d31336eb4d7b5c74cd003b5fe"
+    },
+    {
+      "路径": "规则文件变更日志.md",
+      "SHA256": "09f39acd5268b1ebd1aa09175e75302ef8c35793b7a10523959277ca8e1a6d79"
+    },
+    {
+      "路径": "scripts/testcase-design.mjs",
+      "SHA256": "cc6c7748a6ed7a55dcb3f90df022ecf163257c8b940a16cb47954701c1bad1b7"
+    },
+    {
+      "路径": "scripts/validate-generation-input.mjs",
+      "SHA256": "9ca45d50d8fab554d9b420949800a695433cf930818f6c27f9fb4a27d35ba31b"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/source-contract-publisher.mjs",
+      "SHA256": "7180cf871650599cedc538c7f7b45e43a7c15ddc6d9c16c82a2da04ddfbcdb13"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/render-locked-contracts.mjs",
+      "SHA256": "bb717d2199293cca661f96635d1a0c870d3a526e5d1d84fb999613e08b7d7a0b"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/reviewed-preconditions.mjs",
+      "SHA256": "f6ddf86834a1883a7e11b4f285346175b0483d21d333a8d021a272332c0e2254"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/complete-operation-issue-gift-records-and-search.mjs",
+      "SHA256": "9654b3e159a24073fe424a24978b255cc0c3b2e45f9067239f6cafdc24c4a5cd"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/complete-profile-compliance-outcomes.mjs",
+      "SHA256": "8f9dce10b43db6f532afe2b1c4bf10c1b718a2482de7ace86486118d39bd54d5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/complete-source-only-branches.mjs",
+      "SHA256": "af669159d5a4f752537ca08beaed33992ba11edd111b0f174568770753352e3b"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/batch.json",
+      "SHA256": "bf0e5a7e14861d9a955521df89e54861dd3b9d6b3bb9e8a9d7ce8cc72f0cea0a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/pipeline-metrics.json",
+      "SHA256": "f27142e39506cfc1f4f213303b09245954136cb0576d88a4a73a3f1662754951"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-overview-application-state-table-obligation-links.json",
+      "SHA256": "86298341b7b08eee4b68b5838857f3ba743191542a6c16b4da6768aadb00af2e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/application-invalidation-result-projection-review.json",
+      "SHA256": "236ff0e7a88641352be0d75a4f29b1a0828ae28091c78f1c7d117abd64200c5a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/core-path-binding-repair.json",
+      "SHA256": "ad6f11c8eb9c1b3118eef79b9d5035e8942de0a4d4dc877736cdd843bb2b66d5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/source-field-data-review.json",
+      "SHA256": "7ad7501b929536aacbe105a97f01b9a1323c0f2c509851511d29da8fef4e078b"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/final-testcases.json",
+      "SHA256": "405053fab365b6a677a4bf84827860e4938d554d249196fb7289036212acdf9d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-guild-timeline-obligations.json",
+      "SHA256": "2fed6192b56530b09df51a36525cade4763702cfb54b6cdc1695f44a8b79c297"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/decoration-market-field-scope-repair.json",
+      "SHA256": "065ea2348fac825ab2e17f94ba42a0237b98ff7be9a1337160b7859a3f1204c9"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/application-invalidation-literal-reason-evidence-review.json",
+      "SHA256": "99afc9da6c55bd53cda0e6f8affb489637a2b75b73292bd16b66f92d89844dc4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-announcement-input-display-obligation-links.json",
+      "SHA256": "4ff845594df1b20abc0496d8ce032b05b9af850bd800bb4fd408d36bebc29a96"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-follower-account-ownership-obligation-links.json",
+      "SHA256": "7c4700b482ad9ba5e5f2433aef3117095d1c23ecfd43b9dcb60c1db6b0caec2a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/source-rule-extraction.json",
+      "SHA256": "c3c0000d23df6c605a455a05cab035e7bbe9007d89fedf532519defb5fd69d4d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-guild-history-obligations.json",
+      "SHA256": "a647a01d38394ac6490bed69d6ccabc5dc3b4e9bb655e9a2a2b38f001eee3701"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-settings-language-obligation-links.json",
+      "SHA256": "47d323bdb36cab2fb4c771abae302f72551ea50dfb71c542cf335982602eada6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-sign-display-and-paused-cycle-obligation-links.json",
+      "SHA256": "37d816758175f05cd7ca7f355c49eb9e428293365398e42fa03cb2f43156877d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-notification-dialog-obligation-links.json",
+      "SHA256": "907fbe1dbe39fe562a659bf8c29c1d308f74e2a2af87f315608a666eba5e273c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/guild-timeline-status-observation-review.json",
+      "SHA256": "7a7caffd1f1446691ce2c749033db599b43e6c97c521cf94bf43a03c6d8dd5c0"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-guild-exit-relationship-results.json",
+      "SHA256": "f49ceb9d6554548a4bbae3bbae73152b5216b6ada572050f30383cefbc955699"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/source-scenario-discovery.json",
+      "SHA256": "67e19dcf09ce5136efdc6bfe5742f16ecc3028253dd2664ea49dfbabf94436f2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/phone-and-notification-refinement-binding.json",
+      "SHA256": "e00daa3031e5e42793cad286e8c51c7b29d94cdd9e19da4eb5ee12f1011fb72c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-session-detail-fields-obligation-links.json",
+      "SHA256": "8ff69ac02fa9c0deb39d9c2c131f20fae0f5e2bf670a0b7482ac8be8bfe0af0c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/mainbasis-page-index.json",
+      "SHA256": "c92428d380744a66c04f850f15a9000041bf8f5e412716bb79ccf980d9c33602"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-search-and-notification-obligation-links.json",
+      "SHA256": "a142d500f4ce4fe501b8385aff6b967170ba3b8a5294090e12c67063b30c5e60"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/profile-original-branch-identity-review.json",
+      "SHA256": "011c9def094ca17ba5d6c4ba3da34c3d229231047ad3754208c740703ab78d8f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/evidence-atom-index.json",
+      "SHA256": "64e6b5acfa543f8e0d7bd021dc242bdd59879e4d427eb166b49e4d270f7b82ef"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-overview-identity-obligation-links.json",
+      "SHA256": "0009d61483cd1f6c70789bc5f4b86e9e423f1b6b6bedaab909a58f6c223e0e60"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-duplicate-page-obligation-links.json",
+      "SHA256": "f18c5dc866f1a363c8a4c7c883d220720d1c303c9552f370b81da716a1c071a8"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/independent-source-contracts.json",
+      "SHA256": "1f10aa7c1f5a4cd5643160d1e00ff97f3ba4164fceedd53665be5e6691861fda"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/candidate-quality-review.json",
+      "SHA256": "8324bb89b469aef1e3ee6a99653eb6c2a2cf692a49cba4712e320e2aff54c2b5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-settings-password-obligation-links.json",
+      "SHA256": "7a240ccacc31429d7479cbc3120345bdce4875a5cc9f59ad9f6615298600913a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-third-party-entry-agreement-obligation-links.json",
+      "SHA256": "1e52333c647e55eb922ab3a64d92f3ec28a33b77e75672fc27c77d314e0fb4f4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-shared-result-contracts.json",
+      "SHA256": "3435f650cec62eab4036d961873257feeaa86065b5776ed3daa04f2979ffb4e1"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/notification-result-observation-pages-review.json",
+      "SHA256": "74444c8a2e62e6b46386b6686eedeb3f74e54d510b42b1e1462058ce4f37d0fd"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-session-password-obligation-links.json",
+      "SHA256": "9dfa0f741aa669eb11016eeb510f5bdba4b53809ffaaaf7452bc204790c046c7"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/semantic-dedup-review.json",
+      "SHA256": "a96e68503e8759206743c834f74f7043e7d8c6a9e64772c1b3a4b7aa487c17cd"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/phone-button-state-isolation.json",
+      "SHA256": "d2c86968c1811a5323811c7202a79744aa3308addaec765c90fd2918d5432d15"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/state-transition-baseline.json",
+      "SHA256": "4b9d361276fcffad6abf3e2259bb86c23f66288e15a1afdb1e114e56f15ae758"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/candidate-testcases.json",
+      "SHA256": "405053fab365b6a677a4bf84827860e4938d554d249196fb7289036212acdf9d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/source-only-branch-completion.json",
+      "SHA256": "e7771156af12079314121ff00d13badf8a11a43fb0735cca53c583a900b25b4e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/coverage-matrix.json",
+      "SHA256": "2b4f5de514e14c753ebd41b63e236c4795d7f0adf619f46ddca6e80cb43d949f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/external-citation-index-repair.json",
+      "SHA256": "97f6c5b1b887785196d97b65bb35f7b55f1639b47eecbc19c782c41b562934b6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-social-list-obligation-links.json",
+      "SHA256": "b6ec22adf9754e8b0407f809ee0a1e8eaeb6c9db7404b582cd1a0e6c33abd0b7"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/test-scenario-library.json",
+      "SHA256": "08cec047551c4c29c6ebea0d1e3e2f40efeacc7a24840a34ec1a23bb3ec47c99"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-overview-application-cycle-obligation-links.json",
+      "SHA256": "37c7fb571eef3f07c098ff35adf42f99feb3b43e5d1779324add8a7b45a3317c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/explicit-overview-operation-end-review.json",
+      "SHA256": "84b09573050ec30338391d6761e4abb8a3fa4e2e09efbbac681a9b78c4c6098f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-message-center-private-quota-obligation-links.json",
+      "SHA256": "76e5668dd7d757977ec26db3274d8180c26562a590b5f64801fe7a65ba632d65"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-application-invalidation-obligations.json",
+      "SHA256": "002584043a8958530010e8bba4eec04b9fa2fa24bc2fc2188da81e69252f13f2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/generation-input-manifest.json",
+      "SHA256": "29dacef931a927a5651b391f25b30de35239845577d31c3f8fca7af01e8ea492"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/requirement-coverage.json",
+      "SHA256": "4462474e007ec1acc4c3dc2d264598c3969ebeed04dd05b491ec357939aa5658"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-home-and-gallery-counts-obligation-links.json",
+      "SHA256": "8d10f4e1d33256f88fb73ae58174e192abf0037a3c7f1670e968a789cc99e05d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-decoration-functional-obligations.json",
+      "SHA256": "02e3bcc88eeed4bef34b4bfcf92fda6d44e1a4a7a4c1787d1ce7c51232f3b40c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/deletion-countdown-observation-review.json",
+      "SHA256": "39172977c09954ac35576d7a8770ae396e3fdfd285b8ead5793d27c9b92de549"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/business-rule-catalog.json",
+      "SHA256": "7e7bf603112263487296a97d94e9d43d6c7b8438702fb9880c6e5c8d4e9c73ab"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-overview-host-identity-permission-obligation-links.json",
+      "SHA256": "827abddec7d642eb9bce92c8f4d39b3e862f7759b773f683bca804800b0b3acb"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-profile-field-obligation-links.json",
+      "SHA256": "82f39b954c4b40a0d95326b60b5d038abb07d792fc2b3d68a4904400c6fa67fd"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/blacklist-label-refinement-261014.json",
+      "SHA256": "0650b35e9704f8972066f8d3c5e7d4de4a7e96f47efdb3ae0d3d40e3c61ce727"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/pipeline-metrics.json",
+      "SHA256": "7bc180f0782a2bf5c9ce012c2bddc6d344635ceed002712feb9846cc562052f2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/current-semantic-path-repair.json",
+      "SHA256": "02bcc3ccfc609f575945c7f97ce761acd7c8e5ba2b73c76c9ab7876a0107834f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/final-review-result-state-bindings.json",
+      "SHA256": "d9313e5282b7fbccfe72755406e635e73bfdc11ee9d80f2a0e47b53a27b0dcd4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/requirement-units.json",
+      "SHA256": "c951afe1122174c14ed8446cf7d911d2ef0f7c23bb101e3711e76f8867bdab33"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/profile-shared-account-link-review.json",
+      "SHA256": "a6553da8a9eca45afef8f52c7c94f1fb7973e71db4b55b88f9f406f414fcdc97"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/semantic-scenario-designs.json",
+      "SHA256": "599b3c19b64e2478e175265d81eb43dc8f2f448754e100fcec80173ba3ec2606"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/core-user-profile-language-path-binding.json",
+      "SHA256": "0d420391793bd523c9d34db513ca173a3f5b8dbea2ec864f14fcaa70efdb7ea2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-settings-notification-policy-obligation-links.json",
+      "SHA256": "f8dcb628c23d8ed61a268db6619a1e63f4af77574a31e9df9a6123bdf3233a96"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-profile-atomic-links.json",
+      "SHA256": "23593629705470e7d5e7bed21226d7d448c299d86a61add27a1e7f0f33337f36"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/session-revenue-currency-review.json",
+      "SHA256": "7f065a18b5e29a7da172589e505bd5ec505cabead19e4cba4b3745ec619a0b0f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/reviewed-overview-guild-exit-obligation-links.json",
+      "SHA256": "6b92d33dda073a2dd39944f870fb50634c4bbc2e928e64356f6866a743afbcb3"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/global-evidence-scan-result.json",
+      "SHA256": "09e040df923a9f9751d474bef782e48e9ff1403644e6e2aa9a6872021f3d52cb"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/application-invalidation-case-type-review.json",
+      "SHA256": "a8b8be6f4a02bd61453ec11f26b5bb19d17ab1955c75fbc42886c2a85cc1ae34"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/following-relation-state-projection-review.json",
+      "SHA256": "ccfade63bd4b9ac15413114c94a1bd9d0587faf2e327aa4105bc49530444c995"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/prototype-context-sync-result.json",
+      "SHA256": "016b0e20fff2a30d845b90f6f86aa173fa36bf9f136f325a914c934b5208adbc"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/delivery-verification.json",
+      "SHA256": "3e772608733cd3ca4ac219ebb88e4fd6c38d88102ffde42b129ec2493904992f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/user/core-cohost-path-binding.json",
+      "SHA256": "399663e997a718c3a3bef73934e158e86303e6ef839a30a95145e7096675956e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-overview-application-state-table-obligation-links.json",
+      "SHA256": "e18196be6afa8481fc098a6ab5342fd722eb41c02098016ba37c6676f78e93f9"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-violation-record-test-data-review.json",
+      "SHA256": "a62f45ff5e32caa6214843b4c56fd0be105288d5bfde5ec1e561bbe50babb87d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/core-path-binding-repair.json",
+      "SHA256": "4315f69d4aee189ff46869aa58e52c00afd5d8d4929d607468870df9bc953137"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/source-field-data-review.json",
+      "SHA256": "ccb8350ff9fc2f95f21ec609d3fec46ede800372aea4e88776bee66d302f54d9"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/final-testcases.json",
+      "SHA256": "5ca9ef8e226dde7974a0302b801c30e4bef6e8f0d78ee5635bc6f538dd99c5e6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-review-target-and-avatar-data-review.json",
+      "SHA256": "051bdb1cf75ad9cf52237025f131f5f9fb7d97e5e84bbe1410074b0d1d8157de"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/source-rule-extraction.json",
+      "SHA256": "840548bf68b13318ed0096a655cb1e58ac9670733e329444b0700acdf5914551"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-host-search-obligation-links.json",
+      "SHA256": "a1955310bf9dfc54bdc67b2665de7adf1c853115690479f845a6c169ae216003"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/source-scenario-discovery.json",
+      "SHA256": "f137cf9add156e2b1d46b6eef061977473b281e21f61258d1d0d701872d68feb"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/phone-and-notification-refinement-binding.json",
+      "SHA256": "51ee0c71589d8702357912055e3597d9e56f24f780fb0f60a8fbad5b96c58585"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/mainbasis-page-index.json",
+      "SHA256": "d934c64837e8c3aed42843a553a20fe6a9140b278f10cb82b0412f75e96c79f9"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/evidence-atom-index.json",
+      "SHA256": "3506189a7919116a6c90ad5d3a87e6925f6f640143626e3264ac0ac9245701cf"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-duplicate-page-obligation-links.json",
+      "SHA256": "165a3d52a0ad031687aba9445a2c774f15ba666340b9103f1aee01daa907ca22"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/independent-source-contracts.json",
+      "SHA256": "f743e82df641ec4453e0f7b948b8b28867f3a9682642070ea3982e16f4f355b2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/candidate-quality-review.json",
+      "SHA256": "f7170ee7e4ac37e904c7a8cea8b1da8dc24c14362879bae2e9cca3b20f7e6a83"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/profile-replacement-input-review.json",
+      "SHA256": "ae62dd3f81786486411f0b572ec3c4868ca54cf4ac6cf8037c2cce99469b0604"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-shared-result-contracts.json",
+      "SHA256": "1be1928eef02e202d1173a82dcd954b846e587dc7daf4d3fe936b0e6f900f16f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/semantic-dedup-review.json",
+      "SHA256": "0e9a743ed39eeda4652d4ff53df8bb78d35b5e1156af803dd9ae19b9204963e6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-operation-state-projection-review.json",
+      "SHA256": "886a3c814cc80192df0347cf1ca46cc83754617d717eadbbd5ae3ffd5426b1c0"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-enable-switch-state-binding.json",
+      "SHA256": "e76aadb244472944d80f0b3143b1077ca81de9d584aa8737377f3216c0891267"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/state-transition-baseline.json",
+      "SHA256": "4b9d361276fcffad6abf3e2259bb86c23f66288e15a1afdb1e114e56f15ae758"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/candidate-testcases.json",
+      "SHA256": "5ca9ef8e226dde7974a0302b801c30e4bef6e8f0d78ee5635bc6f538dd99c5e6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-locked-grant-results-obligation-links.json",
+      "SHA256": "70fedb5a57ec17cff3398ff8e095f3f5e093c82e4bb103518b12ba13aff7c284"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-valid-password-boundary-review.json",
+      "SHA256": "02a24aa475b26c729f88965aeea8638405af33c64998c1f2b9efaa10147374a4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-notification-detail-preparation-review.json",
+      "SHA256": "d8b05a1a7012a4391105f2b986ac3a1fd7a580e3cbebd54823c9419406cd7f6a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-operator-refresh-obligation-links.json",
+      "SHA256": "f9b0d7270c03aed3fa579eb7f8875149928ab7ca09525310f28242531d2faf9d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/source-only-branch-completion.json",
+      "SHA256": "1b9c56d5ce1502ae0d6dbda6221dabdb737a14de630fa16075e53e0511883ac0"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/coverage-matrix.json",
+      "SHA256": "ca3ca08ae2670dd01d7d3219fce449d0a188a09d043668935e17626a51b1459e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/external-citation-index-repair.json",
+      "SHA256": "09f8e12469feb345877bd65db81bc4db8b42e177bf80582f718a8f5abed3f1f6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/test-scenario-library.json",
+      "SHA256": "a99fc7aba6c6583ce8d58a7d790d38116c0d546153507ae2d7f100e49b002f78"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-join-list-terminals-obligation-links.json",
+      "SHA256": "c532a0e0bc19911f1b6b87cef9be9e1f0c006fa9caec8c5c3c2645eaf9466820"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-leave-confirmation-reason-obligation-links.json",
+      "SHA256": "3be3db16fe2d7449e4371163b15a39b723e4747bd6c8653ad9d0ff920159ab3d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-overview-application-cycle-obligation-links.json",
+      "SHA256": "2bf0146dc1890ce8e8d538c82a3209f2cfd8545eba95b296c69ed9b4d59d56de"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/explicit-overview-operation-end-review.json",
+      "SHA256": "d9c713aaec3e5ca623721f9cbac2d115caccabc7c44db9fdbfef6b4936abe612"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-message-retention-recipient-obligation-links.json",
+      "SHA256": "290ec59b31b898c1853025231fe1ddca46a116dae2743986b4801c25b238ee75"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/generation-input-manifest.json",
+      "SHA256": "e1ab1ad2c0c96637f3d69588faf408cae2d15daeb175b9c7a3dbe6991a4c1499"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/requirement-coverage.json",
+      "SHA256": "8ebdc26a953ef2d8140497ed26e56ca3a8b9707a6bc9253520b71db84e102ce8"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-live-gift-detail-entry-obligation-links.json",
+      "SHA256": "7649699148a852cf9040ae6383f04b898e8a5b65ac453b401865437bfbc23587"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-admission-obligation-links.json",
+      "SHA256": "8a8b331e6e69f03c2ec36546658907da1fdecd9d88ff5cccb6135930747f5d31"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-locked-permission-obligation-links.json",
+      "SHA256": "ba76bf58d5a76f9ed608cf4b667640ae514d1587a32de64a68a708827de5c5e7"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/business-rule-catalog.json",
+      "SHA256": "4018018b8d597c3b851cd300ee0c32f95c227ca87c698968049a18dd1ca07dfc"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/core-guild-live-permission-path-binding.json",
+      "SHA256": "de13c7b02f07045940cc25a6bec153bf5f4273d4f5ab6fee1852339d3ca73ce0"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-login-atomic-obligation-links.json",
+      "SHA256": "a4cbf5c431074b33a7ccf49dce9b6136c6825293f0bff0ab86c9fbea1394cf32"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/pipeline-metrics.json",
+      "SHA256": "2aa4180d260337ba9aa9b2ede922188f67b0ae05128860d53a23f064139cc813"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/current-semantic-path-repair.json",
+      "SHA256": "0f55ebb3cd66aa779251e13f0371fce60897e9b5e0cd4aea788bbcc14c3452b2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/final-review-result-state-bindings.json",
+      "SHA256": "d9313e5282b7fbccfe72755406e635e73bfdc11ee9d80f2a0e47b53a27b0dcd4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/requirement-units.json",
+      "SHA256": "c951afe1122174c14ed8446cf7d911d2ef0f7c23bb101e3711e76f8867bdab33"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/semantic-scenario-designs.json",
+      "SHA256": "ddc545f5fabef196074c686395710b6c8a78275b1cecf377858f625a5c3a1873"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-guild-current-quota-obligation-links.json",
+      "SHA256": "197724978dae400dc06e6989c55d0994057a16680d4318df3c1b8979e234e3c9"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/core-guild-operation-path-binding.json",
+      "SHA256": "90407c9c3a04ba971c2832f5544d17b0a8681f35f8963039199822ff5e8b48c6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/guild-associated-wallet-and-config-scope-review.json",
+      "SHA256": "22025986161f4336cbc1de78dc244207af1f1853337fcfea8b55baae02f6c656"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/reviewed-overview-guild-exit-obligation-links.json",
+      "SHA256": "26db5e6c34945106b93b8609d8e0993b8c524b7ff0d4ac2af1b3504a74114832"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/global-evidence-scan-result.json",
+      "SHA256": "5baae9f58962f05cc56a6273d6ee0d36d935ffe034329b0c1be13cb4641bc7c6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/prototype-context-sync-result.json",
+      "SHA256": "016b0e20fff2a30d845b90f6f86aa173fa36bf9f136f325a914c934b5208adbc"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/guild/delivery-verification.json",
+      "SHA256": "893b5b8d5657c263c93ebc5efa512c43dae6b1d449232f84292cd15a590b74b4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/carousel-page-empty-state-review.json",
+      "SHA256": "bd3ae3e838f1f3b778586dd8cd1a54a248d7174f25513ebee4545184216a1202"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-overview-application-state-table-obligation-links.json",
+      "SHA256": "02925b3379915319b70736fced41e0a2a7643068ffc08ffcb6c1942c962f136f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/finance-count-label-review.json",
+      "SHA256": "598ed71f2e35e9fbda7ad4c75af81277156e3b634bed972ebea47818645f5657"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/source-field-data-review.json",
+      "SHA256": "ccb8350ff9fc2f95f21ec609d3fec46ede800372aea4e88776bee66d302f54d9"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/final-testcases.json",
+      "SHA256": "5af6a42278583e88d258cf2a9d77e1eea80b5a924bdb2612c56875833935b0cf"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-carousel-and-task-controls-obligation-links.json",
+      "SHA256": "eaafd75ed51b87b14cf994930f7bc83b5150ed03015cff9b90fd3839a92d9b01"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/source-rule-extraction.json",
+      "SHA256": "7821c51c77f22dd8828a1b24baafb0c71ee6c3019a71a6d9748b7f21394dd4c2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/settlement-error-copy-obligation-links.json",
+      "SHA256": "c5574e030dc25cddc52b14b0840b15a29cef6fbce8df256438ff58a325c69ed5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-quota-relation-obligation-links.json",
+      "SHA256": "054c190b7ae64194949b57be8eca913a487496ff69f788f61e67f636c83ec9c2"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/source-scenario-discovery.json",
+      "SHA256": "a6a2df7789555a590afbf79716081c0ec985accc757e7e73473dd006f8e45cf0"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/admin-host-material-snapshot-data-review.json",
+      "SHA256": "198daaec0d22ff7dd9e2f30db7659c012877ced576e70fc41b8fd88fc729c701"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/mainbasis-page-index.json",
+      "SHA256": "3716a741abe082bca8d8b0ac38c1393411478b30a42b0b6984ab66544dbd3a35"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-ticket-stop-obligation-links.json",
+      "SHA256": "3c73f3fbd71062f7f937139fec7dfac3da14c0a47799ccaaf485db3d3c566aea"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/evidence-atom-index.json",
+      "SHA256": "9b4321aa2daf3a61a7ee774357a3747b537267d180125d88a04d9cd659cc251c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-overview-identity-obligation-links.json",
+      "SHA256": "f99df16a634f1599054442c49ea5fc7e5b2944e065726a060e57f4f623755e66"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-duplicate-page-obligation-links.json",
+      "SHA256": "e24da7bab995792d8f505e92cb3bc443845d16c6bdab111b4e6152b985cb447d"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/independent-source-contracts.json",
+      "SHA256": "81f8e2446cd7dc79473136798b78d1746813007b0f82ecfe4a8e1b49ba0c0358"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/candidate-quality-review.json",
+      "SHA256": "1a1db8affdb81c45363c6f594dfc34ea0e1766eb7926936ffa2ebb465bbc8fbb"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-package-selected-price-region-obligation-links.json",
+      "SHA256": "daa8b093bc21fde2d01c4dc329fd3c6b0e03e2504e1ac119ebb17ac8489425da"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/rtp-calculation-schema-repair.json",
+      "SHA256": "02b70079cfce1b4d6feb2bf54ffd960c527e4e9ee087e3db2973fcfcdfa459e6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/semantic-dedup-review.json",
+      "SHA256": "38bd5f0542f961a8f9d5d322f5a22835cef61cad4a1135958f2609204ab39d0e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/application-invalidation-input-step-refinement.json",
+      "SHA256": "0f861932f09c9095a931f96f5d7f0ba42dd08f9205cd20c33f9e1dd34ee37903"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/admin-initial-permission-action-wording-review.json",
+      "SHA256": "37f2bd4bd66d4e3ded42a93b48502b2ce6c473dbc93493bdd773282168874c1c"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/state-transition-baseline.json",
+      "SHA256": "4b9d361276fcffad6abf3e2259bb86c23f66288e15a1afdb1e114e56f15ae758"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/candidate-testcases.json",
+      "SHA256": "5af6a42278583e88d258cf2a9d77e1eea80b5a924bdb2612c56875833935b0cf"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/source-only-branch-completion.json",
+      "SHA256": "aba54d8aa1b416243c1eb4fcea36974f260dc8b8ff37b340b9657314644002b4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/coverage-matrix.json",
+      "SHA256": "69cf3beb3af7c2c590ec2406264c41a884edc0fa5e31a637812d7aaab005774e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/external-citation-index-repair.json",
+      "SHA256": "09f8e12469feb345877bd65db81bc4db8b42e177bf80582f718a8f5abed3f1f6"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/test-scenario-library.json",
+      "SHA256": "d7750f4d2f0557ad5001c38808336db18fea495e6dff0e6222bd5b4ef07288f8"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/violation-replacement-input-review.json",
+      "SHA256": "8a45504af9f709db8feff75561f78e7075a8f11b6c7ac7dd7359c37b173ce4b4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/explicit-overview-operation-end-review.json",
+      "SHA256": "4b966cb4865744b33e0dd348ac08d30168a906bb328cd23e33a4a2e20de077e5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/failed-settlement-record-observation-review.json",
+      "SHA256": "22f82ed72190520cc90b20aba83bcb2e0a0b8445a53ac4ba46f54434321c6485"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/generation-input-manifest.json",
+      "SHA256": "bd7bffd26a5937f1363c60a066fe230369bfb1a63ee8526ff74dda078fd765b1"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/requirement-coverage.json",
+      "SHA256": "cb0161197382f8d9f1b22cd6a6ef0a4f3915e9e03f037ae07ee8a146865ff0e7"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/business-rule-catalog.json",
+      "SHA256": "f9931a3c5fe1f0c396e08d13a59b75f05378232d4ed603439bd7a0e512a36f7a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/pipeline-metrics.json",
+      "SHA256": "e9d052471d6541fe3023262a410cd568ee1c4275f703665283ce02b66bc48678"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/current-semantic-path-repair.json",
+      "SHA256": "9cad78b1ec567e0d0c28de613217398c6f5b18c2eb32f1b626407316671df33e"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/final-review-result-state-bindings.json",
+      "SHA256": "d9313e5282b7fbccfe72755406e635e73bfdc11ee9d80f2a0e47b53a27b0dcd4"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/requirement-units.json",
+      "SHA256": "c951afe1122174c14ed8446cf7d911d2ef0f7c23bb101e3711e76f8867bdab33"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/application-state-scene-link-review.json",
+      "SHA256": "975ad744bcc139bcb9a8a7fc8f2f947d391e3d86a8b675385eac1bfc449aa456"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/semantic-scenario-designs.json",
+      "SHA256": "2087058b4dd369f3102ba0e896e8b0fb4c2fc063f81bfbdb8267a6bb52e0fa4a"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/package-editor-entry-branch-review-obligation-links.json",
+      "SHA256": "6834ec7baeee302998cf84eecba30f5ec8f4611bbe9a6ebad8aadbd107463018"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-recharge-from-refund-obligation-links.json",
+      "SHA256": "e4655d94d06ca671ad860a327c985d48e5a1d7cbf7d13d61131c217368854ab5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/reviewed-settlement-history-obligation-links.json",
+      "SHA256": "2ed5a84fa913e704bbc432a9219ce9b19ea694086a62e4ccf19c647b25173657"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/global-evidence-scan-result.json",
+      "SHA256": "50a41fc4b5cb6f2be11faa447b75c25c6895a2a3ed15da66abde002247bdbc86"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/prototype-context-sync-result.json",
+      "SHA256": "016b0e20fff2a30d845b90f6f86aa173fa36bf9f136f325a914c934b5208adbc"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/admin/delivery-verification.json",
+      "SHA256": "084f82c5c8f9e3e28034ca16b940501894359bbefc45fa18a0a6b749cf43b87f"
+    },
+    {
+      "路径": "outputs/Luma Live-case/管理后台-全部模块-261015-001.xlsx",
+      "SHA256": "860c2a3a2616271b27d940777a251071b7c3a61af2858909763d9f34ea6d6428"
+    },
+    {
+      "路径": "outputs/Luma Live-case/本轮交付说明.md",
+      "SHA256": "5f178c24cd001c03e6adb1cd62938f21ceeef61f654682850a86e87e14e10ea6"
+    },
+    {
+      "路径": "outputs/Luma Live-case/用户App-全部模块-261015-001.xlsx",
+      "SHA256": "88b2123ce617cee8ec0f7e988b106452a189897991e9f65633b93bf37bc34f68"
+    },
+    {
+      "路径": "outputs/Luma Live-case/前置条件修订说明.md",
+      "SHA256": "62c18a0b6a82841ebe042b3e2c169de661651d045a9ef4b280d566f2453f75ec"
+    },
+    {
+      "路径": "outputs/Luma Live-case/公会App-全部模块-261015-001.xlsx",
+      "SHA256": "ee2c7c8f3099d84e8a371c2f2a82d8e0a06e58618100b7ab6c3f96e8d9bcaea1"
+    },
+    {
+      "路径": "outputs/Luma Live-case/三端流程索引.md",
+      "SHA256": "188ea14983851fffb8d77eed32a45aa9f4f6f742f927c601fcce5a2de6ad2c8d"
+    },
+    {
+      "路径": "outputs/Luma Live-case/测试准备说明.md",
+      "SHA256": "e5ae9094b21c5b12240e096d5796b21f0bcbb31af5e8c09f9250300e33813564"
+    }
+  ]
+}

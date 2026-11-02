@@ -190,7 +190,7 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="nav">
-        <a href="../profile/profile.html" aria-label="返回">‹</a>余额充值<a
+        <a href="../profile/profile.html" aria-label="返回" onclick="Luma.goBack('../profile/profile.html'); return false">‹</a>余额充值<a
           class="detail-link"
           href="balance-detail.html"
           >明细</a
@@ -206,48 +206,50 @@
           ><span id="balance"></span
         ></strong>
       </section>
-      <article class="activity">
-        <span class="badge" id="activityBadge"></span
-        ><i class="package-art" aria-hidden="true"></i
-        ><span class="package-copy"
-          ><b id="activityCoins"></b><small id="activityBonus"></small></span
-        ><button class="price" id="activityPrice"></button>
-      </article>
-      <article class="activity">
-        <span class="badge" id="limitedBadge"></span
-        ><i class="package-art" aria-hidden="true"></i
-        ><span class="package-copy"
-          ><b id="limitedCoins"></b><small id="limitedBonus"></small></span
-        ><button class="price" id="limitedPrice"></button>
-      </article>
+      <section id="featuredPackages"></section>
       <section class="packages" id="packages"></section>
     </main>
     <div class="homebar"><i></i></div>
     <script>
       const recharge = window.LUMA_MOCK.recharge;
+      const typeOrder = { firstCharge: 0, activity: 1, regular: 2 };
       balance.textContent = window.LUMA_MOCK.user.coins;
-      activityBadge.textContent = recharge.activity.badge;
-      activityCoins.textContent = recharge.activity.coins;
-      activityBonus.innerHTML = `<i class="bonus-tag">+100%</i>+${recharge.activity.bonus}`;
-      activityPrice.textContent = recharge.activity.price;
-      limitedBadge.textContent = recharge.limited.badge;
-      limitedCoins.textContent = recharge.limited.coins;
-      limitedBonus.innerHTML = `<i class="bonus-tag">+100%</i>+${recharge.limited.bonus}`;
-      limitedPrice.textContent = recharge.limited.price;
       function pay(price) {
         Luma.toast(`发起 ${price} 支付`);
       }
-      activityPrice.onclick = () => pay(recharge.activity.price);
-      limitedPrice.onclick = () => pay(recharge.limited.price);
-      packages.innerHTML = recharge.packages
-        .map(
-          (item) =>
-            `<article class="package"><i class="package-art" aria-hidden="true"></i><b>${item.coins}</b><small><span class="badge">${item.badge}</span>+${item.bonus}</small><button class="price" data-price="${item.price}">${item.price}</button></article>`,
-        )
-        .join("");
-      packages
-        .querySelectorAll(".package .price")
-        .forEach((item) => (item.onclick = () => pay(item.dataset.price)));
+      function renderPackages(hasFirstCharge = true) {
+        const orderedPackages = [recharge.activity, recharge.limited, ...recharge.packages]
+          .filter((item) => hasFirstCharge || item.type !== "firstCharge")
+          .sort(
+            (left, right) =>
+              typeOrder[left.type] - typeOrder[right.type] ||
+              right.sort - left.sort,
+          );
+        featuredPackages.innerHTML = orderedPackages
+          .filter((item) => item.type !== "regular")
+          .map(
+            (item) =>
+              `<article class="activity"><span class="badge">${item.badge}</span><i class="package-art" aria-hidden="true"></i><span class="package-copy"><b>${item.coins}</b><small><i class="bonus-tag">+100%</i>+${item.bonus}</small></span><button class="price" data-price="${item.price}">${item.price}</button></article>`,
+          )
+          .join("");
+        packages.innerHTML = orderedPackages
+          .filter((item) => item.type === "regular")
+          .map(
+            (item) =>
+              `<article class="package"><i class="package-art" aria-hidden="true"></i><b>${item.coins}</b><small><span class="badge">${item.badge}</span>+${item.bonus}</small><button class="price" data-price="${item.price}">${item.price}</button></article>`,
+          )
+          .join("");
+        document
+          .querySelectorAll("[data-price]")
+          .forEach((item) => (item.onclick = () => pay(item.dataset.price)));
+      }
+      renderPackages();
+      Luma.registerStates({
+        首充资格: {
+          有首充资格: () => renderPackages(true),
+          无首充资格: () => renderPackages(false),
+        },
+      });
     </script>
   </body>
 </html>

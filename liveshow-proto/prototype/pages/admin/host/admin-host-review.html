@@ -33,8 +33,6 @@
             ><a class="admin-nav-sub" href="admin-host-list.html">主播列表</a
             ><a class="admin-nav-sub" href="admin-live-management.html"
               >直播场次</a
-            ><a class="admin-nav-sub" href="admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="../content/admin-content-audit.html"
               >内容审核</a
             ><a
@@ -112,6 +110,8 @@
                   已通过</button
                 ><button class="admin-list-tab" data-status-tab="rejected">
                   已驳回
+                </button><button class="admin-list-tab" data-status-tab="invalid">
+                  已失效
                 </button>
               </div>
               <span id="resultCount">共 5 条</span>
@@ -156,6 +156,7 @@
           pending: "待审核",
           approved: "已通过",
           rejected: "已驳回",
+          invalid: "已失效",
         },
         reviewRows = document.querySelector("#reviewRows"),
         resultCount = document.querySelector("#resultCount"),
@@ -273,6 +274,7 @@
       Luma.registerStates({
         正常列表: () => render(reviews),
         无查询结果: () => render([]),
+        已失效: () => render(reviews.filter((item) => item.status === "invalid")),
       });
     </script>
   </body>

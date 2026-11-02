@@ -8,9 +8,9 @@
     <script src="../../../assets/tokens.js"></script>
     <link
       rel="stylesheet"
-      href="../../../assets/common.css?v=p003-host-room-v25"
+      href="../../../assets/common.css?v=20260917-room-messages-v1"
     />
-    <script src="../../../assets/common.js?v=20260904-contribution-count-v12"></script>
+    <script src="../../../assets/common.js?v=20260917-room-messages-v1"></script>
     <script src="../../../assets/mock.js?v=20260811-guild-currency-v1"></script>
     <style>
       .room {
@@ -396,7 +396,7 @@
           <div class="chat-body">
             <div class="chat-meta">
               <b>Andi</b><span class="wealth">Lv.12</span
-              ><span class="lamp">Sari 灯牌 3</span>
+              ><span class="lamp">灯牌 3</span>
             </div>
             <p>今晚的歌单太好听了</p>
           </div>
@@ -406,7 +406,7 @@
           <div class="chat-body">
             <div class="chat-meta">
               <b>Dewi</b><span class="wealth">Lv.8</span
-              ><span class="lamp">Sari 灯牌 1</span>
+              ><span class="lamp">灯牌 1</span>
             </div>
             <p>可以点一首慢歌吗？</p>
           </div>
@@ -493,21 +493,6 @@
         </footer>
       </section>
       <section
-        class="report-confirm state-hide"
-        id="reportConfirm"
-        role="dialog"
-        aria-modal="true"
-      >
-        <div class="report-confirm-card">
-          <b>是否举报</b>
-          <p data-report-copy></p>
-          <div>
-            <button type="button" data-cancel-report>取消</button
-            ><button type="button" data-confirm-report>举报</button>
-          </div>
-        </div>
-      </section>
-      <section
         class="exit-confirm state-hide"
         id="exitConfirm"
         role="dialog"
@@ -523,7 +508,7 @@
         </div>
       </section>
       <form class="room-input" id="commentForm">
-        <input id="comment" maxlength="80" placeholder="说点什么..." /><button
+        <input id="comment" maxlength="50" placeholder="说点什么..." /><button
           class="btn send"
           id="send"
           type="submit"
@@ -573,7 +558,7 @@
         const item = document.createElement("article");
         item.className = "chat-item";
         item.innerHTML =
-          '<i class="avatar">安</i><div class="chat-body"><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">Sari 灯牌 3</span></div><p></p></div>';
+          '<i class="avatar">安</i><div class="chat-body"><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">灯牌 3</span></div><p></p></div>';
         item.querySelector("p").textContent = text;
         chat.append(item);
         comment.value = "";
@@ -637,7 +622,7 @@
       var luckyNotice = document.createElement("article");
       luckyNotice.className = "lucky-notice";
       luckyNotice.innerHTML =
-        '<i class="avatar">L</i><div><div class="chat-meta"><b>Lina</b><span class="wealth">Lv.18</span><span class="lamp">Sari 灯牌 8</span></div><p>获得金币 <strong>x 100</strong></p></div>';
+        '<i class="avatar">L</i><div><div class="chat-meta"><b>Lina</b><span class="wealth">Lv.18</span><span class="lamp">灯牌 8</span></div><p>获得金币 <strong>x 100</strong></p></div>';
       giftsTotal.after(luckyNotice);
       requestAnimationFrame(() => luckyNotice.classList.add("show"));
       setTimeout(() => {
@@ -649,7 +634,7 @@
         );
       }, 5000);
       entryNotice.innerHTML =
-        '<b>Maya</b><span class="wealth">Lv.6</span><span class="lamp">Sari 灯牌 1</span><em>进入直播间</em>';
+        '<b>Maya</b><span class="wealth">Lv.6</span><span class="lamp">灯牌 1</span><em>进入直播间</em>';
       var giftFeed = document.createElement("section");
       giftFeed.className = "gift-feed";
       giftFeed.setAttribute("aria-label", "普通礼物消息");
@@ -658,7 +643,7 @@
           <div class="gift-copy">
             <div class="chat-meta">
               <b>Maya</b><span class="wealth">Lv.6</span
-              ><span class="lamp">Sari 灯牌 1</span>
+              ><span class="lamp">灯牌 1</span>
             </div>
             <small>送出 鲜花</small>
           </div>
@@ -669,7 +654,7 @@
           <div class="gift-copy">
             <div class="chat-meta">
               <b>Rani</b><span class="wealth">Lv.15</span
-              ><span class="lamp">Sari 灯牌 5</span>
+              ><span class="lamp">灯牌 5</span>
             </div>
             <small>送出 星光</small>
           </div>
@@ -807,33 +792,22 @@
         };
       roomUserSheet.querySelector("[data-user-report]").onclick = function () {
         roomUserMoreMenu.classList.add("state-hide");
-        window.openRoomReportConfirm(
-          roomUserSheet.querySelector("[data-user-name]").textContent,
-        );
+        var query = new URLSearchParams({
+          name: roomUserSheet.querySelector("[data-user-name]").textContent.trim(),
+          id: roomUserSheet.querySelector("[data-user-id]").textContent.replace(/\D/g, ""),
+          return: "live-room-cohost-active.html",
+        });
+        location.href = "live-room-user-report.html?" + query;
       };
       roomUserSheet.querySelector("[data-user-block]").onclick = function () {
         roomUserMoreMenu.classList.add("state-hide");
-        Luma.toast("已拉黑该用户");
+        roomUserSheet.classList.add("state-hide");
+        Luma.toast("已拉黑该用户，对方已退出直播间");
       };
       roomUserManager.onchange = function () {
         isUserManager = this.checked;
         Luma.toast(isUserManager ? "已设为房管" : "已取消房管");
       };
-      var roomReportConfirm = document.querySelector("#reportConfirm");
-      window.openRoomReportConfirm = function (name) {
-        roomReportConfirm.querySelector("[data-report-copy]").textContent =
-          "是否举报 " + name + "？";
-        roomReportConfirm.classList.remove("state-hide");
-      };
-      roomReportConfirm.querySelector("[data-cancel-report]").onclick =
-        function () {
-          roomReportConfirm.classList.add("state-hide");
-        };
-      roomReportConfirm.querySelector("[data-confirm-report]").onclick =
-        function () {
-          roomReportConfirm.classList.add("state-hide");
-          Luma.toast("已提交举报");
-        };
     </script>
     <style>
       .profile-more {

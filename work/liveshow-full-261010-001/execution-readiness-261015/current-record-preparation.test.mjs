@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {prepareLiveRecord,prepareIssueRecord} from '../current-record-preparation.mjs';
+import {preparationIssues} from '../../../scripts/execution-preparation.mjs';
+const f='work/liveshow-full-261010-001',read=async p=>JSON.parse(await fs.readFile(p));
+const plans=(await read(f+'/user/independent-source-contracts.json')).场景契约;
+test('真实源设计：服务端时间不依赖礼物、收益或其他主播场次',()=>{const p=structuredClone(plans.find(p=>p.验证子项==='S1开播采用服务端时间'));assert(prepareLiveRecord(p));assert.deepEqual(preparationIssues(p),[]);assert(!/礼物|返奖|收益|S2|S7/.test(p.用例契约.前置条件.join('')));assert(/快2小时/.test(p.用例契约.前置条件.join('')));});
+test('真实源设计：场次数保留状态、日期和关系对照，不需金币样本',()=>{const p=structuredClone(plans.find(p=>p.验证子项==='本人十月场次仅计实际开始两场'));prepareLiveRecord(p);assert(!/金币|礼物|收益|返奖/.test(p.用例契约.前置条件.join('')));for(const id of ['S0','S1','S2','S3','S4','S5','S6','S7'])assert(p.用例契约.前置条件.join('').includes(id));});
+test('真实源设计：金额计算不被统一字数或字段精简误删',()=>{const p=structuredClone(plans.find(p=>p.验证子项==='本人十月收益逐场累加180'));prepareLiveRecord(p);for(const word of ['100金币','50金币','1000金币','1%','返奖900','虚拟消费','失败真实消费','已撤销'])assert(p.用例契约.前置条件.join('').includes(word),word);assert.equal(p.用例契约.预期结果[0],'当前收益汇总为180金币');});
+test('真实源设计：发放查询保留三维排除样本，不带送礼记录',async()=>{const p=structuredClone((await read(f+'/admin/independent-source-contracts.json')).场景契约.find(p=>p.验证子项==='后台发放三条件取交集'));prepareIssueRecord(p);assert(!/送礼|鲜花|R1|R2|R3|R4/.test(p.用例契约.前置条件.join('')));for(const id of ['I0','I1','I2','I3'])assert(p.用例契约.前置条件.join('').includes(id));assert.deepEqual(preparationIssues(p),[]);});
+test('当前设计的选择和哈希在重复执行后稳定',async()=>{for(const slug of ['user','admin'])for(const p of (await read(f+'/'+slug+'/independent-source-contracts.json')).场景契约){const next=structuredClone(p);if(!(prepareLiveRecord(next)||prepareIssueRecord(next)))continue;const before=JSON.stringify(next);prepareLiveRecord(next)||prepareIssueRecord(next);assert.equal(JSON.stringify(next),before);}});

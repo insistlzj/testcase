@@ -184,7 +184,9 @@
       const valueFor = (metric, items) =>
         metric.derive ? metric.derive(items) : sum(items, metric.key);
       const formatValue = (metric, value) =>
-        metric.money ? F.money(value) : F.integer(value);
+        metric.key === "newUserArpu"
+          ? R.formatArpu(value)
+          : metric.money ? F.money(value) : F.integer(value);
       function renderCards() {
         metricCards.innerHTML = metrics
           .map((metric) => {
@@ -215,7 +217,7 @@
             name: metric.label,
             values: visible.map((item) =>
               metric.key === "newUserArpu"
-                ? item.newUserArpu
+                ? (item.newRechargeUsers ? item.newRechargeAmount / item.newRechargeUsers : 0)
                 : item[metric.key],
             ),
             color: T.primary,

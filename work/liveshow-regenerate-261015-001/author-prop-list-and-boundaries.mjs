@@ -1,0 +1,29 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {currentDesign} from './reviewed-current-design.mjs';
+import {publishSourceContracts} from './source-contract-publisher.mjs';
+import {refineContracts} from './refine-source-contracts.mjs';
+import {selectPreparation,recordPreparationReview} from '../../scripts/execution-preparation.mjs';
+import {fingerprint} from '../../scripts/requirement-traceability.mjs';
+import {runGeneratorPreflight,assertGeneratorPreflightCurrent} from '../../scripts/generator-preflight.mjs';
+const b='work/liveshow-regenerate-261015-001',d=b+'/admin',script=b+'/author-prop-list-and-boundaries.mjs',folder=d+'/test-data/prop-list-boundaries',list='admin-prop-list.html',detail='admin-prop-detail.html';
+const file='liveshow-proto/MainBasis/统一需求文档.md',raw=await fs.readFile(file),sha=fingerprint(raw),lines=raw.toString().split(/\r?\n/),extraction=JSON.parse(await fs.readFile(d+'/source-rule-extraction.json'));
+const evidence=extraction.规则.filter(r=>[list,detail].some(p=>r.页面.includes(p))).flatMap(r=>r.来源);for(const e of evidence){assert.equal(e.SHA256,sha);assert(lines[Number(e.位置.split(':').at(-1))-1].includes(e.原文));}
+const rows=[],add=(rule,page,description,point,pre,steps,result)=>rows.push({rule,page,description,point,pre,steps,result}),open=['进入礼物道具','点击道具配置'];
+const types='当前三种固定道具类型分别为勋章、气泡、头像框，其当前中文名称已通过正常类型配置分别保存为勋章、气泡、头像框，独立记录类型身份与名称对应关系；期间不修改类型名称';
+add('BR-7EE9158E79F2CB',list,'验证新增道具只能选择现有三种支持类型','可选类型的固定范围',[types],[...open,'点击新增道具','查看道具类型的可选集合'],'可选道具类型集合恰为[勋章 / 气泡 / 头像框]');
+for(const type of ['勋章','气泡','头像框']){
+ add('BR-DDF4A3CB32C67E',list,`验证切换${type}类型只显示该类道具`,'道具类型与列表归属',[types,`已有正常保存的勋章M、气泡B和头像框A，各实际ID与类型从各自正常详情独立记录；各对象状态一致且均在当前查询范围内，期间无类型、状态或名称变更`],[...open,`点击${type}类型Tab`,'查看当前列表所有可见道具的类型'],`当前列表所有可见道具均属于${type}类型`);
+ add('BR-4541B749BFBFC2',list,`验证${type}列表按已保存权重降序排列`,'同类型道具的权重顺序',[types,`本组P1、P2、P3为三个已正常保存的${type}道具，实际ID与名称已独立记录；通过正常详情编辑分别保存权重10、20、30，单价、四语名称、图标、该类型资源和期限等其他有效值保持原样，三条状态一致且均在当前查询范围内，期间无变更`],[...open,`点击${type}类型Tab`,'查看P1、P2、P3在完整列表中的相对先后顺序'],'本组三条的相对顺序为P3在P2之前、P2在P1之前');
+}
+add('BR-87368EC7C68D16',list,'验证新增入口打开道具编辑详情','道具创建入口的页面去向',[],[...open,'点击新增道具','查看当前页面'],'进入道具详情的新增编辑界面');
+const saved='P1为正常保存且可编辑的道具，实际ID已从正常列表与详情独立记录；四语名称、正整数单价、固定类型、图标及对应资源均保留当前有效值，本组没有其他编辑者；不伪造资源格式或修改其他必填项';
+for(const end of ['D','D-1'])add('BR-576FB46DE7E1C9',detail,`验证期限结束日为${end==='D'?'开始当日':'开始前一日'}时不保存`,'期限结束日与开始日的顺序',[saved,'本条环境业务日期D已独立确认，期间不跨日；P1原开始日期为D、结束日期为D+30且已正常保存，实际日期独立记录'],[...open,'按已记录实际ID打开P1的编辑详情',`保持开始日期D，尝试选择结束日期${end}（界面若限制选择，记录拦截，不绕过客户端）`,'尝试点击保存（界面已拦截时不绕过）','返回道具配置','按实际ID重新打开P1','查看保存后的期限结束日期'],'P1期限结束日期仍为原已保存的D+30');
+add('BR-B5725A6550C3A5',detail,'验证小数权重不会替换已保存整数','道具排序权重的整数限制',[saved,'P1原权重已通过正常编辑保存为10，其余配置保持有效'],[...open,'按已记录实际ID打开P1的编辑详情','尝试输入排序权重1.5（界面若限制输入，记录拦截，不绕过客户端）','尝试点击保存（界面已拦截时不绕过）','返回道具配置','按实际ID重新打开P1','查看保存后的排序权重'],'P1排序权重仍为10');
+assert.equal(rows.length,11);assert.deepEqual([10,20,30].sort((a,b)=>b-a),[30,20,10]);
+const check=await runGeneratorPreflight(process.cwd()),fixture=folder+'/dataset-template.json',readme=folder+'/README.md',data={性质:'本轮虚构业务测试数据设计，全部未执行',排序样本:[{别名:'P1',权重:10},{别名:'P2',权重:20},{别名:'P3',权重:30}],场景:rows.map((r,i)=>({数据标识:`PROP-LIST-${String(i+1).padStart(2,'0')}`,场景:r.description,准备:r.pre,独立预期:r.result,实际道具及类型映射:[],实际环境日期:null,独立保存记录:[],实际结果:null,测试结果:'未测'}))};
+await fs.mkdir(folder,{recursive:true});const instructions='# 道具列表与配置边界\n\n十一组独立执行，平台管理员正常登录并使用中文，具备道具配置查看和编辑权限。所有道具别名都须映射到实际ID，不能输入P1等变量代替真实ID。固定三种类型可正常配置四语名称，本组中文名称固定为勋章、气泡、头像框；不新增类型。\n\n类型列表组需要三种类型均有正常保存的合法记录，从各详情独立记录类型与实际ID。排序组每种类型分别选取三个已正常保存的合法道具，正常编辑权重为10、20、30，其他值保持原样；只比较三条的相对顺序，不要求删除其他记录或假定同权重排序。所有目标要处于当前查询范围，状态一致，翻页时沿完整列表比较，不伪造列表数据。\n\n期限及小数权重组使用已正常保存的合法道具，保留其四语名称、图标、对应类型资源等有效配置。资源格式没有由本组新增假设；若环境中尚无合法可编辑对象，先通过正常业务准备并核实所需资源，未准备完成不执行本组，不把Mock样例当真实数据。期限组从独立环境时间确认D并记录实际日期，不跨日；只改结束日期。输入或日期选择已被客户端拦截时记录拦截，仍从正常详情回读原值，不绕过客户端或补造错误文案。\n\n新增入口组只打开界面，不实际新增或提交道具。三种类型归属、已保存权重和原日期均由独立正常配置记录作为预期，不能从被测列表反抄。过期佩戴、用户获得、下架后的已获得权益、删除引用校验及客户端四语展示仍不由本批覆盖。所有实际映射、日期、记录和执行结果留空，执行时填入副本。\n';
+for(const[p,v]of[[fixture,JSON.stringify(data,null,2)+'\n'],[readme,instructions]]){try{assert.equal(await fs.readFile(p,'utf8'),v,'不覆盖不同准备或执行记录');}catch(e){if(e.code!=='ENOENT')throw e;await fs.writeFile(p,v);}}
+const review='回读当前道具列表及详情原文，只为管理后台建立正式可操作路径。类型固定集合与正常配置的中文名称分开说明，三个类型Tab各验所属范围，三个类型权重均由独立已保存10/20/30配置确定相对顺序，不假设同值排序、不删除已有数据。新增只检查进入详情；非法结束日期与小数权重从已有合法对象单因素修改，允许正常客户端先行拦截，回读原已保存值，不编造提示或绕过界面。图标和各类型资源格式不由本组虚构；已存在合法记录是可执行准备要求，未准备完不得执行。当前未实际创建、编辑、上下架或执行任何业务。';
+console.log(await publishSourceContracts(d,(r,p,x,index)=>rows.filter(q=>q.rule===r.规则标识).map(q=>{const item=currentDesign(r,index.页面[q.page],{description:q.description,point:q.point,pre:['平台管理员已正常登录并选择中文，具有道具配置查看与编辑权限',...q.pre],steps:q.steps,result:q.result,data:[`本条正常准备见${readme}，独立数据及空执行记录见${fixture}中的“${q.description}”`],role:'平台管理员',priority:'P2',priorityReason:'道具类型、查询顺序和配置边界应与正常保存数据一致',type:'功能需求',proof:extraction.规则.filter(z=>[q.rule,'BR-DDF4A3CB32C67E','BR-87368EC7C68D16','BR-77C8FC3E2A9172'].includes(z.规则标识)).flatMap(z=>z.来源),review});item.页面=[q.page];item.准备引用=[{路径:fixture,SHA256:fingerprint(Buffer.from(JSON.stringify(data,null,2)+'\n')),位置:q.description,用途:'独立准备数据与空执行记录，禁止定义业务规则'}];selectPreparation(item,item.执行准备设计.条件用途,{删去条件的影响:review,优先级判断:item.优先级依据});recordPreparationReview(item,review);return item;}),script));console.log(await refineContracts('admin',()=>undefined));
+const mp=d+'/generation-input-manifest.json',m=JSON.parse(await fs.readFile(mp));for(const p of[fixture,readme])if(!m.输入文件.some(e=>e.路径===p))m.输入文件.push({路径:p,角色:'本次派生产物',内容类型:'本轮道具类型列表与配置边界正常准备数据，未执行业务',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await fs.writeFile(mp,JSON.stringify(m,null,2)+'\n');await assertGeneratorPreflightCurrent(process.cwd(),check);

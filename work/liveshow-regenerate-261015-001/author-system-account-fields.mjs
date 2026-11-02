@@ -1,0 +1,25 @@
+import {currentDesign} from './reviewed-current-design.mjs';
+import {publishSourceContracts} from './source-contract-publisher.mjs';
+import {refineContracts} from './refine-source-contracts.mjs';
+import {runGeneratorPreflight,assertGeneratorPreflightCurrent} from '../../scripts/generator-preflight.mjs';
+const base='work/liveshow-regenerate-261015-001',d=base+'/admin',script=base+'/author-system-account-fields.mjs',check=await runGeneratorPreflight(process.cwd());
+const actor='具有账号配置权限的内置超级管理员已登录管理后台；本条操作仅在测试环境，不对真实生产账号执行';
+const ready='准备人员已记录当前全部后台账号实际ID集合、一个启用普通角色R1的实际ID及名称；本次账号为Qa加UTC14位时间，执行前生成并记录且已核对登录名全局未被使用；姓名为测试管理员甲，初始密码Ab123456，状态启用；期间无其他账号创建、删除、重置或角色状态变更';
+const existing='现有两名普通后台账号A1、A2，已记录二者不同的实际ID、不同登录名及姓名，A2姓名为旧姓名甲；二者均启用且所属角色启用，不是内置账号，期间无其他账号资料或状态变更';
+const openNew=['进入后台账号列表','点击新建账号'];
+const complete=['输入已记录的本次唯一后台账号','输入姓名测试管理员甲','选择已记录的启用角色R1','输入初始密码Ab123456','选择状态启用'];
+const noSave=['点击保存','进入后台账号列表','点击重置','查看全部后台账号ID集合'];
+const review='依据当前后台账号新建、角色、密码和内置保护条款。执行者为内置超级管理员，排除由于操作者权限不足导致不可编辑的假通过。必填、唯一性和初始密码无效分支补齐其他字段，以全部账号ID集合不变验证未新增，不编造错误提示；成功新建通过已核对唯一登录名重新打开观察姓名、角色或状态。密码只测试格式对创建的影响，不声称已验证后台登录，因为当前来源未提供正式后台登录页。内置账号不修改仅核对字段编辑保护；重置的真实会话和在途请求覆盖继续独立保留。';
+const rows=[];const add=(rule,description,point,pre,steps,result,file='admin-system-account-detail.html')=>rows.push({rule,description,point,pre,steps,result,file});
+for(const [label,omit]of [['后台账号','输入已记录的本次唯一后台账号'],['姓名','输入姓名测试管理员甲']])add('BR-3134152CA21C41',`验证新建后台账号缺少${label}时不创建`,'后台账号必填字段',[ready],[...openNew,...complete.filter(s=>s!==omit),`清空${label}`,...noSave],'后台账号ID集合与已记录的创建前集合一致','admin-system-account.html');
+add('BR-2EE1B9ED9C044D','验证未选启用角色时不新增后台账号','后台账号角色必选',[ready],[...openNew,...complete.filter(s=>!s.startsWith('选择已记录的启用角色')),'选择角色占位项请选择角色',...noSave],'后台账号ID集合与已记录的创建前集合一致','admin-system-account.html');
+for(const [label,password]of [['为空',''],['7位','A123456'],['21位','A12345678901234567890'],['纯字母','abcdefgh'],['纯数字','12345678'],['纯符号','!!!!!!!!']])add('BR-DCDEBFDF895276',`验证初始密码${label}时不新增后台账号`,'后台账号初始密码无效类',[ready],[...openNew,...complete.filter(s=>!s.startsWith('输入初始密码')),password?`输入初始密码${password}`:'清空初始密码',...noSave],'后台账号ID集合与已记录的创建前集合一致','admin-system-account.html');
+for(const password of ['A1234567','A12345678','A123456789012345678','A1234567890123456789','Abcdefg!','1234567!'])add('BR-DCDEBFDF895276',`验证合法初始密码${password}可保存后台账号`,'后台账号初始密码合法边界',[ready],[...openNew,...complete.filter(s=>!s.startsWith('输入初始密码')),`输入初始密码${password}`,'点击保存','进入后台账号列表','点击重置','输入已记录的本次唯一登录名','点击查询','打开该账号编辑','查看姓名'],'姓名为测试管理员甲');
+add('BR-04AAACBE5C6B67','验证编辑为已有登录名时保留原账号名','后台登录名唯一性',[existing],['进入后台账号列表','输入已记录的A2登录名','点击查询','打开A2编辑','输入后台账号为已记录的A1登录名','点击保存','进入后台账号列表','点击重置','输入已记录的A2原登录名','点击查询','打开A2编辑','查看后台账号'],'后台账号仍为已记录的A2原登录名');
+add('BR-5D389B93229A8B','验证后台账号姓名修改后完整保存','后台账号资料更新',[existing],['进入后台账号列表','输入已记录的A2登录名','点击查询','打开A2编辑','输入姓名新姓名乙','点击保存','刷新页面','查看姓名'],'姓名为新姓名乙');
+add('BR-ED888AD8444161','验证后台账号编辑时系统ID只读','后台账号系统标识保护',[existing],['进入后台账号列表','输入已记录的A2登录名','点击查询','打开A2编辑','查看账号ID编辑状态'],'账号ID不可编辑');
+for(const status of ['启用','停用'])add('BR-23EC2C64607A09',`验证普通后台账号保存${status}状态`,'后台账号状态保存',[existing],['进入后台账号列表','输入已记录的A2登录名','点击查询','打开A2编辑',`选择状态${status}`,'点击保存','刷新页面','查看账号状态'],`账号状态为${status}`);
+for(const field of ['后台账号','所属角色','状态'])add('BR-D12DF190E10990',`验证内置超级管理员${field}受保护`,'内置账号修改限制',['已记录系统内置超级管理员账号实际ID和登录名；执行者具备其他普通账号编辑权限'],['进入后台账号列表','输入已记录的内置超级管理员登录名','点击查询','打开内置账号编辑',`查看${field}编辑状态`],`${field}不可编辑`);
+add('BR-6808457411D761','验证后台账号编辑入口定位对应实际ID','后台账号编辑记录归属',[existing],['进入后台账号列表','输入已记录的A2登录名','点击查询','点击A2行编辑','查看账号ID'],'账号ID与已记录的A2实际ID一致');
+const byRule=new Map();for(const row of rows){const a=byRule.get(row.rule)||[];a.push(row);byRule.set(row.rule,a);}
+console.log(await publishSourceContracts(d,(r,page,x,index)=>(byRule.get(r.规则标识)||[]).map(row=>{const p=currentDesign(r,index.页面[row.file],{description:row.description,point:row.point,pre:[actor,...row.pre],steps:row.steps,result:row.result,role:'超级管理员',proof:x.规则.filter(q=>['BR-3134152CA21C41','BR-2EE1B9ED9C044D','BR-DCDEBFDF895276','BR-6808457411D761'].includes(q.规则标识)).flatMap(q=>q.来源),priority:'P2',priorityReason:'后台账号身份、角色、凭证和内置保护应分别核对',type:'功能需求',review});p.页面=[row.file];return p;}),script));console.log(await refineContracts('admin',()=>undefined));await assertGeneratorPreflightCurrent(process.cwd(),check);

@@ -1,39 +1,84 @@
 import { discoverScenarios, hash, normalizeMeaning } from './evidence-discovery.mjs';
-import { groupSources, mapCoverage } from './scenario-design.mjs';
+import { groupSources, mapCoverage, annotationEvidence, recordDesignAttempt } from './scenario-design.mjs';
 import { splitAtomicResults } from './validate-testcase-json.mjs';
 
 const action = /^(?:点击|选择|切换|输入|清空|取消|关闭|开启|确认|保存|退出|打开|进入|提交|发送|赠送|查看|恢复|返回|接受|拒绝|搜索|授权|删除|修改|上传|下载|刷新)/u;
-const observable = /(?:进入|返回|停留|提示|不显示|显示|不展示|展示|隐藏|更新|写入|删除|清空|解除|退出|获得|失去|切换|移出|恢复|关闭|打开|调用|不保存|保存|回填|标记|发放|扣减|增加|刷新|形成|拒绝|拦截|不可|不能|不得|退款|不扣款|扣款|不计入|不改变|保持|保留|失效|有效|无效|允许|达到|排序|仅包含|只包含)/u;
+const observable = /(?:进入|返回|停留|提示|不显示|显示|不展示|展示|隐藏|更新|写入|删除|清空|解除|退出|获得|失去|切换|移出|恢复|关闭|打开|调用|不保存|保存|回填|标记|发放|扣减|增加|刷新|形成|拒绝|拦截|不可|不能|不得|退款|不扣款|扣款|不计入|不改变|保持|保留|失效|有效|无效|允许|达到|排序|仅包含|只包含|跳转|请求|累计|固化)/u;
+const establishedState = /(?:已(?:经)?(?:停用|禁用|封禁|冻结|注销|结束|过期|失效|关闭|开启|移除|踢出|禁言|通过|驳回|取消|完成)|处于.{0,16}(?:状态|中)|(?:停用|禁用|封禁|冻结|注销|结束|过期|失效|关闭|开启|移除|踢出|禁言|通过|驳回|取消|完成)(?:.{0,12}(?:账号|用户|直播间|场次|功能|申请|订单))?(?:后|状态)?$|被(?:停用|禁用|封禁|冻结|移除|踢出|禁言))/u;
 const distinct = values => [...new Set(values)];
-const annotationOnly = scene => scene.证据.length && scene.证据.every(source => source.路径.includes('/prototype/annotations/'));
+const localAction = (trigger, role) => {
+  const text = trigger.replace(/^通知说明点击/u, '点击');
+  const prefix = role === '用户' && text.startsWith('已登录用户') ? '已登录用户' : role;
+  return prefix && text.startsWith(`${prefix}点击`) ? text.slice(prefix.length) : text;
+};
+const annotationOnly = scene => scene.证据.length && scene.证据.every(annotationEvidence);
 const usableText = value => typeof value === 'string' && value.length <= 120 && splitAtomicResults(value).length === 1
   && !/待确认|相应|上述|等信息|等内容|等操作|根据实际|相关内容/u.test(value);
+function atomicResults(value) {
+  const parts = splitAtomicResults(value);
+  if (parts.length > 1) return parts.flatMap(atomicResults);
+  const display = String(value).match(/^(展示|显示)(.+)$/u);
+  if (display && /、|和/u.test(display[2])) {
+    const fields = display[2].split(/、|和/u).map(field => field.trim()).filter(Boolean);
+    if (fields.length > 1) return fields.map(field => `${display[1]}${field}`);
+  }
+  return parts;
+}
 
 export function discoverScopeScenarios(catalog, pages) {
-  const base = discoverScenarios(catalog, pages);
   const fields = new Map();
   for (const rule of catalog.规则) {
-    if (!rule.字段 || !rule.来源.some(source => source.路径.includes('/prototype/annotations/'))) continue;
+    if (!rule.字段 || !rule.来源.some(annotationEvidence)) continue;
     if (/^(?:操作|场景|状态变化|条件|说明|结果|处理|交互|行为|规则|范围)$/u.test(rule.字段)) continue;
     for (const pageKey of rule.页面) {
       if (!pages[pageKey]) continue;
-      const key = JSON.stringify([pageKey, rule.角色, rule.字段]);
+      const independentModes = rule.条款.match(/可切换([^，；。]+?)和([^，；。]+?)，两组参数独立保存/u);
+      if (independentModes) {
+        const [modeA, modeB] = independentModes.slice(1).map(value => value.trim());
+        const samePageRules = catalog.规则.filter(candidate => candidate.页面.includes(pageKey));
+        const projectRule = samePageRules.find(candidate => candidate.字段 === '项目' && candidate.模型?.类型 === '输入约束' && /单选当前调整项/u.test(candidate.条款));
+        const strengthRule = samePageRules.find(candidate => candidate.字段 === '强度' && candidate.模型?.类型 === '数值区间' && Number.isFinite(candidate.模型.最小) && Number.isFinite(candidate.模型.最大));
+        if (!projectRule || !strengthRule || strengthRule.模型.最大 <= strengthRule.模型.最小) {
+          rule.建模状态 = '生成待复核';
+          rule.建模说明 = '参数独立保存缺少可执行的项目选择或强度范围依据，保留为生成缺口。';
+          continue;
+        }
+        const low = strengthRule.模型.最小 + Math.ceil((strengthRule.模型.最大 - strengthRule.模型.最小) / 3);
+        const high = strengthRule.模型.最小 + Math.floor(2 * (strengthRule.模型.最大 - strengthRule.模型.最小) / 3);
+        if (low === high) {
+          rule.建模状态 = '生成待复核';
+          rule.建模说明 = '强度范围内无法准备两个可区分值，保留为生成缺口。';
+          continue;
+        }
+        rule.模型 = {
+          类型: '独立模式参数保存', 字段: rule.字段, 模式: [modeA, modeB],
+          强度范围: [strengthRule.模型.最小, strengthRule.模型.最大],
+          模式值: { [modeA]: low, [modeB]: high }, 依赖规则: [projectRule.规则标识, strengthRule.规则标识],
+        };
+        rule.建模状态 = '已结构化';
+        rule.建模说明 = '按当前模式、项目选择和强度范围生成双向参数保持场景。';
+        continue;
+      }
+      if (rule.模型?.类型 !== '字段展示') continue;
+      const displayRule = rule.模型.结果 || rule.条款;
+      const key = JSON.stringify([pageKey, rule.角色, rule.字段, displayRule]);
       const current = fields.get(key);
       if (current) {
         current.规则标识.push(rule.规则标识);
-        current.证据.push(...rule.来源.filter(source => source.路径.includes('/prototype/annotations/')));
+        current.证据.push(...rule.来源.filter(annotationEvidence));
         continue;
       }
       fields.set(key, {
-        场景标识: `SC-${hash(['字段展示', pageKey, rule.角色, rule.字段]).slice(0, 14).toUpperCase()}`,
+        场景标识: `SC-${hash(['字段展示', pageKey, rule.角色, rule.字段, displayRule]).slice(0, 14).toUpperCase()}`,
         规则标识: [rule.规则标识], 业务对象: rule.业务对象, 角色: rule.角色, 页面: [pageKey],
-        场景类型: '字段存在', 条件: {}, 结果: `${pages[pageKey].name}显示“${rule.字段}”`, 维度: ['正常主流程', '可观察结果'],
-        参数: { field: rule.字段 }, 证据: rule.来源.filter(source => source.路径.includes('/prototype/annotations/')),
+        场景类型: '字段存在', 条件: {}, 结果: displayRule, 维度: ['正常主流程', '可观察结果'],
+        参数: { field: rule.字段 }, 证据: rule.来源.filter(annotationEvidence),
         处理状态: '未覆盖', 生成状态: '待设计',
       });
     }
   }
-  const scenes = [...base.场景.filter(scene => annotationOnly(scene)), ...fields.values()];
+  const base = discoverScenarios(catalog, pages);
+  const scenes = [...base.场景.filter(scene => annotationOnly(scene) && scene.场景类型 !== '字段展示'), ...fields.values()];
   const compound = scenes.find(scene => scene.处理状态 === '待确认' && /收益和送礼贡献的具体计入范围/u.test(String(scene.结果)));
   if (compound) {
     scenes.splice(scenes.indexOf(compound), 1, ...[
@@ -42,18 +87,25 @@ export function discoverScopeScenarios(catalog, pages) {
       '等级配置修改后应如何处理已有用户等级？',
     ].map((question, index) => ({ ...structuredClone(compound), 场景标识: `SC-${hash([compound.场景标识, index, question]).slice(0, 14).toUpperCase()}`, 结果: question })));
   }
-  for (const scene of scenes) {
+  const expanded = scenes.flatMap(scene => {
+    const results = atomicResults(String(scene.结果));
+    if (results.length <= 1) return [scene];
+    return results.map((result, index) => ({ ...structuredClone(scene),
+      场景标识: `SC-${hash([scene.场景标识, index, result]).slice(0, 14).toUpperCase()}`, 结果: result }));
+  });
+  for (const scene of expanded) {
     scene.规则标识 = distinct(scene.规则标识);
     scene.证据 = [...new Map(scene.证据.map(source => [hash([source.路径, source.位置, source.原文]), source])).values()];
   }
-  return { ...base, 场景: scenes };
+  return { ...base, 场景: expanded, 待建模条款: catalog.规则.filter(rule => rule.建模状态 === '生成待复核').map(rule => rule.规则标识) };
 }
 
 function renderAction(scene, page) {
   const p = scene.参数;
   let pre = [...page.preconditions];
   let steps = [...page.steps];
-  let result = String(scene.结果);
+  let result = String(scene.结果).replace(/^模拟系统通知/u, '显示系统通知')
+    .replace(/^不请求系统权限$/u, '不调用系统通知授权请求');
   let description;
   let point;
   let type = scene.维度.includes('输入边界') ? '逻辑校验' : '功能需求';
@@ -61,25 +113,102 @@ function renderAction(scene, page) {
   if (scene.场景类型 === '字段存在') {
     const field = p.field;
     steps.push(`查看${field}`);
-    description = `验证${page.name}可查看${field}`;
-    point = `${field}展示`;
+    point = `${result.replace(/^展示|^显示/u, '')}展示`;
+    description = `验证${page.name}${point}`;
+  } else if (scene.场景类型 === '模式参数保持') {
+    const { modeA, modeB, targetMode, targetValue, otherMode, otherValue, 强度范围 } = p;
+    if (![modeA, modeB, targetMode, targetValue, otherMode, otherValue].every(value => value !== undefined)
+      || !Array.isArray(强度范围) || targetValue < 强度范围[0] || targetValue > 强度范围[1]
+      || otherValue < 强度范围[0] || otherValue > 强度范围[1] || targetValue === otherValue) return null;
+    pre = ['执行角色为主播，使用可访问开播设置的已登录账号'];
+    steps = [
+      `选择${modeA}模式`, `选择${modeA}模式下的一个调整项目`, `拖动强度到${p.modeA === targetMode ? targetValue : otherValue}`,
+      `选择${modeB}模式`, `选择${modeB}模式下的一个调整项目`, `拖动强度到${p.modeB === targetMode ? targetValue : otherValue}`,
+      `切换回${targetMode}模式`, '查看当前项目强度',
+    ];
+    result = `当前${targetMode}模式所选项目强度保持${targetValue}`;
+    description = `验证美颜与美型参数独立保存`;
+    point = `${targetMode}模式参数保持`;
+    type = '业务流程';
+  } else if (scene.场景类型 === '密码规则测试') {
+    const accountField=p.账号字段||p.accountField||'账号',password=p.输入值;
+    if (typeof password!=='string' || !p.场景 || !p.测试点 || !scene.结果) return null;
+    pre=[`执行角色为${scene.角色}；环境准备要求：准备状态正常、由平台创建的${scene.角色}测试账号，当前未登录`];
+    if(p.通过)pre.push(`环境准备要求：该测试账号的密码已设置为“${password}”`);
+    steps=[`输入${accountField}“${p.账号别名||'测试账号'}”`,password?`输入密码“${password}”`:'清空密码','点击登录'];
+    result=String(scene.结果);
+    description=`验证${page.name}${p.测试点}`;
+    point=p.测试点;
+    type=p.通过?'业务流程':'异常用例';
+  } else if (scene.场景类型 === '状态转换' && ['举报','新建','编辑'].includes(p.trigger)
+    && page.actionLabels?.includes(p.trigger)
+    && (/^进入.+(?:页|页面|流程)$/u.test(result) || /^(?:套餐编辑页|任务编辑页)$/u.test(result))) {
+    steps.push(`点击${p.trigger}`);
+    if (!result.startsWith('进入')) result = `进入${result}`;
+    description = `验证${page.name}${p.trigger}入口去向`;
+    point = `${page.name}${p.trigger}页面去向`;
+  } else if (scene.场景类型 === '状态转换' && p.trigger === '查询' && result === '条件取交集'
+    && scene.角色 === '平台管理员' && page.filterFields?.length >= 2) {
+    const [first, second] = page.filterFields;
+    const name = field => field.name.replace(/^输入/u, '').replace(/^全部/u, '');
+    const input = field => field.control === 'select' ? `选择一个具体的${name(field)}选项`
+      : field.name.startsWith('输入') ? field.name : `输入${name(field)}筛选值`;
+    pre.push(`环境准备要求：准备同时匹配“${name(first)}”“${name(second)}”的记录，以及分别只匹配其中一个条件的记录`);
+    steps.push(input(first), input(second), '点击查询', `查看${page.name}查询结果`);
+    result = `查询结果仅包含同时满足“${name(first)}”和“${name(second)}”条件的记录`;
+    description = `验证${page.name}组合筛选取交集`;
+    point = `${page.name}组合筛选`;
+    type = '逻辑校验';
   } else if (scene.场景类型 === '状态转换') {
     const trigger = String(p.trigger || '').trim();
+    const actionTrigger = localAction(trigger, scene.角色);
     if (!usableText(result) || !observable.test(result)) return null;
-    if (action.test(trigger)) steps.push(trigger);
-    else {
-      if (!trigger || trigger.length > 60 || /或|任一/u.test(trigger)) return null;
-      pre.push(trigger);
-      steps.push(`刷新${page.name}`);
+    const loginPage = /登录/u.test(`${page.name} ${page.file || ''}`);
+    const loginOutcome = /不可登录|登录失败|停留当前页|进入.{0,12}(?:页|首页|公会)|提示[“「][^”」]*(?:账号|密码|登录)/u.test(result);
+    if (action.test(actionTrigger)) steps.push(actionTrigger);
+    else if (loginPage && loginOutcome && /^(?:尝试)?登录(?:成功|失败)?$/u.test(trigger)) {
+      pre.push(`环境准备要求：准备凭据有效、账号状态符合需求的${scene.角色}测试账号`);
+      steps.push(`使用已准备的${scene.角色}测试账号凭据尝试登录`);
     }
+    else {
+      if (!trigger || trigger.length > 120 || /或|任一/u.test(trigger) || !establishedState.test(trigger)) return null;
+      pre.push(`环境准备要求：${trigger}状态已成立`);
+      const observationAction = String(p.验证动作 || '').trim();
+      if (observationAction && action.test(observationAction)) steps.push(observationAction);
+      else if (loginPage && loginOutcome) {
+        pre.push(`环境准备要求：准备凭据有效、账号状态符合上述条件的${scene.角色}测试账号`);
+        steps.push(`使用已准备的${scene.角色}测试账号凭据尝试登录`);
+      } else if (/旧设备|其他设备|不影响.+(?:账号|用户|主播)/u.test(result)) return null;
+      else if (page.steps.length) steps.push(...page.steps);
+      else if (!/不影响|不改变|不受影响/u.test(result)) steps.push(`查看${page.name}`);
+      else return null;
+    }
+    if (/^通知说明点击/u.test(trigger)) pre.push('当前显示通知说明弹窗');
     description = `验证${trigger}后的${page.name}状态`;
     point = `${page.name}状态`;
+    if (loginPage && /提示[“「]/u.test(result)) {
+      description = `验证${trigger}时的登录错误提示`;
+      point = `${page.name}错误提示`;
+    } else if (loginPage && /停留当前页|进入.{0,12}(?:页|首页|公会)/u.test(result)) {
+      description = `验证${trigger}时的登录页面去向`;
+      point = `${page.name}页面去向`;
+    }
     type = /失败|拒绝|不足|不可|不能/u.test(`${trigger}${result}`) ? '异常用例' : '业务流程';
+    if (loginPage && /停用|封禁/u.test(trigger)) type = '异常用例';
   } else if (scene.场景类型 === '条件结果' || scene.场景类型 === '条件展示') {
     const condition = String(p.condition || p.条件 || '').trim();
-    if (!condition || condition.length > 80 || action.test(condition) || !usableText(result) || !observable.test(result)) return null;
-    pre.push(condition);
-    steps.push(`查看${page.name}`);
+    if (!condition || /[|]/u.test(condition) || condition.length > 80 || !usableText(result) || !observable.test(result)) return null;
+    const roleAction = condition.match(/^(已登录用户|游客|用户|观众|主播|公会长|平台管理员|房管)(点击|选择|输入|提交|搜索)(.+)$/u);
+    if (roleAction) {
+      if (/其他.+动作/u.test(roleAction[3])) return null;
+      if (roleAction[1] === '游客') pre = [`当前未登录，以游客身份进入${page.name}页面`];
+      else if (roleAction[1] === '已登录用户') pre = [`用户已登录，当前位于${page.name}页面`];
+      steps.push(`${roleAction[2]}${roleAction[3]}`);
+    } else if (action.test(condition)) return null;
+    else {
+      pre.push(condition);
+      steps.push(`查看${page.name}`);
+    }
     description = `验证${condition}时的${page.name}结果`;
     point = `${page.name}条件结果`;
   } else if (scene.场景类型 === '数据筛选') {
@@ -112,26 +241,92 @@ function renderAction(scene, page) {
     type = scene.结果 === '范围内' ? '逻辑校验' : '异常用例';
   } else return null;
 
-  if (!usableText(result) || !steps.length) return null;
+  if (!usableText(result) || !steps.length
+    || /^(?:进入|跳转|返回)对应页面$|^切换趋势$/u.test(result)) return null;
   return { pre: distinct(pre), steps: distinct(steps), result, description, point, type };
 }
 
+function renderSemanticDesign(scene) {
+  const design = scene.语义设计;
+  if (!design || !Array.isArray(design.前置条件) || !Array.isArray(design.操作步骤)
+    || design.操作步骤.length === 0 || !Array.isArray(design.预期结果) || design.预期结果.length !== 1
+    || !design.观察位置?.trim() || !design.观察方法?.trim()
+    || !design.设计依据?.trim()
+    || !design.用例描述?.trim() || !design.验证用例子项?.trim()
+    || !['功能需求', '业务流程', '逻辑校验', '异常用例'].includes(design.用例类型)) return null;
+  const values = [...design.前置条件, ...design.操作步骤];
+  if (values.some(value => typeof value !== 'string' || !usableText(value))
+    || design.预期结果.some(value => typeof value !== 'string' || !usableText(value) || value.length > 120)) return null;
+  return {
+    pre: distinct(design.前置条件.map(String)),
+    steps: distinct(design.操作步骤.map(String)),
+    result: String(design.预期结果[0]),
+    description: String(design.用例描述),
+    point: String(design.验证用例子项),
+    type: design.用例类型,
+    observation: `语义设计依据：${design.设计依据}；观察位置：${design.观察位置}；观察方法：${design.观察方法}`,
+  };
+}
+
 export function designScopeScenario(scene, pages) {
+  delete scene.设计;
+  delete scene.覆盖契约;
+  const reject = (reason, missing) => recordDesignAttempt(scene, '端侧设计', null, reason, missing);
   const page = pages[scene.页面[0]];
-  if (!page || !annotationOnly(scene)) return null;
-  const design = renderAction(scene, page);
-  if (!design) return null;
+  if (!page) return reject('缺少目标端页面映射', ['执行端与入口']);
+  if (!annotationOnly(scene)) return reject('来源类型未建立当前页面交互映射', ['当前来源与目标端交互的关系']);
+  const semanticDesign = Boolean(scene.语义设计);
+  if (!semanticDesign && scene.场景类型 === '容量边界') return reject('来源只确定数量上限，未确定达到上限时新增、拒绝或替换的结果', ['上限触发后的业务处置规则']);
+  if (!semanticDesign && scene.场景类型 === '计算公式') return reject('公式尚未拆成可准备数据及可观察的单值结果', ['公式变量、测试数据和结果观察端']);
+  const supported = ['字段存在', '模式参数保持', '密码规则测试', '状态转换', '条件结果', '条件展示', '数据筛选', '字段默认', '文本长度', '输入范围'];
+  if (!semanticDesign && !supported.includes(scene.场景类型)) return reject(`尚无${scene.场景类型}自动设计分支`, ['根据当前来源补充结构化设计；不得转成需求待确认']);
+  if (!semanticDesign && splitAtomicResults(String(scene.结果)).length > 1) return reject('结果包含多个观察点，须回到需求分支拆分', ['独立结果及其触发条件']);
+  if (!semanticDesign && !usableText(String(scene.结果))) return reject('结果尚未归一为明确的单条断言', ['原文中的指代、条件或长句拆解']);
+  if (!semanticDesign && scene.场景类型 === '状态转换') {
+    const trigger = String(scene.参数.trigger || '').trim();
+    const loginAttempt = /登录/u.test(`${page.name} ${page.file || ''}`)
+      && /不可登录|登录失败|停留当前页|进入.{0,12}(?:页|首页|公会)|提示[“「][^”」]*(?:账号|密码|登录)/u.test(String(scene.结果))
+      && /^(?:尝试)?登录(?:成功|失败)?$/u.test(trigger);
+    const queryIntersection = trigger === '查询' && scene.结果 === '条件取交集'
+      && scene.角色 === '平台管理员' && page.filterFields?.length >= 2;
+    if (/旧设备|其他设备|不影响.+(?:账号|用户|主播)/u.test(String(scene.结果))) {
+      return reject('结果涉及另一账号或设备，缺少对应的执行角色与观察动作', ['补充结果对象对应的端/角色及可执行观察动作']);
+    }
+    const actionTrigger = localAction(trigger, scene.角色);
+    const namedNavigation = ['举报','新建','编辑'].includes(trigger) && page.actionLabels?.includes(trigger)
+      && (/^进入.+(?:页|页面|流程)$/u.test(String(scene.结果)) || /^(?:套餐编辑页|任务编辑页)$/u.test(String(scene.结果)));
+    if (!action.test(actionTrigger) && !loginAttempt && !queryIntersection && !namedNavigation && !establishedState.test(trigger)) {
+      return reject('触发内容不是已成立状态，也没有目标端可执行动作', ['明确目标端操作；若只是已有状态，将其改为可识别的状态前置条件']);
+    }
+    if (!action.test(actionTrigger) && !scene.参数.验证动作 && !loginAttempt && !queryIntersection && !namedNavigation) {
+      if (/不影响|不改变|不受影响/u.test(String(scene.结果))) {
+        return reject('外部状态可作为前置条件，但当前端缺少明确的结果观察动作', ['补充本端可执行的观察动作；不要把外部状态本身当作本用例操作']);
+      }
+    }
+  }
+  const design = semanticDesign ? renderSemanticDesign(scene) : renderAction(scene, page);
+  if (!design) return reject(semanticDesign ? '语义设计缺少可执行步骤、单条可验证结果或明确观察方法' : '条件、测试数据或动作未满足该类型的自动设计要求', ['依据当前来源补齐结构化语义设计']);
+  const stateChangingPrecondition = design.pre.find(value => /^(?:执行)?(?:解锁|解封|封禁|启用|停用|禁言|踢出|结束|通过|驳回)(?:后|完成后)?$/u.test(value.trim()));
+  if (stateChangingPrecondition && !design.steps.some(step => step.includes(stateChangingPrecondition.replace(/^执行/u, '').replace(/(?:后|完成后)$/u, '')))) {
+    return reject('状态变更只出现在前置条件中，操作步骤没有执行该动作', ['把状态变更动作作为可执行步骤；或保留为生成待复核']);
+  }
+  if (design.pre.length === 0 && design.steps.every(step => /^查看/u.test(step))) {
+    const pageState = /登录/u.test(page.name) ? '当前未登录并停留在' : `以${scene.角色}身份登录并进入`;
+    design.pre.push(`${pageState}${page.name}页面`);
+  }
+  // Automated output carries a provisional suggestion only. Approval is source-authored.
+  const priority = ['P2','仅为自动草稿建议；失败影响、发生条件、范围与恢复方式尚待逐条复核'];
   const testcase = {
     序号: 0, 用例编号: '', 功能模块: page.module, 功能结构: `${page.name}（${scene.角色}视角）`, 用例类型: design.type,
-    优先级: 'P2',
+    优先级: priority[0],
     用例描述: design.description, 验证用例子项: design.point.slice(0, 30), 前置条件: design.pre, 操作步骤: design.steps,
     预期结果: [design.result], 流程编号: '', 测试结果: '未测', 测试人员: '',
-    备注: [...groupSources(scene.证据), `页面：${scene.页面.join('、')}`, `规则：${scene.规则标识.join('、')}`, `场景：${scene.场景标识}`, '未动态验证'],
+    备注: [...groupSources(scene.证据), `页面：${scene.页面.join('、')}`, `规则：${scene.规则标识.join('、')}`, `场景：${scene.场景标识}`, ...(design.observation ? [design.observation] : []), `优先级建议：${priority[1]}`, '未动态验证'],
   };
   scene.覆盖契约 = { 前置条件: design.pre.map(value => [value]), 操作步骤: design.steps.map(value => [value]), 预期结果: [[design.result]] };
   scene.生成状态 = '已设计';
   scene.设计 = testcase;
-  return testcase;
+  return recordDesignAttempt(scene, '端侧设计', testcase);
 }
 
 export const mapScopeCoverage = mapCoverage;

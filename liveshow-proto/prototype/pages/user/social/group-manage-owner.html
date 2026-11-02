@@ -110,13 +110,19 @@
       .notice-actions { display: flex; gap: 12px; }
       .notice-actions button { flex: 1; }
       .notice-actions button:disabled { opacity: .4; cursor: default; }
+      .mute-confirm { width: calc(100% - 48px); max-width: 310px; padding: 20px; border: 0; border-radius: 12px; background: var(--g7); color: var(--g1); text-align: center; }
+      .mute-confirm::backdrop { background: var(--g1); opacity: .45; }
+      .mute-confirm h2 { margin: 0; font-size: 18px; }
+      .mute-confirm p { margin: 10px 0 20px; color: var(--g3); font-size: 14px; line-height: 1.5; }
+      .mute-confirm footer { display: flex; gap: 12px; }
+      .mute-confirm footer button { flex: 1; }
     </style>
   </head>
   <body>
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="nav">
-        <a href="fan-group-chat.html" aria-label="返回">‹</a>群管理
+        <a id="backLink" href="fan-group-chat.html" aria-label="返回" onclick="Luma.goBack(this.href); return false">‹</a>群管理
       </div>
       <section class="notice">
         <b>群公告</b>
@@ -126,6 +132,12 @@
       <section class="setting">
         <b>群消息免打扰</b
         ><button class="switch" id="dnd" aria-label="群消息免打扰">
+          <i></i>
+        </button>
+      </section>
+      <section class="setting">
+        <b>全员禁言</b
+        ><button class="switch" id="allMute" aria-label="全员禁言">
           <i></i>
         </button>
       </section>
@@ -145,9 +157,32 @@
         <div class="notice-actions"><button class="btn sub" type="button" id="cancelNotice">取消</button><button class="btn" type="submit" id="saveNotice">保存</button></div>
       </form>
     </dialog>
+    <dialog id="allMuteConfirm" class="mute-confirm" aria-labelledby="allMuteTitle">
+      <h2 id="allMuteTitle">开启全员禁言</h2>
+      <p>除群主外，所有人不可发言</p>
+      <footer><button class="btn sub" type="button" id="cancelAllMute">取消</button><button class="btn" type="button" id="confirmAllMute">确认开启</button></footer>
+    </dialog>
     <script>
+      const clubKey = new URLSearchParams(location.search).get("club") || "sari";
+      document.querySelector("#backLink").href = Luma.messageHref(`fan-group-chat.html?club=${encodeURIComponent(clubKey)}`);
+      if (clubKey !== "sari") document.querySelector(".notice p").textContent = `欢迎加入 ${LUMA_MOCK.hostProfiles[clubKey]?.fanClubName || "粉丝团"}，一起参与直播互动。`;
       const dnd = document.querySelector("#dnd");
       dnd.onclick = () => dnd.classList.toggle("on");
+      const allMute = document.querySelector("#allMute");
+      const allMuteConfirm = document.querySelector("#allMuteConfirm");
+      allMute.onclick = () => {
+        if (allMute.classList.contains("on")) {
+          allMute.classList.remove("on");
+          return Luma.toast("已解除全员禁言");
+        }
+        allMuteConfirm.showModal();
+      };
+      document.querySelector("#cancelAllMute").onclick = () => allMuteConfirm.close();
+      document.querySelector("#confirmAllMute").onclick = () => {
+        allMute.classList.add("on");
+        allMuteConfirm.close();
+        Luma.toast("已开启全员禁言");
+      };
       const editor = document.querySelector("#noticeEditor");
       const content = document.querySelector("#noticeContent");
       const notice = document.querySelector(".notice p");
@@ -172,7 +207,7 @@
         editor.close();
         Luma.toast("公告已更新");
       };
-      Luma.registerStates({ 默认: () => editor.close(), 编辑公告: openNoticeEditor });
+      Luma.registerStates({ 默认: () => { editor.close(); allMuteConfirm.close(); }, 编辑公告: openNoticeEditor, 开启全员禁言确认: () => allMuteConfirm.showModal() });
     </script>
   </body>
 </html>

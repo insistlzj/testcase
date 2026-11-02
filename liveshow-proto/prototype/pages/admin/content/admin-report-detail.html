@@ -20,6 +20,7 @@
       .report-process-form .admin-form-row>label:first-child{margin:0}
       .report-process-form .admin-form-row:has(textarea){align-items:start}
       .report-process-form .admin-form-row:has(textarea)>label:first-child{margin-top:9px}
+      .report-session-ended-hint{margin:0 0 16px;padding:10px 12px;border-radius:var(--admin-radius-sm);background:var(--admin-warning-soft);color:var(--admin-warning);font-size:var(--admin-font-sm);line-height:1.6}
     </style>
     <script src="../../../assets/common.js?v=20260901-violation-types-v1"></script>
     <script src="../../../assets/mock.js?v=20260811-guild-currency-v1"></script>
@@ -36,7 +37,6 @@
             <a class="admin-nav-sub" href="../host/admin-host-review.html">主播审核</a>
             <a class="admin-nav-sub" href="../host/admin-host-list.html">主播列表</a>
             <a class="admin-nav-sub" href="../host/admin-live-management.html">直播场次</a>
-            <a class="admin-nav-sub" href="../host/admin-inspection-schedule.html">巡房排班</a>
             <a class="admin-nav-sub" href="admin-content-audit.html">内容审核</a>
             <a class="admin-nav-sub active" href="admin-report-handling.html">举报处理</a>
           </div>
@@ -73,6 +73,7 @@
         <div class="admin-modal-head"><h2>处理举报</h2><button class="admin-icon-btn" type="button" data-close="processOverlay">×</button></div>
         <form class="report-process-form" id="processForm">
           <div class="admin-modal-body">
+            <p class="report-session-ended-hint state-hide" id="sessionEndedHint">当前直播已结束，无法强制关播；警告仅向主播发送违规通知。</p>
             <div class="admin-form-row"><label for="processAction">处置类型</label><select class="admin-select" id="processAction" required><option value="">请选择</option></select></div>
             <div class="admin-form-row admin-optional"><label for="processReason">处置原因</label><textarea class="admin-textarea" id="processReason"></textarea></div>
             <div class="admin-form-row"><label>通知举报人</label><div class="report-notice"><b id="reporterNoticePreview">-</b></div></div>
@@ -112,15 +113,6 @@
 
       function isSessionLive() { return Boolean(session && session.status === "live"); }
       function targetStatus() { return isAccount ? item.accountStatus : isSessionLive() ? "直播中" : "已结束"; }
-      function syncInvalidStatus() {
-        if (isAccount || item.status !== "pending" || isSessionLive()) return false;
-        item.status = "invalid";
-        item.result = "--";
-        item.invalidReason = "直播场次已结束，工单自动作废";
-        item.invalidatedAt = session && session.endedAt !== "-" ? session.endedAt : "--";
-        item.record = null;
-        return true;
-      }
       function displayValue(value) { return value === null || value === undefined || value === "" ? "--" : value; }
       function descriptionItem(label, value) { return `<div class="admin-description-label">${label}</div><div class="admin-description-value">${displayValue(value)}</div>`; }
       function descriptionWide(label, value) { return `<div class="admin-description-label">${label}</div><div class="admin-description-value report-description-value-wide">${displayValue(value)}</div>`; }
@@ -128,7 +120,7 @@
       function renderRecordRows() {
         if (!item.record) return `${item.status === "invalid" ? descriptionItem("作废原因", item.invalidReason) + descriptionItem("作废时间", item.invalidatedAt) : ""}${descriptionWide("处理结果", "--")}`;
         const record = item.record;
-        const action = isAccount && record.action.includes("封禁") ? "封禁" : record.action;
+        const action = isAccount && record.action.includes("封禁") ? "封禁账号" : record.action;
         return `${descriptionItem("处置类型", action)}${descriptionItem("处理人", record.operator)}${descriptionWide("处理时间", record.time)}${descriptionWide("处置原因", record.reason)}`;
       }
 
@@ -143,7 +135,7 @@
         targetStatusEl.textContent = currentTargetStatus;
         workStatusEl.className = `admin-status ${statusClass[item.status]}`;
         workStatusEl.textContent = statusText[item.status];
-        actionsEl.innerHTML = item.status === "pending" && (isAccount || isSessionLive()) ? '<button class="admin-btn" id="processBtn">处理工单</button>' : "";
+        actionsEl.innerHTML = item.status === "pending" ? '<button class="admin-btn" id="processBtn">处理工单</button>' : "";
         const processBtn = document.querySelector("#processBtn");
         if (processBtn) processBtn.onclick = openProcess;
         const reporter = `${item.reporterName}（${item.reporterId}）`;
@@ -158,13 +150,14 @@
       }
 
       function actionOptions() {
-        if (isAccount) return [["none", "不处置"], ["ban", "封禁"]];
-        return [["none", "不处置"], ["warning", "警告"], ["close", "强制关播"], ["permission", "关闭直播权限"]];
+        if (isAccount) return [["none", "不处置"], ["ban", "封禁账号"]];
+        return [["none", "不处置"], ["warning", "警告"], ["close", "强制关播", !isSessionLive()], ["permission", "关闭直播权限"], ["ban", "封禁账号"]];
       }
 
       function updateActions() {
         const options = actionOptions();
-        processAction.innerHTML = '<option value="">请选择</option>' + options.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
+        processAction.innerHTML = '<option value="">请选择</option>' + options.map(([value, label, disabled]) => `<option value="${value}"${disabled ? " disabled" : ""}>${label}</option>`).join("");
+        document.querySelector("#sessionEndedHint").classList.toggle("state-hide", isAccount || isSessionLive());
         updatePreview();
       }
 
@@ -172,7 +165,7 @@
         if (action === "none") return { execution: isAccount ? "账号状态保持不变" : "直播场次状态保持不变", reporter: isAccount ? "举报账号暂未发现可处置的违规，感谢您的反馈" : "举报内容暂未发现可处置的违规，感谢您的反馈", target: "不发送" };
         const commonReporter = "举报成立，平台已依规处理";
         const map = {
-          warning: { execution: "直播继续，已向主播发送警告", reporter: commonReporter, target: "直播间存在违规，请及时调整" },
+          warning: { execution: isSessionLive() ? "直播继续，已向主播发送警告" : "直播已结束，已向主播发送违规通知", reporter: commonReporter, target: "直播间存在违规，请及时调整" },
           close: { execution: "当前直播场次已强制结束", reporter: commonReporter, target: "直播间存在违规，平台已关闭直播间" },
           permission: { execution: "当前直播已结束，主播直播权限已关闭", reporter: commonReporter, target: "直播间严重违规，平台已关闭您的直播权限" },
           ban: { execution: liveSession ? "账号已封禁并强制下线，当前直播已结束" : "账号已封禁并禁止登录", reporter: commonReporter, target: "登录时提示账号已封禁" },
@@ -189,11 +182,6 @@
       }
 
       function openProcess() {
-        if (syncInvalidStatus()) {
-          render();
-          Luma.toast("直播已结束，工单已自动作废");
-          return;
-        }
         if (item.status !== "pending") return;
         processForm.reset();
         updateActions();
@@ -213,19 +201,15 @@
 
       processForm.onsubmit = (event) => {
         event.preventDefault();
-        if (syncInvalidStatus()) {
-          processOverlay.classList.remove("show");
-          render();
-          return Luma.toast("直播已结束，工单已自动作废");
-        }
         if (!processAction.value) return Luma.toast("请选择处置类型");
-        const actionLabels = { none: "不处置", warning: "警告", close: "强制关播", permission: "关闭直播权限", ban: "封禁" };
+        if (!isAccount && processAction.value === "close" && !isSessionLive()) return Luma.toast("直播已结束，无法强制关播");
+        const actionLabels = { none: "不处置", warning: "警告", close: "强制关播", permission: "关闭直播权限", ban: "封禁账号" };
         const preview = previewFor(processAction.value);
         const upheld = processAction.value !== "none";
         item.status = "resolved";
         item.result = actionLabels[processAction.value];
         item.record = { action: item.result, reason: processReason.value.trim(), result: upheld ? "举报成立" : "举报不成立", execution: preview.execution, reporterNotice: "已发送", targetNotice: upheld ? (isAccount ? "登录拦截页展示" : "已发送") : "不发送", operator: "后台管理员", time: "2026-08-04 13:45" };
-        if (isAccount && processAction.value === "ban") {
+        if (processAction.value === "ban") {
           item.accountStatus = "已封禁";
           if (liveSession) { liveSession.status = "stopped"; liveSession.endedAt = "2026-08-04 13:45"; }
         }
@@ -236,7 +220,6 @@
         Luma.toast("举报处理已提交");
       };
 
-      syncInvalidStatus();
       render();
       window.parent.postMessage({ type: "luma-page", file: "admin-report-detail.html", query: location.search }, "*");
       Luma.registerStates({ 处理工单: openProcess });

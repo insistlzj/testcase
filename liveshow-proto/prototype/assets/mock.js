@@ -96,7 +96,7 @@ window.LUMA_MOCK = {
       { id: 'shop-medal-party', type: 'medal', name: '派对达人', mark: '☼', price: 3600, validity: '14/09/2026-31/03/2027' }
     ]
   },
-  settings: { phone: '+62 812****3107', email: 'an***@mail.com', language: 'id', liveReminder: true, interaction: true, coins: '12.580' },
+  settings: { phone: '+62 812****3107', email: 'an***@mail.com', language: 'id', liveReminder: true, coins: '12.580' },
   liveRoom: {
     host: 'Sari',
     hostId: '62010001',
@@ -216,17 +216,24 @@ window.LUMA_MOCK = {
     { name: 'Dewi', avatar: 'D', level: 'Lv.8', badges: ['勋章2'], profileType: 'host', profileKey: 'dewi' },
     { name: 'Maya', avatar: 'M', level: 'Lv.16', badges: ['勋章1'], profileType: 'host', profileKey: 'maya' }
   ],
+  socialRelations: {
+    budi: { followers: ['sari', 'dewi', 'maya'], following: ['sari', 'maya'] },
+    sari: { followers: ['budi', 'dewi', 'maya'], following: ['budi', 'maya'] },
+    dewi: { followers: ['budi', 'sari'], following: ['sari', 'ayu'] },
+    maya: { followers: ['budi', 'sari'], following: ['sari', 'dewi'] },
+    ayu: { followers: ['budi', 'dewi'], following: ['sari', 'maya'] }
+  },
   inviteFriends: {
     invitedCount: 6,
     totalReward: '60',
     pageSize: 3,
     records: [
-      { nickname: 'Nila', invitedAt: '2026.08.09' },
-      { nickname: 'Tika', invitedAt: '2026.08.06' },
-      { nickname: 'Rina', invitedAt: '2026.08.02' },
-      { nickname: 'Budi', invitedAt: '2026.07.29' },
-      { nickname: 'Dewi', invitedAt: '2026.07.24' },
-      { nickname: 'Maya', invitedAt: '2026.07.18' }
+      { nickname: 'Nila', registeredAt: '2026.08.09' },
+      { nickname: 'Tika', registeredAt: '2026.08.06' },
+      { nickname: 'Rina', registeredAt: '2026.08.02' },
+      { nickname: 'Budi', registeredAt: '2026.07.29' },
+      { nickname: 'Dewi', registeredAt: '2026.07.24' },
+      { nickname: 'Maya', registeredAt: '2026.07.18' }
     ]
   },
   userProfile: {
@@ -242,19 +249,19 @@ window.LUMA_MOCK = {
     { name: 'Rina', avatar: 'R' }
   ],
   configuredGuilds: [
-    { id: 'G10021', name: 'Jakarta Star Agency', logo: 'JS', description: '陪伴新人主播成长，打造高质量直播内容。', hosts: '126', applicationState: 'pending' },
-    { id: 'G10036', name: 'Bali Live Agency', logo: 'BL', description: '汇聚音乐与生活方式主播的创作社群。', hosts: '84', applicationState: 'joined' },
-    { id: 'G10058', name: 'Bandung Voice Agency', logo: 'BV', description: '专注声音互动与才艺直播的主播公会。', hosts: '63', applicationState: 'apply' },
-    { id: 'G10072', name: 'Surabaya Rhythm Agency', logo: 'SR', description: '为新主播提供直播培训与日常运营支持。', hosts: '52', applicationState: 'apply' },
-    { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply' }
+    { id: 'G10021', name: 'Jakarta Star Agency', logo: 'JS', description: '陪伴新人主播成长，打造高质量直播内容。', hosts: '126', applicationState: 'pending', status: 'enabled' },
+    { id: 'G10036', name: 'Bali Live Agency', logo: 'BL', description: '汇聚音乐与生活方式主播的创作社群。', hosts: '84', applicationState: 'joined', status: 'enabled' },
+    { id: 'G10058', name: 'Bandung Voice Agency', logo: 'BV', description: '专注声音互动与才艺直播的主播公会。', hosts: '63', applicationState: 'apply', status: 'enabled' },
+    { id: 'G10072', name: 'Surabaya Rhythm Agency', logo: 'SR', description: '为新主播提供直播培训与日常运营支持。', hosts: '52', applicationState: 'apply', status: 'enabled' },
+    { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply', status: 'enabled' }
   ],
   // User-facing guild-related pages use the platform-configured directory only.
   guilds: [
-    { id: 'G10021', name: 'Jakarta Star Agency', logo: 'JS', description: '陪伴新人主播成长，打造高质量直播内容。', hosts: '126', applicationState: 'pending' },
-    { id: 'G10036', name: 'Bali Live Agency', logo: 'BL', description: '汇聚音乐与生活方式主播的创作社群。', hosts: '84', applicationState: 'joined' },
-    { id: 'G10058', name: 'Bandung Voice Agency', logo: 'BV', description: '专注声音互动与才艺直播的主播公会。', hosts: '63', applicationState: 'apply' },
-    { id: 'G10072', name: 'Surabaya Rhythm Agency', logo: 'SR', description: '为新主播提供直播培训与日常运营支持。', hosts: '52', applicationState: 'apply' },
-    { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply' }
+    { id: 'G10021', name: 'Jakarta Star Agency', logo: 'JS', description: '陪伴新人主播成长，打造高质量直播内容。', hosts: '126', applicationState: 'pending', status: 'enabled' },
+    { id: 'G10036', name: 'Bali Live Agency', logo: 'BL', description: '汇聚音乐与生活方式主播的创作社群。', hosts: '84', applicationState: 'joined', status: 'enabled' },
+    { id: 'G10058', name: 'Bandung Voice Agency', logo: 'BV', description: '专注声音互动与才艺直播的主播公会。', hosts: '63', applicationState: 'apply', status: 'enabled' },
+    { id: 'G10072', name: 'Surabaya Rhythm Agency', logo: 'SR', description: '为新主播提供直播培训与日常运营支持。', hosts: '52', applicationState: 'apply', status: 'enabled' },
+    { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply', status: 'enabled' }
   ],
   guildApplications: [
     { guild: 'Jakarta Star Agency', appliedAt: '2026-08-05 10:24', status: '申请中' }
@@ -264,13 +271,18 @@ window.LUMA_MOCK = {
     joined: { guild: 'Jakarta Star Agency', status: '已加入', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42' },
     leaving: { guild: 'Jakarta Star Agency', status: '申请退出', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42', exitAppliedAt: '2026-08-15 09:41' },
     exited: { guild: 'Jakarta Star Agency', status: '已退出', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42', exitedAt: '2026-08-02 18:10' },
-    rejected: { guild: 'Bandung Voice Agency', status: '已拒绝', appliedAt: '2026-08-01 11:06', reviewedAt: '2026-08-03 09:20', rejectionReason: '请补充清晰的认证材料' }
+    rejected: { guild: 'Bandung Voice Agency', status: '已拒绝', appliedAt: '2026-05-30 11:06', reviewedAt: '2026-06-01 09:20', rejectionReason: '请补充清晰的认证材料' }
   },
   guildHistory: [
-    { guild: 'Bandung Voice Agency', status: '已拒绝', appliedAt: '2026-08-01 11:06', reviewedAt: '2026-08-03 09:20' },
-    { guild: 'Bali Live Agency', status: '已退出', appliedAt: '2026-06-16 16:08', joinedAt: '2026-06-18 14:30', exitedAt: '2026-07-26 20:15' }
+    { guild: 'Bandung Voice Agency', status: '已拒绝', appliedAt: '2026-05-30 11:06', reviewedAt: '2026-06-01 09:20' },
+    { guild: 'Bali Live Agency', status: '已退出', appliedAt: '2026-04-16 16:08', joinedAt: '2026-04-18 14:30', exitedAt: '2026-05-26 20:15' }
   ],
   guildRelationOrders: [
+    { guildId: 'G10089', relationStatus: '已失效', orders: [
+      { type: '加入申请单', status: '已失效', submittedAt: '2026-06-29 09:30', processedAt: '2026-06-30 11:20', invalidReason: '申请公会已停用', application: {
+        name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP', portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
+      } }
+    ] },
     { guildId: 'G10072', relationStatus: '申请中', orders: [
       { type: '加入申请单', status: '申请中', submittedAt: '2026-08-10 09:30', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
@@ -289,21 +301,27 @@ window.LUMA_MOCK = {
       { type: '退出申请单', status: '已驳回', submittedAt: '2026-08-08 18:24', processedAt: '2026-08-09 09:30', reason: '近期直播安排变更，暂不继续在公会开展直播。', rejectionReason: '存在待结算的主播收益，请完成结算后再申请退出。' }
     ] },
     { guildId: 'G10058', relationStatus: '已驳回', orders: [
-      { type: '加入申请单', status: '已驳回', submittedAt: '2026-08-01 11:06', processedAt: '2026-08-03 09:20', rejectionReason: '请补充清晰的认证材料', application: {
+      { type: '加入申请单', status: '已驳回', submittedAt: '2026-05-30 11:06', processedAt: '2026-06-01 09:20', rejectionReason: '请补充清晰的认证材料', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
         portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
       } }
     ] },
     { guildId: 'G10036', relationStatus: '已退出', orders: [
-      { type: '加入申请单', status: '已通过', submittedAt: '2026-06-16 16:08', processedAt: '2026-06-18 14:30', application: {
+      { type: '加入申请单', status: '已通过', submittedAt: '2026-04-16 16:08', processedAt: '2026-04-18 14:30', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
         portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
       } },
-      { type: '退出申请单', status: '已通过', submittedAt: '2026-07-24 11:30', processedAt: '2026-07-26 20:15', reason: '近期直播安排变更，暂不继续在公会开展直播。' }
+      { type: '退出申请单', status: '已失效', submittedAt: '2026-05-24 11:30', processedAt: '2026-05-26 20:15', invalidReason: '主播已被公会移除', reason: '近期直播安排变更，暂不继续在公会开展直播。' }
     ] }
   ],
   guildDetailPendingExit: {
     type: '退出申请单', status: '申请中', submittedAt: '2026-08-11 10:30', reason: '近期直播安排变更，暂不继续在公会开展直播。'
+  },
+  guildDetailApprovedExit: {
+    type: '退出申请单', status: '已通过', submittedAt: '2026-08-12 10:30', processedAt: '2026-08-13 11:20', reason: '计划调整直播方向。'
+  },
+  guildDetailRemovalEvent: {
+    type: '公会关系', status: '已移除', submittedAt: '2026-05-26 20:15', processedAt: '2026-05-26 20:15', invalidReason: '公会主动移除'
   },
   myFanClubs: [
     { id: 'sari', host: 'Sari', avatar: 'S', name: 'Sari 的粉丝团', fanClubLevel: 'Lv.8', fanLevel: 'Lv.10', intimacy: '12.560', totalContribution: '36.820', intimacyRank: '18', leaders: ['R', 'M', 'D'], fanRank: '26', joined: '2026.07.11', live: true },
@@ -325,21 +343,56 @@ window.LUMA_MOCK = {
     month: { label: '本月', multiplier: 1, myRank: '#26', myContribution: '18.640' },
     total: { label: '累计', multiplier: 13.2, myRank: '#12', myContribution: '246.050' }
   },
-  interactionNotifications: [
-    { type: 'follow', name: 'Dewi', avatar: 'D', userKey: 'dewi', profileType: 'host', message: '关注了你', time: '2026-08-18 09:50' },
-    { type: 'friendRequest', name: 'Rina', avatar: 'R', userKey: 'rina', profileType: 'user', message: '申请加你为好友', time: '2026-08-17 18:22' },
-    { type: 'friendRequest', name: 'Budi', avatar: 'B', userKey: 'budi', profileType: 'user', message: '申请加你为好友', time: '2026-08-16 14:30', result: '已失效' }
+  interactionNotifications: {
+    recipient: [
+      { type: 'follow', name: 'Dewi', avatar: 'D', userKey: 'dewi', profileType: 'host', message: '关注了你', time: '2026-08-18 09:50', unread: true },
+      { id: 'budi-sari', type: 'friendRequest', name: 'Budi', avatar: 'B', userKey: 'budi', profileType: 'user', message: '申请加你为好友', time: '2026-08-17 18:22', unread: true },
+      { type: 'friendRequest', name: 'Maya', avatar: 'M', userKey: 'maya', profileType: 'host', message: '申请加你为好友', time: '2026-08-16 14:30', result: '已失效' }
+    ],
+    sender: [
+      { id: 'budi-sari', type: 'friendResult', name: 'Sari', avatar: 'S', userKey: 'sari', profileType: 'host', message: '好友申请待处理', time: '2026-08-17 18:22' },
+      { type: 'friendResult', name: 'Maya', avatar: 'M', userKey: 'maya', profileType: 'host', message: '已同意你的好友申请', time: '2026-08-16 11:20', result: '已同意', unread: true },
+      { type: 'friendResult', name: 'Dewi', avatar: 'D', userKey: 'dewi', profileType: 'host', message: '已拒绝你的好友申请', time: '2026-08-15 17:08', result: '已拒绝' },
+      { type: 'friendResult', name: 'Ayu', avatar: 'A', userKey: 'ayu', profileType: 'host', message: '好友申请已失效', time: '2026-08-14 09:30', result: '已失效' }
+    ]
+  },
+  liveNotifications: [
+    { id: 'live-sari-0818', sessionId: 'LS2608180031', hostKey: 'sari', name: 'Sari', avatar: 'S', title: '今晚唱到你睡着', time: '2026-08-18 20:00', live: true, unread: true },
+    { hostKey: 'maya', name: 'Maya', avatar: 'M', title: '周末音乐夜', time: '2026-08-16 21:00', live: false }
   ],
   systemNotifications: [
-    { icon: '系', category: 'guild', title: '加入公会申请已通过', content: '你已成功加入 Jakarta Star Agency，可继续申请直播权限。', time: '2026-08-18 10:24', unread: true },
-    { icon: '系', title: '已获得主播身份', content: '你的主播身份申请已通过，现在可以开始直播。', time: '2026-08-17 16:40', unread: false },
-    { icon: '系', title: '直播权限已被平台禁用', content: '你的直播权限已被平台禁用，如需了解详情，请联系平台客服。', time: '2026.08.06', unread: false }
+    { id: 'system-campaign', title: '系统推送', content: '独立日庆典活动已开启，完成任务可领取限定奖励。', time: '2026-08-18 12:00' },
+    { id: 'join-guild-rejected', title: '入会申请未通过', content: 'Bandung Voice Agency 未通过你的申请，你可以重新申请。', time: '2026-06-01 09:20', unread: true, target: '../guild/guild-detail.html?guild=G10058&focus=2026-05-30%2011%3A06' },
+    { id: 'join-platform-rejected', title: '入会申请未通过', content: '平台未通过你的申请，你可以重新提交。', time: '2026-06-26 10:08', target: '../guild/guild-detail.html?guild=G10021&focus=2026-06-24%2014%3A16' },
+    { id: 'join-approved', title: '已获得主播身份', content: '你已加入 Jakarta Star Agency；直播权限开启后即可开播。', time: '2026-07-13 15:42', target: '../guild/guild-detail.html?guild=G10021' },
+    { id: 'join-expired', title: '入会申请已失效', content: '申请的公会已停用，请选择其他公会重新申请。', time: '2026-06-30 11:20', unread: true, target: '../guild/guild-detail.html?guild=G10089&focus=2026-06-29%2009%3A30' },
+    { id: 'leave-approved', title: '已失去主播身份', content: '你已退出公会 Jakarta Star Agency，主播身份已解除。', time: '2026-08-13 11:20', target: '../guild/guild-detail.html?guild=G10021&outcome=exit-approved&focus=2026-08-12%2010%3A30' },
+    { id: 'leave-rejected', title: '退会申请未通过', content: '请查看处理结果。', time: '2026-08-09 09:30', target: '../guild/guild-detail.html?guild=G10021&focus=2026-08-08%2018%3A24' },
+    { id: 'guild-removed', title: '已失去主播身份', content: '你已被公会 Bali Live Agency 移除，主播身份失效。', time: '2026-05-26 20:15', target: '../guild/guild-detail.html?guild=G10036&outcome=removed&focus=2026-05-26%2020%3A15' },
+    { id: 'report-dismissed', title: '举报处理结果', content: '举报内容暂未发现可处置的违规，感谢您的反馈。', time: '2026-08-18 11:20', unread: true },
+    { id: 'report-upheld', title: '举报处理结果', content: '举报成立，平台已依规处理。', time: '2026-08-17 15:40' },
+    { id: 'host-warning', title: '直播违规提醒', content: '直播间存在违规，请及时调整。', time: '2026-08-04 20:10', unread: true, target: '../live/live-room-host.html?moderation=warning' },
+    { id: 'host-closed', title: '直播已被关闭', content: '直播间存在违规，平台已关闭直播间。', time: '2026-08-05 21:10', target: '../host/host-center.html' },
+    { id: 'host-permission-closed', title: '直播权限已关闭', content: '直播间严重违规，平台已关闭您的直播权限。', time: '2026-08-07 19:25', target: '../host/host-center.html?permission=closed' }
   ],
   guildNotifications: [
-    { title: '本周直播排班', content: '本周公会统一排班已发布。请在今晚 20:00 前确认可开播时段；如需调整，请联系公会管理员协调。', unread: true },
+    { id: 'guild-schedule', title: '本周直播排班', content: '本周公会统一排班已发布。请在今晚 20:00 前确认可开播时段；如需调整，请联系公会管理员协调。', time: '2026-08-18 20:03', unread: true },
     { title: '月度培训回放', content: '8 月主播成长培训回放已上线。本次内容包括直播间互动节奏、粉丝维护和直播数据复盘，请在本周内完成观看。', image: 'guild-live-studio.svg', imageAlt: '主播培训直播画面', unread: false },
     { title: '8 月结算说明', content: '本月结算将按实际有效开播天数和直播收益核算。请在结算日前确认直播记录完整，如发现异常请及时提交反馈。', unread: false },
     { title: '公会活动预告', content: '周末主题直播活动将于本周六开启。符合报名条件的主播可在公会群内登记参与，活动期间的有效开播数据将纳入本月成长任务。', image: 'guild-live-stage.svg', imageAlt: '公会主题直播活动海报', unread: false }
+  ],
+  directConversations: [
+    { key: 'sari', name: 'Sari', avatar: 'S', preview: '谢谢你的礼物，回复消息我们就是好友啦', time: '2026-08-18 19:41', unread: 1, label: '直播间私信', messages: [
+      { name: 'Sari', avatar: 'S', text: '谢谢你的礼物，回复消息我们就是好友啦', time: '2026-08-18 19:41' },
+      { name: 'Andi', avatar: '安', text: '好呀，晚上见。', me: true, time: '2026-08-18 19:43' }
+    ] },
+    { key: 'budi', name: 'Budi', avatar: 'B', preview: '明天一起看 Maya 的专场吗？', time: '2026-08-18 18:12', unread: 0, messages: [
+      { name: 'Budi', avatar: 'B', text: '明天一起看 Maya 的专场吗？', time: '2026-08-18 18:12' }
+    ] }
+  ],
+  fanGroupConversations: [
+    { key: 'sari', name: 'Sari 的粉丝团', avatar: '团', preview: '群主：今晚 8 点专场，记得来！', time: '2026-08-18 20:03', unread: 9 },
+    { key: 'maya', name: 'Maya 的听友会', avatar: '团', preview: 'Rina：上次的歌太好听了', time: '2026-08-18 19:52', unread: 2 }
   ],
   fanGroupLiveRoomCard: {
     live: { host: 'Sari', title: '今晚唱到你睡着', status: '直播中', action: '进入直播间', fanGroupName: 'Sari 粉丝团', fanGroupAvatar: 'S', coverAsset: 'live-room-cover.svg' },
@@ -351,26 +404,29 @@ window.LUMA_MOCK = {
   },
   newcomerHosts: ['Ayu', 'Tika', 'Wulan', 'Fitri', 'Eka', 'Yuni', 'Hana', 'Zahra', 'Olive'],
   recharge: {
-    activity: { coins: '3.000', bonus: '3.000', badge: '首充特惠', price: '$1.99' },
-    limited: { coins: '1.000', bonus: '1.000', badge: '00:29:31', price: '$2.99' },
+    activity: { type: 'firstCharge', sort: 120, coins: '3.000', bonus: '3.000', badge: '首充特惠', price: '$1.99' },
+    limited: { type: 'activity', sort: 80, coins: '1.000', bonus: '1.000', badge: '00:29:31', price: '$2.99' },
     packages: [
-      { coins: '5.000', bonus: '2.000', badge: '+40%', price: '$24.99' },
-      { coins: '10.000', bonus: '5.000', badge: '+50%', price: '$49.99' },
-      { coins: '20.000', bonus: '20.000', badge: '+100%', price: '$99.99' },
-      { coins: '40.000', bonus: '40.000', badge: '+100%', price: '$199.99' }
+      { type: 'regular', sort: 100, coins: '5.000', bonus: '2.000', badge: '+40%', price: '$24.99' },
+      { type: 'regular', sort: 90, coins: '10.000', bonus: '5.000', badge: '+50%', price: '$49.99' },
+      { type: 'regular', sort: 80, coins: '20.000', bonus: '20.000', badge: '+100%', price: '$99.99' },
+      { type: 'regular', sort: 70, coins: '40.000', bonus: '40.000', badge: '+100%', price: '$199.99' }
     ]
   },
   balanceRecords: [
-    { date: '2026-08-04', type: 'recharge', detail: '首充特惠 · $1.99', amount: '+6.000', time: '10:32' },
-    { date: '2026-08-04', type: 'gift', detail: '送给 Sari · 星光礼物 × 1', amount: '-300', time: '09:18' },
-    { date: '2026-08-03', type: 'ticket', detail: 'Maya 的专场', amount: '-10', time: '20:06' },
-    { date: '2026-08-03', type: 'rechargeRefund', detail: '首充特惠退款', amount: '-6.000', time: '14:20' },
-    { date: '2026-08-02', type: 'giftRefund', detail: 'Sari · 星光礼物退款', amount: '+300', time: '21:14' },
-    { date: '2026-08-02', type: 'recharge', detail: '限时活动 · $2.99', amount: '+2.000', time: '18:42' }
+    { date: '2026-08-04', type: 'recharge', amount: '+6.000', time: '10:32' }, { date: '2026-08-04', type: 'regularGift', amount: '-300', time: '09:18' }, { date: '2026-08-03', type: 'ticket', amount: '-10', time: '20:06' }, { date: '2026-08-03', type: 'rechargeRefund', amount: '-6.000', time: '14:20' }, { date: '2026-08-02', type: 'luckyReward', amount: '+50', time: '21:14' }, { date: '2026-08-02', type: 'luckyGift', amount: '-10', time: '21:13' }, { date: '2026-08-02', type: 'taskReward', amount: '+30', time: '08:00' }, { date: '2026-08-01', type: 'inviteReward', amount: '+10', time: '18:42' }, { date: '2026-08-01', type: 'customGift', amount: '-100', time: '16:20' }, { date: '2026-08-01', type: 'prop', amount: '-500', time: '12:10' }
   ],
   orderDetails: {
     income: { packageName: '首充特惠', quantity: '1', paidAt: '2026-08-04 10:32', packageCoins: '3.000', bonusCoins: '3.000', channel: 'Google Play', amount: '$1.99' },
-    expense: { productName: '星光礼物', quantity: '1', paidAt: '2026-08-04 09:18', debitedCoins: '300', hostName: 'Sari', hostId: '88231008' }
+    rechargeRefund: { packageName: '首充特惠', paidAt: '2026-08-04 10:32', packageCoins: '3.000', bonusCoins: '3.000', channel: 'Google Play', amount: '$1.99', refundAmount: '$1.99', deductedCoins: '6.000', reason: '用户通过 Google Play 退款成功', refundedAt: '2026-08-05 14:20' },
+    regularGift: { productName: '星光礼物', quantity: '1', giftValue: '300', giftedAt: '2026-08-04 09:18', hostName: 'Sari', hostId: '88231008', sessionId: 'LS2608040031' },
+    customGift: { productName: '音乐皇冠', quantity: '1', giftValue: '100', giftedAt: '2026-08-01 16:20', hostName: 'Maya', hostId: '88231003', sessionId: 'LS2608010021' },
+    luckyGift: { productName: '单次幸运礼物', quantity: '1', giftValue: '10', giftedAt: '2026-08-02 21:13', hostName: 'Sari', hostId: '88231008', sessionId: 'LS2608020031' },
+    luckyReward: { productName: '单次幸运礼物', quantity: '1', giftValue: '10', giftedAt: '2026-08-02 21:13', hostName: 'Sari', hostId: '88231008', sessionId: 'LS2608020031', rewardCoins: '50', rewardedAt: '2026-08-02 21:14' },
+    taskReward: { taskType: '签到任务', rewardCoins: '30', earnedAt: '2026-08-02 08:00' },
+    inviteReward: { rewardCoins: '10', earnedAt: '2026-08-01 18:42' },
+    ticket: { hostName: 'Maya', roomId: '710106', sessionId: 'LS2608030026', ticketAmount: '10', purchasedAt: '2026-08-03 20:06' },
+    prop: { propType: '勋章', price: '500', name: '音乐达人勋章', purchasedAt: '2026-08-01 12:10' }
   },
   hostCenter: {
     host: { name: 'Andi', level: 'Lv.12', fans: '154', status: '直播权限已开通' },
@@ -378,7 +434,7 @@ window.LUMA_MOCK = {
     todayMetrics: [['收益', '3.156', true], ['时长', '2h18m'], ['观众人数', '1.286'], ['涨粉', '+8']],
     monthMetrics: [['累计收益', '18.460', true], ['有效天数', '22 天'], ['观众人数', '8.462'], ['涨粉', '+28']],
     validDay: {
-      incomplete: { duration: '2h10m', minutes: 130, target: '3h', targetMinutes: 180, achieved: false },
+      incomplete: { duration: '2h18m', minutes: 138, target: '3h', targetMinutes: 180, achieved: false },
       achieved: { duration: '3h', minutes: 180, target: '3h', targetMinutes: 180, achieved: true }
     },
     latest: { date: '昨天 20:06', duration: '2小时18分', viewers: '1.286', gifts: '4.820', income: '3.156' },
@@ -387,15 +443,15 @@ window.LUMA_MOCK = {
       { name: 'Dewi', id: '88231016', avatar: 'D' }
     ],
     managerCandidates: [
-      { name: 'Maya', id: '88231003', avatar: 'M', wealthLevel: '财富 Lv.15', fanLevel: '粉丝 Lv.9' },
-      { name: 'Rina', id: '88231021', avatar: 'R', wealthLevel: '财富 Lv.18', fanLevel: '粉丝 Lv.11' },
-      { name: 'Nila', id: '88231026', avatar: 'N', wealthLevel: '财富 Lv.9', fanLevel: '粉丝 Lv.3' }
+      { name: 'Maya', id: '88231003', avatar: 'M', wealthLevel: '财富 Lv.15', fanLevel: '粉丝 Lv.9', isFollower: true },
+      { name: 'Rina', id: '88231021', avatar: 'R', wealthLevel: '财富 Lv.18', fanLevel: '粉丝 Lv.11', isFollower: true },
+      { name: 'Nila', id: '88231026', avatar: 'N', wealthLevel: '财富 Lv.9', fanLevel: '粉丝 Lv.3', isFollower: true }
     ]
   },
   liveRecords: [
-    { date: '2026-08-17', startedAt: '2026-08-17 20:06', title: '今晚唱到你睡着', coverAsset: 'live-room-cover.svg', income: '3.156', roomType: '门票房', duration: '2h18m', viewers: '1.286', gifts: '4.820' },
-    { date: '2026-08-15', startedAt: '2026-08-15 19:38', title: '唱一首你想听的歌', coverAsset: 'live-room-cover.svg', income: '1.904', roomType: '普通房', duration: '1h42m', viewers: '938', gifts: '2.460' },
-    { date: '2026-08-12', startedAt: '2026-08-12 21:12', title: '深夜聊天局', coverAsset: 'live-room-cover.svg', income: '624', roomType: '密码房', duration: '56m', viewers: '316', gifts: '860' }
+    { id: 'LS2608172006', date: '2026-08-17', startedAt: '2026-08-17 20:06', title: '今晚唱到你睡着', coverAsset: 'live-room-cover.svg', income: '3.156', giftIncome: '2.700', gifters: 124, roomType: '门票房', duration: '2h18m', viewers: '1.286', gifts: '4.820' },
+    { id: 'LS2608151938', date: '2026-08-15', startedAt: '2026-08-15 19:38', title: '唱一首你想听的歌', coverAsset: 'live-room-cover.svg', income: '1.904', giftIncome: '1.904', gifters: 93, roomType: '普通房', duration: '1h42m', viewers: '938', gifts: '2.460' },
+    { id: 'LS2608122112', date: '2026-08-12', startedAt: '2026-08-12 21:12', title: '深夜聊天局', coverAsset: 'live-room-cover.svg', income: '624', giftIncome: '624', gifters: 31, roomType: '密码房', duration: '56m', viewers: '316', gifts: '860' }
   ],
   hostFanClubSettings: {
     name: 'Sari 的粉丝团',
@@ -432,7 +488,7 @@ window.LUMA_MOCK = {
     ],
     functionGroups: [
       { title: '主播管理', items: ['入会申请', '退会申请', '主播列表'] },
-      { title: '数据与收益', items: ['主播业绩', '直播记录', '违规记录', '公会业绩', '主播分成', '公会分成'] },
+      { title: '数据与收益', items: ['主播业绩', '直播记录', '违规记录', '公会业绩'] },
       { title: '运营工具', items: ['运营消息', '运营账号', '送礼记录', '虚拟金币'] },
       { title: '公会管理', items: ['公会资料', '账号设置'] }
     ],
@@ -444,6 +500,8 @@ window.LUMA_MOCK = {
       { id: 'U90328411', name: 'Nadia', avatar: 'N', phone: '+62 812****2048', region: 'Jakarta', appliedAt: '2026-08-10 09:42', note: '希望加入公会，并参加下月新人活动。', status: 'pending' },
       { id: 'U90328176', name: 'Bima', avatar: 'B', phone: '+62 813****6712', region: 'Bandung', appliedAt: '2026-08-10 08:16', note: '朋友推荐加入公会。', status: 'pending' },
       { id: 'U90327703', name: 'Citra', avatar: 'C', phone: '+62 857****0931', region: 'Surabaya', appliedAt: '2026-08-09 21:08', note: '朋友推荐加入。', status: 'platformPending', guildReviewedAt: '2026-08-10 08:42', reviewStage: 'guild' },
+      { id: 'U90327931', name: 'Ayu', avatar: 'A', phone: '+62 812****7931', region: 'Jakarta', appliedAt: '2026-08-09 20:05', note: '希望加入公会。', status: 'invalid', reviewStage: 'guild', invalidAt: '2026-08-10 11:20', invalidReason: '申请公会已停用' },
+      { id: 'U90327888', name: 'Wulan', avatar: 'W', phone: '+62 857****0888', region: 'Bandung', appliedAt: '2026-08-09 18:10', note: '希望加入公会。', status: 'invalid', guildReviewedAt: '2026-08-10 08:42', reviewStage: 'platform', invalidAt: '2026-08-10 11:20', invalidReason: '申请公会已停用' },
       { id: 'U90326542', name: 'Fajar', avatar: 'F', phone: '+62 821****7440', region: 'Medan', appliedAt: '2026-08-09 16:35', note: '申请加入公会。', status: 'approved', guildReviewedAt: '2026-08-09 18:10', platformReviewedAt: '2026-08-10 08:20', joinedAt: '2026-08-10', reviewStage: 'platform' },
       { id: 'U90324819', name: 'Lina', avatar: 'L', phone: '+62 838****5516', region: 'Jakarta', appliedAt: '2026-08-08 14:12', note: '申请加入公会。', status: 'rejected', guildReviewedAt: '2026-08-09 11:04', reviewStage: 'guild', applicationVoided: true, rejectionReason: '认证材料信息不完整' },
       { id: 'U90324102', name: 'Yuni', avatar: 'Y', phone: '+62 812****4102', region: 'Surabaya', appliedAt: '2026-08-07 10:20', note: '申请加入公会。', status: 'rejected', guildReviewedAt: '2026-08-07 15:30', platformReviewedAt: '2026-08-08 09:16', reviewStage: 'platform', applicationVoided: true, rejectionReason: '身份资料未通过平台校验' }
@@ -452,6 +510,7 @@ window.LUMA_MOCK = {
       { id: 'H102938', name: 'Sari', avatar: 'S', joinedAt: '2026-02-06', appliedAt: '2026-08-10 10:06', reason: '个人原因，暂时不再参与公会活动。', unsettled: '$0', live: true, status: 'pending' },
       { id: 'H102954', name: 'Dewi', avatar: 'D', joinedAt: '2026-03-18', appliedAt: '2026-08-10 09:35', reason: '计划调整直播方向。', unsettled: '$286.40', live: true, status: 'pending' },
       { id: 'H103006', name: 'Maya', avatar: 'M', joinedAt: '2026-04-09', appliedAt: '2026-08-09 19:42', reason: '工作安排变更。', unsettled: '$0', live: false, status: 'pending' },
+      { id: 'H103007', name: 'Putri', avatar: 'P', joinedAt: '2026-04-08', appliedAt: '2026-08-09 11:30', reason: '直播计划调整。', unsettled: '$0', live: false, status: 'invalid', handledAt: '2026-08-10 11:20', invalidReason: '主播已被公会移除' },
       { id: 'H102711', name: 'Nadia', avatar: 'N', joinedAt: '2026-01-08', appliedAt: '2026-08-08 12:16', reason: '个人原因。', unsettled: '$0', live: false, status: 'approved', handledAt: '2026-08-09 09:10' }
     ],
     guildHosts: [

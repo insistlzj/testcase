@@ -554,13 +554,18 @@
         todayData = dailyStatistics.at(-1) || {};
       let selectedMetric = "activeUsers";
       function formatMetric(metric, value) {
-        return metric.money ? F.money(value) : F.integer(value);
+        return metric.key === "newUserArpu"
+          ? R.formatArpu(value)
+          : metric.money ? F.money(value) : F.integer(value);
       }
+      const valueFor = (metric, item) => metric.key === "newUserArpu"
+        ? (item.newRechargeUsers ? item.newRechargeAmount / item.newRechargeUsers : 0)
+        : item[metric.key] || 0;
       function renderMetrics() {
         metricCards.innerHTML = metrics
           .map((metric) => {
             const selected = selectedMetric === metric.key;
-            return `<button class="data-overview-kpi${selected ? " is-selected" : ""}" type="button" data-metric="${metric.key}" aria-pressed="${selected}" aria-label="${metric.label}"><span class="data-overview-kpi-label">${metric.label}</span><b class="data-overview-kpi-value"${metric.money ? ` style="color:${T.success}"` : ""}>${formatMetric(metric, todayData[metric.key] || 0)}</b></button>`;
+            return `<button class="data-overview-kpi${selected ? " is-selected" : ""}" type="button" data-metric="${metric.key}" aria-pressed="${selected}" aria-label="${metric.label}"><span class="data-overview-kpi-label">${metric.label}</span><b class="data-overview-kpi-value"${metric.money ? ` style="color:${T.success}"` : ""}>${formatMetric(metric, valueFor(metric, todayData))}</b></button>`;
           })
           .join("");
         metricCards.querySelectorAll("[data-metric]").forEach(
@@ -577,7 +582,7 @@
         const series = [
           {
             name: metric.label,
-            values: trendData.map((item) => item[metric.key] || 0),
+            values: trendData.map((item) => valueFor(metric, item)),
             color: T.primary,
             format: (value) => formatMetric(metric, value),
           },

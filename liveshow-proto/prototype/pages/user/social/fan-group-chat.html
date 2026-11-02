@@ -109,6 +109,28 @@
         font-size: 11px;
         font-weight: 500;
       }
+      .message-meta {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+      .message-meta b {
+        margin: 0 0 4px;
+      }
+      .lamp {
+        margin-bottom: 4px;
+        padding: 1px 4px;
+        border-radius: 5px;
+        background: var(--g6);
+        color: var(--g2);
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .msg.me .message-meta {
+        justify-content: flex-end;
+      }
       .bubble {
         margin: 0;
         padding: 10px 12px;
@@ -281,17 +303,17 @@
         <button
           class="back"
           type="button"
-          onclick="location.href='message-center.html'"
+          id="backButton"
         >
           ‹
         </button>
         <div class="group-title">
-          <b>Sari 的粉丝团</b><span>184 名成员</span>
+          <b id="clubName">Sari 的粉丝团</b><span id="memberCount">184 名成员</span>
         </div>
         <button
           class="members"
           type="button"
-          onclick="Luma.toast('查看群成员')"
+          id="groupManage"
         >
           成员 ›
         </button>
@@ -302,7 +324,7 @@
         type="button"
         aria-label="查看完整公告"
       >
-        <span class="notice-copy"
+        <span class="notice-copy" id="noticeCopy"
           >今晚 8
           点专场，记得来！本场将开放点歌互动，提前进入直播间领取专属灯牌。</span
         >
@@ -312,26 +334,29 @@
         <div class="msg">
           <i class="avatar">R</i>
           <div class="message">
-            <b>Rina</b>
+            <div class="message-meta"><b>Rina</b></div>
             <p class="bubble">上次的歌太好听了，今晚还会唱吗？</p>
           </div>
         </div>
         <div class="msg">
           <i class="avatar">S</i>
           <div class="message">
-            <b>Sari · 群主</b>
+            <b class="groupOwner">Sari · 群主</b>
             <p class="bubble">会的，晚上见。</p>
           </div>
         </div>
         <div class="msg">
           <i class="avatar">S</i>
           <div class="message">
-            <b>Sari · 群主</b>
+            <b class="groupOwner">Sari · 群主</b>
             <div id="liveShareCard"></div>
           </div>
         </div>
         <div class="msg me">
-          <div class="message"><p class="bubble">我已经设好提醒啦。</p></div>
+          <div class="message">
+            <div class="message-meta"><b>Andi</b></div>
+            <p class="bubble">我已经设好提醒啦。</p>
+          </div>
           <i class="avatar">安</i>
         </div>
       </section>
@@ -358,14 +383,39 @@
         notice = document.querySelector("#notice"),
         modal = document.querySelector("#modal"),
         liveShareCard = document.querySelector("#liveShareCard");
+      const clubKey = new URLSearchParams(location.search).get("club") || "sari";
+      Luma.markMessageRead(`fan-${clubKey}`);
+      document.querySelector("#groupManage").onclick = () => location.href = Luma.messageHref(`group-manage-owner.html?club=${encodeURIComponent(clubKey)}`);
+      let lastPreview = "";
+      document.querySelector("#backButton").onclick = () => {
+        const back = new URL(Luma.messageHref("message-center.html?pane=fans"));
+        if (lastPreview && ["sari", "maya"].includes(clubKey)) {
+          const suffix = clubKey === "sari" ? "Sari" : "Maya";
+          back.searchParams.set(`lastFan${suffix}`, `我：${lastPreview}`);
+          back.searchParams.set(`lastTimeFan${suffix}`, new Date().toISOString().slice(0, 16).replace("T", " "));
+        }
+        if (new URLSearchParams(location.search).get("from") === "message-center") location.href = back.href;
+        else Luma.goBack(back.href);
+      };
+      const clubHost = window.LUMA_MOCK.hostProfiles[clubKey] || window.LUMA_MOCK.hostProfiles.sari;
+      if (sessionStorage.getItem("luma-demo-left-club-name") === clubHost.name) {
+        location.replace("message-center.html?pane=fans");
+      }
+      document.querySelector("#clubName").textContent = clubHost.fanClubName;
+      document.querySelector("#memberCount").textContent = `${clubHost.fanClubMemberCount} 名成员`;
+      document.querySelectorAll(".groupOwner").forEach((name) => name.textContent = `${clubHost.name} · 群主`);
+      if (clubHost.key !== "sari") {
+        document.querySelector("#noticeCopy").textContent = `欢迎加入 ${clubHost.fanClubName}，一起参与直播互动。`;
+        modal.querySelector("p").textContent = document.querySelector("#noticeCopy").textContent;
+      }
       let muted = false;
       function sync() {
         send.disabled = muted || !input.value.trim();
       }
-      function setMuted(value) {
+      function setMuted(value, message = "当前被禁言") {
         muted = value;
         input.disabled = muted;
-        input.placeholder = muted ? "当前被禁言" : "发送消息";
+        input.placeholder = muted ? message : "发送消息";
         if (muted) input.value = "";
         sync();
       }
@@ -382,9 +432,10 @@
         const item = document.createElement("div");
         item.className = "msg me";
         item.innerHTML =
-          '<div class="message"><p class="bubble"></p></div><i class="avatar">安</i>';
+          '<div class="message"><div class="message-meta"><b>Andi</b></div><p class="bubble"></p></div><i class="avatar">安</i>';
         item.querySelector(".bubble").textContent = text;
         chat.append(item);
+        lastPreview = text;
         input.value = "";
         sync();
         input.focus();
@@ -393,7 +444,7 @@
         const liveRoom = window.LUMA_MOCK.fanGroupLiveRoomCard[state],
           card = document.createElement(state === "live" ? "a" : "button");
         card.className = `live-share-card${state === "live" ? " is-live" : ""}`;
-        if (state === "live") card.href = "../live/live-room.html";
+        if (state === "live") card.href = `../live/live-room.html?host=${encodeURIComponent(clubHost.key)}`;
         else card.type = "button";
         const cover = document.createElement("span"),
           placeholder = document.createElement("span"),
@@ -407,8 +458,8 @@
         status.textContent = liveRoom.status;
         cover.append(placeholder, status);
         copy.className = "live-share-copy";
-        title.textContent = liveRoom.title;
-        host.textContent = `${liveRoom.host} 的直播间`;
+        title.textContent = clubHost.key === "sari" ? liveRoom.title : clubHost.description;
+        host.textContent = `${clubHost.name} 的直播间`;
         copy.append(title, host);
         card.append(cover, copy);
         if (state === "ended") card.onclick = () => Luma.toast("直播已结束");
@@ -430,6 +481,7 @@
         发言状态: {
           正常: () => setMuted(false),
           用户被禁言: () => setMuted(true),
+          全员禁言: () => setMuted(true, "全员禁言中"),
         },
         直播房间: {
           已结束: () => renderLiveShare("ended"),

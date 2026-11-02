@@ -36,6 +36,7 @@
   imageButton.textContent = '图';
   composer.insertBefore(voiceButton, composer.querySelector('textarea'));
   composer.insertBefore(imageButton, composer.querySelector('textarea'));
+  window.Luma.syncDirectMessageComposer?.();
 
   const createModal = (markup) => {
     const modal = document.createElement('section');
@@ -77,6 +78,7 @@
   };
 
   voiceButton.onclick = () => {
+    if (!isGroup && window.Luma.canSendDirectMessage && !window.Luma.canSendDirectMessage()) return window.Luma.toast('当前关系下不能发送消息');
     recordingSeconds = 0;
     voiceModal.querySelector('.chat-media-time').textContent = formatTime(recordingSeconds);
     voiceModal.classList.remove('state-hide');
@@ -88,6 +90,7 @@
   };
   voiceModal.querySelector('[data-cancel]').onclick = closeVoice;
   voiceModal.querySelector('[data-send]').onclick = () => {
+    if (!isGroup && window.Luma.canSendDirectMessage && !window.Luma.canSendDirectMessage()) return closeVoice();
     const voice = document.createElement('span');
     voice.textContent = `▸ ${media.voice.label}`;
     const duration = document.createElement('i');
@@ -98,6 +101,7 @@
     if (sent) window.Luma.toast('语音已发送');
   };
   imageButton.onclick = () => {
+    if (!isGroup && window.Luma.canSendDirectMessage && !window.Luma.canSendDirectMessage()) return window.Luma.toast('当前关系下不能发送消息');
     const image = document.createElement('span');
     const preview = document.createElement('span');
     preview.className = 'image-preview';

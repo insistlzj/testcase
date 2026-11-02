@@ -9,6 +9,9 @@ import { casesFromCatalog, coverageBranches, validateCoverageExpansion, validate
 import { validateMainBasisInput } from './mainbasis.mjs';
 import { validateCoverageInput } from './requirement-traceability.mjs';
 import {validateModuleAssignment, moduleSection} from './prototype-directory.mjs';
+import {preparationPlanFromRule,assertPreparationContract} from './execution-preparation.mjs';
+import {loadPreparationInput} from './validate-preparation-input.mjs';
+import {executionDesignNotes} from './execution-inputs.mjs';
 
 const ROLES = new Set(["当前业务证据", "风险与缺口", "本次派生产物", "历史参照", "样式参照", "执行工具"]);
 const RULE_STATUSES = new Set(["已确认规则", "实现推导", "来源冲突", "证据缺口", "生成待复核"]);
@@ -171,6 +174,8 @@ export async function validateGenerationInput(manifestFile, repoRoot = process.c
     }
   }
 
+  const preparation = await loadPreparationInput(root, manifest, path.dirname(manifestPath));
+
   const catalogRelative = normalizeRelative(manifest.当前业务规则清单, "当前业务规则清单");
   const catalogEntry = entries.get(catalogRelative);
   if (!catalogEntry || catalogEntry.角色 !== "本次派生产物" || catalogEntry.内容类型 !== "业务规则清单" || !catalogEntry.允许定义业务规则) {
@@ -225,6 +230,16 @@ export async function validateGenerationInput(manifestFile, repoRoot = process.c
     if (!RULE_STATUSES.has(rule.规则状态)) fail(`${label}.规则状态不合法：${rule.规则状态}`);
     if (typeof rule.可生成正式用例 !== "boolean") fail(`${label}.可生成正式用例必须是布尔值`);
     if (rule.可生成正式用例) {
+      const preparationId = rule.用例设计?.备注?.find(n => n.startsWith('场景：'))?.slice(3);
+      if (preparation.hasSources && preparationId) {
+        const id = preparationId;
+        const plan = preparation.plans.get(id);
+        if (!plan || plan.尚缺内容?.length) fail(`${rule.稳定规则标识}引用未通过执行准备的源场景`);
+        await preparation.check(plan);
+        assertPreparationContract(plan,{优先级:rule.用例设计.优先级,前置条件:rule.必要条件,操作步骤:rule.用例设计.步骤.map(s=>s.操作),预期结果:[rule.目标状态或可观察结果],备注:executionDesignNotes(rule.用例设计)});
+        if (JSON.stringify([rule.必要条件, rule.用例设计.步骤.map(s=>s.操作), [rule.目标状态或可观察结果],rule.用例设计.优先级,rule.用例设计.优先级依据,rule.用例设计.优先级评估]) !== JSON.stringify([plan.用例契约.前置条件,plan.用例契约.操作步骤,plan.用例契约.预期结果,plan.优先级,plan.优先级依据,plan.优先级评估])) fail(`${rule.稳定规则标识}与已复核源设计不一致，不能在渲染后绕过执行准备检查`);
+      }
+      if (!preparation.hasSources || !preparationId) await preparation.check(preparationPlanFromRule(rule));
       if (!moduleDirectory && !manifest.目标范围.模块名称.split('、').includes(rule.功能模块)) fail(`正式规则模块超出本次范围：${rule.稳定规则标识}`);
       if (rule.适用角色和端[0] !== `${manifest.目标范围.端名}-${rule.执行角色}`) fail(`正式规则归属端超出本次范围：${rule.稳定规则标识}`);
       const designIssues = validateRuleDesign(rule, languageRules);
@@ -397,9 +412,12 @@ export async function validateGenerationInput(manifestFile, repoRoot = process.c
     }
   }
 
+  preparation.assertPriorityBatch();
   return {
     状态: "通过",
     校验阶段: phase,
+    MainBasis已核对: requiresCoverage,
+    执行准备隔离:[...preparation.issues].map(([场景标识,原因])=>({场景标识,原因})),
     项目名称: manifest.项目名称,
     项目目录: projectDirectory,
     任务标识: manifest.任务标识,

@@ -1,0 +1,18 @@
+import fs from'node:fs/promises';
+import assert from'node:assert/strict';
+import{refineContracts}from'./refine-source-contracts.mjs';
+import{fingerprint}from'../../scripts/requirement-traceability.mjs';
+import{runGeneratorPreflight,assertGeneratorPreflightCurrent}from'../../scripts/generator-preflight.mjs';
+const b='work/liveshow-regenerate-261015-001',d=b+'/admin',script=b+'/refine-admin-current-preparation.mjs',read=async p=>JSON.parse(await fs.readFile(p)),check=await runGeneratorPreflight(process.cwd());
+const creation=d+'/test-data/package-creation/dataset-template.json',basic=d+'/test-data/package-basic-records/dataset-template.json',placement=d+'/test-data/placement-row-preparation/dataset-template.json';
+const review='本轮再次逐条核对必要性，把不真实支付、不修改存储、不要求固定示例、不得冒充验证等执行边界保留在README和复核说明，不放进业务前置。单平台新增只需要真实可选未绑定商品ID及有效封面，不额外要求为本条准备双平台比价属性。只读和临时行操作不额外准备订单、真实用户访问、投放启用或特定日期。正常保存事件、实际对象身份和本条确实需要的字段状态保留，预期和业务来源不变。';
+const cp=await read(creation);cp.准备必要性复核={原前置:structuredClone(cp.前置条件),说明:review};cp.前置条件=['执行平台管理员A1已正常登录管理后台，具有充值套餐查看及新增编辑权限；本条为新的正常新建配置，期间无并发商品绑定或保存',`当前测试开发者账号在App Store Connect正常创建的iOS商品Inew已同步到后台可选目录，已独立记录其实际商品ID及正常同步、未绑定依据；商品当前未绑定任何套餐，已准备有效封面${d}/test-data/image-A.png`];
+const bp=await read(basic),base='执行平台管理员A1已正常登录并有充值套餐查看及编辑权限；目标P1由正常保存形成，已独立记录实际系统生成ID及保存成功记录，观察期间无其他配置变更';
+for(const q of bp.状态组){q.准备必要性复核={原前置:structuredClone(q.前置条件),说明:review};const detail=q.数据组==='saved'?'目标P1是正常成功保存的常规套餐，已保存首次创建和当前配置原记录':q.数据组==='switch'?'目标P1当前为正常成功保存的常规套餐，本次尚未在编辑页切换类型':`目标P1已正常成功保存为${q.数据组}套餐，已独立记录实际ID及保存成功的类型`;q.前置条件=[base,detail];}
+const pp=await read(placement),pbase='执行平台管理员A1已正常登录并有展位配置查看及编辑权限，已独立记录目标P1实际ID和正常保存记录，期间无其他编辑、删除或排期变更';
+for(const q of pp.状态组){q.准备必要性复核={原前置:structuredClone(q.前置条件),说明:review};q.前置条件=q.数据组==='one'?[pbase,'P1已正常成功保存一项合法轮播，已独立记录当前行数，尚未增加或删除']:q.数据组==='three'?[pbase,'P1已正常成功保存三项合法轮播，当前序号1至3的素材依次为本轮A.png、B.png、C.png，已独立保存原始顺序记录']:[pbase,'P1已正常成功保存五项完整轮播，素材依次为本轮A.png、B.png、C.png、A.png、B.png；各项跳转类型为APP已有页面，目标福利中心；原独立周期在本次保存时合法且与同位置其他配置无冲突，当前五项字段完整'];}
+const data=new Map([[creation,cp],[basic,bp],[placement,pp]]),hashes=new Map();for(const[path,value]of data){const bytes=JSON.stringify(value,null,2)+'\n';await fs.writeFile(path,bytes);hashes.set(path,fingerprint(Buffer.from(bytes)));}
+const basicMap=new Map([['SC-632B49914D13DE','saved'],['SC-68356A2FA9D790','saved'],['SC-55B32E5FFF1D32','首充'],['SC-8D5D9FC122E7BA','活动'],['SC-E7C2FC88B85275','常规'],['SC-04B711207EA19D','switch']]);
+const placementMap=new Map([['SC-B12E5137C3F19A','one'],['SC-43CAF6F9B1E591','one'],['SC-D184F8CC798F48','three'],['SC-5299197E59B942','three']]);let edited=0;
+console.log(await refineContracts('admin',p=>{const used=p.准备引用?.find(r=>hashes.has(r.路径));if(!used)return;p.准备条件精简复核={原前置:structuredClone(p.用例契约.前置条件),说明:review};let pre;if(used.路径===creation)pre=cp.前置条件;else if(used.路径===basic){const key=basicMap.get(p.场景标识);assert(key);pre=bp.状态组.find(q=>q.数据组===key).前置条件;}else{const key=placementMap.get(p.场景标识)||'five';pre=pp.状态组.find(q=>q.数据组===key).前置条件;}p.用例契约.前置条件=structuredClone(pre);if(p.场景标识==='SC-5299197E59B942')p.用例契约.前置条件.push('P1其他字段均有效，原独立周期在本次保存时仍合法且无同位置排期冲突，期间没有其他配置占用');for(const r of p.准备引用)if(hashes.has(r.路径))r.SHA256=hashes.get(r.路径);delete p.字段设计复核;edited++;return review;}));assert.equal(edited,14);
+const mp=d+'/generation-input-manifest.json',m=await read(mp);m.输入文件.push({路径:script,角色:'执行工具',内容类型:'本轮管理后台前置必要性再复核',允许定义业务规则:false});for(const p of m.输入文件)p['SHA-256']=fingerprint(await fs.readFile(p.路径));await fs.writeFile(mp,JSON.stringify(m,null,2)+'\n');await assertGeneratorPreflightCurrent(process.cwd(),check);console.log({精简前置及重绑数据:edited,改变业务规则:0});

@@ -98,8 +98,9 @@
                 <label for="packageType">套餐类型</label
                 ><select class="admin-select" id="packageType">
                   <option value="">全部类型</option>
-                  <option value="regular">常规</option>
+                  <option value="firstCharge">首充</option>
                   <option value="activity">活动</option>
+                  <option value="regular">常规</option>
                 </select>
               </div>
               <div class="admin-field">
@@ -176,8 +177,9 @@
     </div>
     <script>
       const packages = window.LUMA_ADMIN_MOCK.rechargePackageItems,
-        typeText = { regular: "常规", activity: "活动" },
-        typeClass = { regular: "offline", activity: "pending" };
+        typeText = { firstCharge: "首充", activity: "活动", regular: "常规" },
+        typeClass = { firstCharge: "success", activity: "pending", regular: "offline" },
+        typeOrder = { firstCharge: 0, activity: 1, regular: 2 };
       let activeStatus = "";
       function arrival(channel) {
         if (!channel.enabled || !channel.productId) return "-";
@@ -188,13 +190,19 @@
         const keyword = packageKeyword.value.trim().toLowerCase(),
           type = packageType.value,
           price = LUMA_FORMAT.parseDecimal(packagePrice.value);
-        return packages.filter(
-          (item) =>
+        return packages
+          .filter((item) =>
             (!keyword || item.id.toLowerCase().includes(keyword)) &&
             (!type || item.type === type) &&
             (!packagePrice.value.trim() || item.price === price) &&
             (!activeStatus || (activeStatus === "online") === item.enabled),
-        );
+          )
+          .sort(
+            (left, right) =>
+              typeOrder[left.type] - typeOrder[right.type] ||
+              right.sort - left.sort ||
+              left.id.localeCompare(right.id),
+          );
       }
       function render() {
         const items = filtered();
@@ -278,12 +286,16 @@
           packageType.value = "";
           render();
         },
-        常规套餐: () => {
-          packageType.value = "regular";
+        首充套餐: () => {
+          packageType.value = "firstCharge";
           render();
         },
         活动套餐: () => {
           packageType.value = "activity";
+          render();
+        },
+        常规套餐: () => {
+          packageType.value = "regular";
           render();
         },
       });

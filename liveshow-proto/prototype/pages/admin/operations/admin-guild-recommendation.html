@@ -166,9 +166,10 @@
           updatedAt: "2026-08-01 09:18",
         },
       ];
+      const guildStatus = new Map(window.LUMA_ADMIN_MOCK.guilds.map((guild) => [guild.id, guild.status]));
       let deleting = null;
       function render(source = items) {
-        const visible = [...source].sort((a, b) => b.sort - a.sort);
+        const visible = source.filter((item) => guildStatus.get(item.guildId) === "enabled").sort((a, b) => b.sort - a.sort);
         resultCount.textContent = `共 ${visible.length} 条`;
         pagination.classList.toggle("state-hide", !visible.length);
         guildRows.innerHTML = visible.length

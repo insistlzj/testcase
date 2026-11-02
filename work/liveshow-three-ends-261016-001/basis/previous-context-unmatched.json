@@ -1,0 +1,1282 @@
+[
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 3,
+    "原文": "> 来源：01-海外直播App-项目需求清单.xlsx"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 4,
+    "原文": "> 建设方：Astro galaxy holdings Ltd"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 5,
+    "原文": "> 服务方：深圳极客上线信息科技有限公司"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 6,
+    "原文": "> 角色：用户、主播、工会长、B端管理员"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 7,
+    "原文": "> 端口：用户/主播端APP+工会端APP+管理后台web"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 15,
+    "原文": "\t- 支持 4 种第三方一键登录：Google、Facebook、Apple ID、TikTok。点击对应图标唤起授权，授权成功后进入 App；首次登录自动创建账号并初始化基础资料（默认昵称、默认头像、系统分配用户 ID）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 17,
+    "原文": "\t- 手机号 + 短信验证码登录。输入手机号（带国家区号，默认 +62 印尼）后点击获取验证码，60 秒倒计时期间按钮置灰；验证码 6 位、有效期 5 分钟；连续错误 5 次锁定当前验证码需重新获取。短信通过第三方国际短信网关下发。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 18,
+    "原文": "  - 手机号 + 密码登录：已注册用户可用手机号 + 密码直接登录；支持忘记密码经验证码重置。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 20,
+    "原文": "\t- 邮箱验证码：邮箱 + 验证码注册/登录。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 21,
+    "原文": "  - 邮箱密码：已注册邮箱 + 密码登录；支持忘记密码经邮箱验证重置。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 22,
+    "原文": "- **账号安全与协议**：App 内账号注销：提交注销申请、二次确认、按平台规则冷静期后清除账号。注销前若有未提现收益/未消费金币，提示处理后注销。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 23,
+    "原文": "  - 首次启动展示《用户协议》《隐私政策》，需勾选同意方可进入。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 28,
+    "原文": "\t- 资料字段：头像、昵称、性别、地区、生日、个性签名、用户 ID、财富等级标识。头像/昵称修改提交后由后台风控检测；检测通过自动修改成功，检测不通过不生效。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 33,
+    "原文": "\t- 直播列表：卡片展示直播间封面、主播昵称/头像、直播标题、在线人数、分类标签。支持下拉刷新、上拉加载。排序支持 3 种 Tab 切换：热门（后台可配权重）、新人、关注。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 34,
+    "原文": "  - 分类：按后台配置的分类筛选直播间。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 35,
+    "原文": "  - 空状态：无直播时展示占位插画 + \"暂无直播，去关注喜欢的主播\" + \"去发现\"按钮。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 36,
+    "原文": "- **搜索**：支持搜索主播昵称、用户 ID、直播间。展示搜索历史、热门搜索词（后台可配）。无结果时展示空状态。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 41,
+    "原文": "    - 普通房：免费进入，进入后自动播放，支持清晰度切换、横竖屏、加载中/断流重连提示。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 42,
+    "原文": "  - 门票房（首版上架后经后台开关灰度开启）：进房前展示门票价格与说明，确认支付金币购票后进入；购票后本场直播内可自由进出，直播结束或被主播踢出后失效；重复进入同一场已购票不再收费。购票记录写入消费明细；不支持连麦或 PK。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 43,
+    "原文": "  - 密码房（首版上架后经后台开关灰度开启）：进房需输入主播设置的密码，密码正确进入、错误提示重试。密码由主播私下/授权发放（如在粉丝群发房间号）。密码房在首页有展示入口，放置在直播广场列表最下方；不支持连麦或 PK。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 45,
+    "原文": "\t- 公屏聊天/弹幕：发送文字消息、系统进场提示、表情。敏感词过滤（后台词库）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 46,
+    "原文": "  - 点赞、关注主播。分享直播间到外部社交平台：WhatsApp / Facebook / Instagram。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 47,
+    "原文": "  - 查看主播主页、查看在线观众列表、查看本场贡献榜。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 53,
+    "原文": "\t- 礼物面板：展示礼物分类、列表（图标+名称+金币价格）、当前金币余额、充值入口。选择礼物与数量后赠送，金币不足时引导充值。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 54,
+    "原文": "  - 连击/连送：同一礼物连续赠送触发连击计数与叠加特效。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 55,
+    "原文": "  - 礼物特效：普通礼物轻动效在公屏区播放；大额礼物触发全屏特效（特效素材由客户提供）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 56,
+    "原文": "  - 赠送结果：扣减用户金币、增加主播收益（前端按金币 1:1 展示，不在前端扣分成）、公屏播报\"X 送出 Y\"。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 59,
+    "原文": "  - 幸运礼物（盲盒概率玩法，首版上架后经后台开关灰度开启）：用金币购买/赠送，按后台配置概率开奖，中奖返还金币（返金币而非返实物）；赠送成功公屏播报中奖信息；礼物面板/详情展示中奖概率与奖励档位。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 60,
+    "原文": "  - 定制礼物：限时/节日/活动礼物，具有时效性，由平台运营定期维护上下架。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 62,
+    "原文": "\t- 玩法：一期采用固定概率。基础金币 10/次，6 档奖励：0 / 5 / 10 / 50 / 100 / 1000 金币，首期最高 100 倍。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 63,
+    "原文": "  - 返奖率(RTP)按连送口径分三档（连送也按单个礼物逐个计算）：单次（消耗 10）=96%；连送 10 次（消耗 100）=97%；连送 100 次及以上（消耗 1000）=98%。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 64,
+    "原文": "  - 各档中奖概率（奖励 0/5/10/50/100/1000 金币）：96% 档 = 10.4% / 32% / 55% / 2% / 0.5% / 0.1%；97% 档 = 8.4% / 34% / 55% / 2% / 0.5% / 0.1%；98% 档 = 6.4% / 36% / 55% / 2% / 0.5% / 0.1%。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 65,
+    "原文": "  - RTP、各档概率、奖励倍数均后台手动可调；上线后先在测试环境跑大样本（数十万次）验证实际返奖，再按运营情况动态调整（后续可加保底/更高倍数档）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 67,
+    "原文": "\t- 榜单类型 3 种：主播榜（收礼）、财富榜（送礼）、粉丝榜（对单主播贡献）。周期支持日/周/月切换，展示排名+头像+昵称+数值。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 68,
+    "原文": "  - 【7.20改】数值展示：榜单、直播间等大数值按 K/M/B 缩写展示（1,000=1K，10,000=10K，100,000=100K，1,000,000=1M，1,000,000,000=1B），隐藏小数保证爽感；主播个人中心收益页展示全额、精确到个位（便于主播核对工资）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 73,
+    "原文": "\t- 每日签到领奖（金币/道具/经验），连续签到额外奖励；展示已签到天数、连续签到进度、断签重置规则；奖励发放到账（道具入背包、金币入钱包）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 74,
+    "原文": "  - 签到/任务可发放道具：头像框、勋章、发言气泡等。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 76,
+    "原文": "\t- 日常/成长任务（如观看时长、关注、送礼、分享），任务进度展示、完成后手动/自动领取奖励，奖励到账。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 77,
+    "原文": "  - 签到与任务的奖励规则、任务项均由后台配置。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 82,
+    "原文": "\t- 每个用户生成专属邀请码，支持分享到外部社交。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 84,
+    "原文": "\t- 新用户注册时填写邀请码与邀请人建立绑定关系；一名用户仅可被绑定一次，绑定后不可更改。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 85,
+    "原文": "  - 管理后台可手动为用户建立/调整邀请绑定关系。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 87,
+    "原文": "\t- 被邀请人完成注册并绑定成功后，向邀请人发放赠送金币（是否同时给被邀请人、奖励额度由后台配置）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 89,
+    "原文": "\t- 被邀请人充值后，按规则向邀请人发放返利金币；返利规则（按累计充值金额/按充值比例/有效期）由后台配置。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 91,
+    "原文": "\t- 邀请人查看名下已绑定人数、每名成员带来的返利金币明细、累计获赠金币；支持查看绑定成员列表与状态。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 93,
+    "原文": "\t- 同设备/同支付账号/异常绑定的风控限制（后台可配），命中风控的奖励不发放或冻结。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 98,
+    "原文": "\t- 按累计充值/消费成长的财富等级，展示在资料页与直播间昵称旁。一期仅展示等级数字；UI 上按等级做视觉区分（不同等级对应不同等级图标/徽标/颜色标识），等级数值与图标由后台配置。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 103,
+    "原文": "\t- 加入条件由主播设置（如关注/送礼门槛）；加入后获得粉丝灯牌、粉丝头衔/勋章，在该主播直播间聊天展示身份标识。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 104,
+    "原文": "  - 粉丝团等级：粉丝团自身的等级；长时间不活跃自动降级，等级影响粉丝团等级勋章的样式。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 105,
+    "原文": "  - 粉丝等级 / 亲密度：均为用户对该主播的关系成长值。粉丝等级是用户在该粉丝团内的社群身份（如 Lv.10）；亲密度是用户与该主播的一对一关系数值（如 1,023）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 110,
+    "原文": "\t- 展示当前金币余额（用户资产中心）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 112,
+    "原文": "\t- iOS 走 Apple IAP；Android 及网页 H5 走第三方/印尼本地钱包通道。展示多档金币套餐（后台可配档位与定价）、新人首充礼包（后台可配）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 113,
+    "原文": "  - 网页 H5 充值：App 外提供 H5 充值页（按印尼盾计价、订单支付倒计时、客服入口），规避应用商店抽成。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 114,
+    "原文": "  - 第三方支付渠道拟接入：空中云汇（Airwallex）、PayerMax。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 117,
+    "原文": "  - 消费记录：送礼/购票等金币消费流水。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 122,
+    "原文": "- **私信：用户与用户/主播一对一私信（对接 IM SDK），支持发送文字、图片、语音。**："
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 123,
+    "原文": "\t- 私信关系规则：主播私聊用户不做限制；用户私聊主播需先申请成为主播好友、主播通过后方可私聊。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 126,
+    "原文": "\t- 关注列表、好友列表、粉丝列表、主播在线/开播状态。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 128,
+    "原文": "\t- 系统消息、互动通知（被关注/被送礼）、关注主播开播提醒、平台公告。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 133,
+    "原文": "\t- 浏览/搜索工会，查看工会信息后提交入会申请，等待工会审批。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 134,
+    "原文": "  - 工会列表：默认展示运营推荐的 5 个工会，其余工会隐藏，用户可通过关键词搜索查找后申请。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 135,
+    "原文": "  - 加入限制：同一时间只能加入一个工会。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 137,
+    "原文": "\t- 查看所属工会信息、成员/主播、公告。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 138,
+    "原文": "  - 提交退出申请，需工会长同意后退出。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 140,
+    "原文": "\t- 加入工会后申请开通直播权限，由管理后台开通后成为该工会主播；后台开启后，工会端亦可对名下主播的直播权限进行开启/关闭操作。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 145,
+    "原文": "\t- 个人资料编辑、我的关注/粉丝、我的钱包入口、我的等级/勋章、我的主播认证入口。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 146,
+    "原文": "  - 设置：账号、通知开关、隐私、语言切换（英语/马来西亚语/印尼语）、关于、账号注销、退出登录。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 148,
+    "原文": "\t- 查看我获得的头像框、气泡、勋章，可选择穿戴展示"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 149,
+    "原文": "  - 用户可同时佩戴多类身份标识（财富等级、消费等级、粉丝团等级勋章、守护等），粉丝团勋章与财富等级勋章分不同位置展示。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 150,
+    "原文": "- 客服与帮助：在线客服/帮助中心/意见反馈入口。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 154,
+    "原文": "- 内容举报：直播间/用户/消息举报入口，联动后台审核处置。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 156,
+    "原文": "- 封禁申诉：账号/主播被封禁后提交申诉，后台受理处理。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 157,
+    "原文": "- 青少年/年龄保护：年龄分级提示、未成年防护提示。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 164,
+    "原文": "\t- 申请成为主播：入口在个人中心，前置条件为已加入工会；提交真人/实名认证资料（证件照 + 基础信息），进入后台审核队列。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 165,
+    "原文": "  - 认证状态流转：未认证 → 审核中 → 认证通过（解锁开播）/ 认证驳回（展示驳回原因，可重新提交）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 168,
+    "原文": "\t- 认证通过后，由管理后台开通直播权限（后台开启后工会端可开关）；权限状态在\"成为主播\"入口回显：申请中 / 已开通 / 已关闭（含原因）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 172,
+    "原文": "- 主页展示：面向观众/粉丝展示主播头像、昵称、简介、粉丝数、主播等级（按累计收到的贡献值计算）、收礼/榜单标识、粉丝团入口。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 177,
+    "原文": "\t- 开播准备：设置直播标题、封面、分类/标签；开播前预览摄像头画面。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 178,
+    "原文": "  - 房间类型选择：3 种——普通房 / 门票房（设门票金币价）/ 密码房（设密码，可选择是否在广场展示、从粉丝中授权可见名单）。门票房、密码房首版上架后经后台开关灰度开启，且不支持连麦或 PK。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 179,
+    "原文": "  - 基础美颜：美颜/滤镜（对接美颜 SDK，基础档位）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 180,
+    "原文": "  - 清晰度设置：支持多档清晰度切换。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 182,
+    "原文": "\t- 开始/结束直播；开播触发向关注粉丝推送开播提醒。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 187,
+    "原文": "\t- 清屏、踢人、禁言（时长可选）、加入黑名单、设置/取消房管。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 188,
+    "原文": "\t- 屏蔽指定评论：长按公屏消息后二次确认；仅隐藏该条消息，不影响其他消息。屏蔽后前台不可恢复，后台保留原文、操作人和时间。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 190,
+    "原文": "\t- 查看在线观众列表、本场贡献榜、本场收礼与实时收益。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 192,
+    "原文": "\t- 用户身份标识：在线用户列表与公屏为每个用户展示识别标识，① 新用户（首次进入本直播间）② 已关注/老粉 ③ 粉丝团成员（含该团等级、用户粉丝等级、亲密度/灯牌）④ 本场高贡献用户 ⑤ 历史高贡献用户 ⑥ 用户财富等级 ⑦ 关系状态（已禁言/已拉黑）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 193,
+    "原文": "  - 快速经营操作：主播点击用户唤起用户卡，可执行 关注/私信/@欢迎/送礼答谢、禁言/拉黑/设房管，便于针对性欢迎新人、维护老粉、感谢付费用户。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 194,
+    "原文": "  - 进场分级提示：新用户、老粉、高贡献/高财富用户进场时，公屏区分展示（如\"新朋友进入\"\"老粉回归\"\"贵宾进入\"）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 195,
+    "原文": "- **房管协助：房管可协助执行踢人/禁言/屏蔽指定评论（操作作用域仅限当前直播场次，操作留痕）。**："
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 196,
+    "原文": "\t- 主播可输入任意用户 ID 设置房管，无需在线或为好友；目标不得在该主播直播间黑名单内，且双方无账号拉黑关系。最多 3 人；授权对该主播后续所有直播持续有效，直至主播取消。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 200,
+    "原文": "- **主播间连麦**：仅普通房支持。一期仅支持两位主播视频连线；由主播发起邀请、对方接受后建立连线；无观众上麦麦位，不支持超过两人的连线或 PK。连麦中双方画面分屏展示，可结束连麦。门票房、密码房不展示连麦或 PK 入口。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 204,
+    "原文": "- 主播仅可创建一个粉丝团/粉丝群，粉丝群人数上限 500。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 205,
+    "原文": "- **创建/设置粉丝团：名称、加入条件；查看粉丝团成员列表；粉丝团群聊。**：粉丝团等级：长时间不活跃将自动降级。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 206,
+    "原文": "  - 粉丝团权益：仅做粉丝团等级勋章——按等级分档（如每 10/20 级换一档颜色/样式，高等级比低等级更豪华），在该主播直播间聊天展示。其余等级权益后续再扩。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 211,
+    "原文": "\t- 实时收益展示：直播中按金币 1:1 展示收礼收益（前端不扣分成，分成后台/线下结算）。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 212,
+    "原文": "  - 普通/定制礼物用户消耗与主播收益 1:1（App 内不体现分成比例，结算按商品 SKU 绑定的分成规则执行）；幸运礼物按用户消耗金币的 1%（暂定，后台可调）计入主播收益，与普通礼物收益合并展示、不单独设幸运礼物收益入口。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 213,
+    "原文": "  - 小数处理：主播收益不足 1 的小数直接舍去（不四舍五入、不计算），满 1 才计入；收益与榜单均隐藏小数，保证展示干净、便于主播心算。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 214,
+    "原文": "  - 收益账户与明细：累计收益、可提现余额、冻结中金额、收益流水。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 216,
+    "原文": "\t- 一期主播提现以线下结算（工会/平台按月线下发放），主播端仅展示收益与提现记录；后台做提现记录与财务报表。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 221,
+    "原文": "\t- 本场/历史观看人数、收礼、直播时长、涨粉、收益概览。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 222,
+    "原文": "\t- 有效天：按主播所属自然日累计有效直播时长计算，单日累计大于等于 3 小时计 1 个有效天；单个自然日最多计 1 个有效天。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 229,
+    "原文": "以下规则来自当前原型批注；系统概要定义同一事项时仍以系统概要为准。旧清单中关于直播的描述与此节不一致时，由当前原型及系统概要替代；其他模块保持原文，未视作本轮逐条设计完成。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 951,
+    "原文": "{\"页面标识\": \"live-plaza.html\", \"name\": \"直播广场\", \"object\": \"直播广场\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/home/live-plaza.html\", \"parent\": \"live-plaza.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播广场\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 952,
+    "原文": "{\"页面标识\": \"live-notifications.html\", \"name\": \"开播提醒\", \"object\": \"开播提醒\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/social/live-notifications.html\", \"parent\": \"live-notifications.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入开播提醒\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 953,
+    "原文": "{\"页面标识\": \"live-room.html\", \"name\": \"直播间（普通房）\", \"object\": \"直播间（普通房）\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播间（普通房）\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 954,
+    "原文": "{\"页面标识\": \"live-room-report.html\", \"name\": \"举报直播间\", \"object\": \"举报直播间\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-report.html\", \"parent\": \"live-room-report.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入举报直播间\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 955,
+    "原文": "{\"页面标识\": \"live-room-user-report.html\", \"name\": \"举报用户\", \"object\": \"举报用户\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-user-report.html\", \"parent\": \"live-room-user-report.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入举报用户\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 956,
+    "原文": "{\"页面标识\": \"live-room-host.html\", \"name\": \"直播间\", \"object\": \"直播间\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播间\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 957,
+    "原文": "{\"页面标识\": \"live-room-host-password.html\", \"name\": \"直播间\", \"object\": \"直播间\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host-password.html\", \"parent\": \"live-room-host-password.html\", \"selectors\": [], \"state\": null, \"steps\": [\"打开更多功能\", \"点击房间密码\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 958,
+    "原文": "{\"页面标识\": \"live-room-cohost-active.html\", \"name\": \"直播间\", \"object\": \"直播间\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-cohost-active.html\", \"parent\": \"live-room-cohost-active.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播间\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 959,
+    "原文": "{\"页面标识\": \"live-end-viewer.html\", \"name\": \"直播结束页（观众）\", \"object\": \"直播结束页（观众）\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-end-viewer.html\", \"parent\": \"live-end-viewer.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播结束页（观众）\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 960,
+    "原文": "{\"页面标识\": \"live-end-host.html\", \"name\": \"直播结束页\", \"object\": \"直播结束页\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-end-host.html\", \"parent\": \"live-end-host.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播结束页\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 961,
+    "原文": "{\"页面标识\": \"moderator-management.html\", \"name\": \"房管管理\", \"object\": \"房管管理\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/moderator-management.html\", \"parent\": \"moderator-management.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入房管管理\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 962,
+    "原文": "{\"页面标识\": \"start-live-settings.html\", \"name\": \"开播设置\", \"object\": \"开播设置\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/start-live-settings.html\", \"parent\": \"start-live-settings.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入开播设置\"], \"preconditions\": [\"主播具备开播资格\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 963,
+    "原文": "{\"页面标识\": \"live-data.html\", \"name\": \"直播数据\", \"object\": \"直播数据\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/live-data.html\", \"parent\": \"live-data.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播数据\"], \"preconditions\": [\"主播已有直播记录\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 964,
+    "原文": "{\"页面标识\": \"live-records.html\", \"name\": \"直播记录\", \"object\": \"直播记录\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/live-records.html\", \"parent\": \"live-records.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播记录\"], \"preconditions\": [\"主播已有直播记录\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 965,
+    "原文": "{\"页面标识\": \"live-session-detail.html\", \"name\": \"直播场次详情\", \"object\": \"直播场次详情\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/host/live-session-detail.html\", \"parent\": \"live-session-detail.html\", \"selectors\": [], \"state\": null, \"steps\": [\"进入直播场次详情\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 966,
+    "原文": "{\"页面标识\": \"views/live-plaza/notification-intro.html\", \"name\": \"首次登录通知说明\", \"object\": \"首次登录通知说明\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/home/live-plaza.html\", \"parent\": \"live-plaza.html\", \"selectors\": [], \"state\": {\"group\": \"页面状态\", \"name\": \"首次登录通知说明\"}, \"steps\": [\"打开首次登录通知说明\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 967,
+    "原文": "{\"页面标识\": \"views/live-plaza/notification-permission.html\", \"name\": \"系统通知授权弹窗\", \"object\": \"系统通知授权弹窗\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/home/live-plaza.html\", \"parent\": \"live-plaza.html\", \"selectors\": [], \"state\": {\"group\": \"页面状态\", \"name\": \"系统通知授权弹窗\"}, \"steps\": [\"打开系统通知授权弹窗\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 968,
+    "原文": "{\"页面标识\": \"views/live-room/gift.html\", \"name\": \"礼物\", \"object\": \"礼物\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\"#gift\"], \"state\": null, \"steps\": [\"打开礼物\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 969,
+    "原文": "{\"页面标识\": \"views/live-room/gift-recharge.html\", \"name\": \"充值\", \"object\": \"充值\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\"#gift\", \"[data-recharge]\"], \"state\": null, \"steps\": [\"打开充值\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 970,
+    "原文": "{\"页面标识\": \"views/live-room/fan-club-not-joined.html\", \"name\": \"粉丝团-未加入\", \"object\": \"粉丝团关系\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".fan-club-entry\"], \"state\": {\"group\": \"粉丝团状态\", \"name\": \"未加入\"}, \"steps\": [\"打开粉丝团\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 971,
+    "原文": "{\"页面标识\": \"views/live-room/fan-club-joined.html\", \"name\": \"粉丝团-已加入\", \"object\": \"粉丝团关系\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".fan-club-entry\"], \"state\": {\"group\": \"粉丝团状态\", \"name\": \"已加入\"}, \"steps\": [\"打开粉丝团\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 972,
+    "原文": "{\"页面标识\": \"views/live-room/comment-muted.html\", \"name\": \"被禁言\", \"object\": \"被禁言\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [], \"state\": {\"group\": \"发言状态\", \"name\": \"被禁言\"}, \"steps\": [\"打开被禁言\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 973,
+    "原文": "{\"页面标识\": \"views/live-room/password-room-restricted.html\", \"name\": \"密码房-访问受限\", \"object\": \"密码房-访问受限\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [], \"state\": {\"group\": \"房间访问\", \"name\": \"密码房-访问受限\"}, \"steps\": [\"进入目标密码房\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 974,
+    "原文": "{\"页面标识\": \"views/live-room/ticket-room-restricted.html\", \"name\": \"门票房-访问受限\", \"object\": \"门票房-访问受限\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [], \"state\": {\"group\": \"房间访问\", \"name\": \"门票房-访问受限\"}, \"steps\": [\"打开门票房-访问受限\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 975,
+    "原文": "{\"页面标识\": \"views/live-room/fan-club-room-restricted.html\", \"name\": \"非粉丝团成员-访问受限\", \"object\": \"非粉丝团成员-访问受限\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [], \"state\": {\"group\": \"房间访问\", \"name\": \"非粉丝团成员-访问受限\"}, \"steps\": [\"打开粉丝团\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 976,
+    "原文": "{\"页面标识\": \"views/live-room/blocked-room-restricted.html\", \"name\": \"被拉黑或踢出-访问受限\", \"object\": \"被拉黑或踢出-访问受限\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [], \"state\": {\"group\": \"房间访问\", \"name\": \"被拉黑或踢出-访问受限\"}, \"steps\": [\"打开被拉黑或踢出-访问受限\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 977,
+    "原文": "{\"页面标识\": \"views/live-room/audience-online.html\", \"name\": \"在线观众-观众列表\", \"object\": \"在线观众-观众列表\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".watch-chip\", \"[data-manager-tab=\\\"online\\\"]\"], \"state\": null, \"steps\": [\"打开在线观众-观众列表\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 978,
+    "原文": "{\"页面标识\": \"views/live-room/audience-managers.html\", \"name\": \"在线观众-房管列表\", \"object\": \"在线观众-房管列表\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".watch-chip\", \"[data-manager-tab=\\\"managers\\\"]\"], \"state\": null, \"steps\": [\"打开在线观众-房管列表\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 979,
+    "原文": "{\"页面标识\": \"views/live-room/profile-viewer.html\", \"name\": \"用户资料卡-普通观众\", \"object\": \"用户资料卡-普通观众\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\"#chat .chat-meta b\"], \"state\": {\"group\": \"当前身份\", \"name\": \"普通观众\"}, \"steps\": [\"打开用户资料卡-普通观众\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 980,
+    "原文": "{\"页面标识\": \"views/live-room/profile-moderator.html\", \"name\": \"用户资料卡-房管\", \"object\": \"用户资料卡-房管\", \"role\": \"房管\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\"#chat .chat-meta b\"], \"state\": {\"group\": \"当前身份\", \"name\": \"房管\"}, \"steps\": [\"打开用户资料卡-房管\"], \"preconditions\": [\"房管账号已获得当前主播授权\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 981,
+    "原文": "{\"页面标识\": \"views/live-room/profile-moderator-mute.html\", \"name\": \"禁言确认\", \"object\": \"禁言确认\", \"role\": \"房管\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\"#chat .chat-meta b\", \"[aria-label=\\\"禁言\\\"]\"], \"state\": {\"group\": \"当前身份\", \"name\": \"房管\"}, \"steps\": [\"打开禁言确认\"], \"preconditions\": [\"房管账号已获得当前主播授权\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 982,
+    "原文": "{\"页面标识\": \"views/live-room/profile-moderator-remove.html\", \"name\": \"踢出确认\", \"object\": \"踢出确认\", \"role\": \"房管\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\"#chat .chat-meta b\", \"[aria-label=\\\"踢出直播间\\\"]\"], \"state\": {\"group\": \"当前身份\", \"name\": \"房管\"}, \"steps\": [\"打开踢出确认\"], \"preconditions\": [\"房管账号已获得当前主播授权\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 983,
+    "原文": "{\"页面标识\": \"views/live-room/contribution-rank.html\", \"name\": \"本场贡献-贡献榜\", \"object\": \"本场贡献榜\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".quick button:first-child\", \"[data-session-tab=\\\"contribution\\\"]\"], \"state\": null, \"steps\": [\"打开本场贡献榜\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 984,
+    "原文": "{\"页面标识\": \"views/live-room/contribution-gifts.html\", \"name\": \"本场贡献-收到礼物\", \"object\": \"本场贡献-收到礼物\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".quick button:first-child\", \"[data-session-tab=\\\"gifts\\\"]\"], \"state\": null, \"steps\": [\"打开本场贡献-收到礼物\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 985,
+    "原文": "{\"页面标识\": \"views/live-room/more-actions.html\", \"name\": \"更多功能（用户）\", \"object\": \"更多功能（用户）\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".more-actions\"], \"state\": null, \"steps\": [\"打开更多功能（用户）\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 986,
+    "原文": "{\"页面标识\": \"views/live-room/share-recipient.html\", \"name\": \"转发直播间\", \"object\": \"转发直播间\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".more-actions\", \"[data-share-room]\"], \"state\": null, \"steps\": [\"打开转发直播间\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 987,
+    "原文": "{\"页面标识\": \"views/live-room/host-profile.html\", \"name\": \"主播资料卡\", \"object\": \"主播资料卡\", \"role\": \"观众\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room.html\", \"parent\": \"live-room.html\", \"selectors\": [\".host-chip\"], \"state\": null, \"steps\": [\"打开主播资料卡\"], \"preconditions\": [\"观众已登录且可进入当前直播间\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 988,
+    "原文": "{\"页面标识\": \"views/live-room-host/contribution-rank.html\", \"name\": \"本场贡献-贡献榜\", \"object\": \"本场贡献榜\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\".quick button:first-child\", \"[data-session-tab=\\\"contribution\\\"]\"], \"state\": null, \"steps\": [\"打开本场贡献榜\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 989,
+    "原文": "{\"页面标识\": \"views/live-room-host/audience-viewers.html\", \"name\": \"在线观众-观众列表\", \"object\": \"在线观众-观众列表\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\".watch-chip\", \"[data-audience-tab=\\\"viewers\\\"]\"], \"state\": null, \"steps\": [\"打开在线观众-观众列表\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 990,
+    "原文": "{\"页面标识\": \"views/live-room-host/muted-users.html\", \"name\": \"禁用用户\", \"object\": \"禁用用户\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#moreActions\", \"[data-host-setting=\\\"muted\\\"]\"], \"state\": null, \"steps\": [\"打开禁用用户\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 991,
+    "原文": "{\"页面标识\": \"views/live-room-host/restore-speaking-confirm.html\", \"name\": \"恢复发言确认\", \"object\": \"恢复发言确认\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#moreActions\", \"[data-host-setting=\\\"muted\\\"]\", \"[data-restore-user]\"], \"state\": null, \"steps\": [\"打开恢复发言确认\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 992,
+    "原文": "{\"页面标识\": \"views/live-room-host/profile-host.html\", \"name\": \"观众资料卡-主播\", \"object\": \"观众资料卡-主播\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#chat .chat-meta b\"], \"state\": {\"group\": \"资料卡权限\", \"name\": \"主播\"}, \"steps\": [\"打开观众资料卡-主播\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 993,
+    "原文": "{\"页面标识\": \"views/live-room-host/thank-message.html\", \"name\": \"快捷答谢\", \"object\": \"快捷答谢\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#chat .chat-meta b\", \"[data-user-thank]\"], \"state\": null, \"steps\": [\"打开快捷答谢\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 994,
+    "原文": "{\"页面标识\": \"views/live-room-host/focus-viewers.html\", \"name\": \"重点观众\", \"object\": \"重点观众\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\".focus-entry\"], \"state\": null, \"steps\": [\"打开重点观众\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 995,
+    "原文": "{\"页面标识\": \"views/live-room-host/cohost-hosts.html\", \"name\": \"连麦主播\", \"object\": \"连麦邀请\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"[data-host-pk]\"], \"state\": null, \"steps\": [\"打开连麦邀请\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 996,
+    "原文": "{\"页面标识\": \"views/live-room-host/cohost-hosts-search-result.html\", \"name\": \"连麦主播-搜索结果\", \"object\": \"连麦邀请\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [], \"state\": {\"group\": \"连麦主播\", \"name\": \"搜索结果\"}, \"steps\": [\"打开连麦邀请\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 997,
+    "原文": "{\"页面标识\": \"views/live-room-host/cohost-invite-notice.html\", \"name\": \"收到连麦邀请\", \"object\": \"连麦邀请\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [], \"state\": {\"group\": \"连麦邀请提示\", \"name\": \"收到连麦邀请\"}, \"steps\": [\"打开连麦邀请\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 998,
+    "原文": "{\"页面标识\": \"views/live-room-host/share-recipient.html\", \"name\": \"选择分享对象\", \"object\": \"选择分享对象\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#moreActions\", \"[data-host-setting=\\\"share\\\"]\"], \"state\": null, \"steps\": [\"打开选择分享对象\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 999,
+    "原文": "{\"页面标识\": \"views/live-room-host/more-actions.html\", \"name\": \"更多功能\", \"object\": \"更多功能\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#moreActions\"], \"state\": null, \"steps\": [\"打开更多功能\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1000,
+    "原文": "{\"页面标识\": \"views/live-room-host/end-confirm.html\", \"name\": \"结束直播确认\", \"object\": \"结束直播确认\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host.html\", \"parent\": \"live-room-host.html\", \"selectors\": [\"#exit\"], \"state\": null, \"steps\": [\"打开结束直播确认\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1001,
+    "原文": "{\"页面标识\": \"views/live-room-host-password/more-actions.html\", \"name\": \"更多功能\", \"object\": \"更多功能\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host-password.html\", \"parent\": \"live-room-host-password.html\", \"selectors\": [\"#moreActions\"], \"state\": null, \"steps\": [\"打开更多功能\", \"点击房间密码\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1002,
+    "原文": "{\"页面标识\": \"views/live-room-host-password/room-password.html\", \"name\": \"房间密码\", \"object\": \"房间密码\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host-password.html\", \"parent\": \"live-room-host-password.html\", \"selectors\": [\"#moreActions\", \"[data-host-setting=\\\"password\\\"]\"], \"state\": null, \"steps\": [\"打开更多功能\", \"点击房间密码\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1003,
+    "原文": "{\"页面标识\": \"views/live-room-host-password/access-scope.html\", \"name\": \"访问范围\", \"object\": \"访问范围\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-host-password.html\", \"parent\": \"live-room-host-password.html\", \"selectors\": [\"#moreActions\", \"[data-host-setting=\\\"scope\\\"]\"], \"state\": null, \"steps\": [\"打开更多功能\", \"点击房间密码\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1004,
+    "原文": "{\"页面标识\": \"views/live-room-cohost-active/more-actions.html\", \"name\": \"更多功能\", \"object\": \"更多功能\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-cohost-active.html\", \"parent\": \"live-room-cohost-active.html\", \"selectors\": [\"#moreActions\"], \"state\": null, \"steps\": [\"打开更多功能\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1005,
+    "原文": "{\"页面标识\": \"views/live-room-cohost-active/cohost-exit-confirm.html\", \"name\": \"退出连麦确认\", \"object\": \"退出连麦确认\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/live/live-room-cohost-active.html\", \"parent\": \"live-room-cohost-active.html\", \"selectors\": [\"[data-host-pk]\"], \"state\": null, \"steps\": [\"打开退出连麦确认\"], \"preconditions\": [\"主播正在直播\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1006,
+    "原文": "{\"页面标识\": \"views/start-live-settings/category.html\", \"name\": \"选类型\", \"object\": \"选类型\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/start-live-settings.html\", \"parent\": \"start-live-settings.html\", \"selectors\": [\"#categoryEntry\"], \"state\": null, \"steps\": [\"打开选类型\"], \"preconditions\": [\"主播具备开播资格\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1007,
+    "原文": "{\"页面标识\": \"views/start-live-settings/room-normal.html\", \"name\": \"房型（普通）\", \"object\": \"房型（普通）\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/start-live-settings.html\", \"parent\": \"start-live-settings.html\", \"selectors\": [\"#roomEntry\"], \"state\": null, \"steps\": [\"打开房型（普通）\"], \"preconditions\": [\"主播具备开播资格\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1008,
+    "原文": "{\"页面标识\": \"views/start-live-settings/room-ticket.html\", \"name\": \"房型（门票房）\", \"object\": \"房型（门票房）\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/start-live-settings.html\", \"parent\": \"start-live-settings.html\", \"selectors\": [\"#roomEntry\", \"[name=\\\"roomType\\\"][value=\\\"ticket\\\"]\"], \"state\": null, \"steps\": [\"打开房型（门票房）\"], \"preconditions\": [\"主播具备开播资格\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1009,
+    "原文": "{\"页面标识\": \"views/start-live-settings/room-password.html\", \"name\": \"房型（密码房）\", \"object\": \"房型（密码房）\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/start-live-settings.html\", \"parent\": \"start-live-settings.html\", \"selectors\": [\"#roomEntry\", \"[name=\\\"roomType\\\"][value=\\\"password\\\"]\"], \"state\": null, \"steps\": [\"进入开播设置\", \"打开房型设置\", \"选择密码房\"], \"preconditions\": [\"主播具备开播资格\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1010,
+    "原文": "{\"页面标识\": \"views/start-live-settings/beauty.html\", \"name\": \"美颜设置\", \"object\": \"美颜设置\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/start-live-settings.html\", \"parent\": \"start-live-settings.html\", \"selectors\": [\"#beautyEntry\"], \"state\": null, \"steps\": [\"进入开播设置\", \"打开美颜\"], \"preconditions\": [\"主播具备开播资格\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1011,
+    "原文": "{\"页面标识\": \"views/live-data/month.html\", \"name\": \"月数据\", \"object\": \"直播数据\", \"role\": \"主播\", \"file\": \"liveshow-proto/prototype/pages/user/host/live-data.html\", \"parent\": \"live-data.html\", \"selectors\": [\"[data-mode=\\\"month\\\"]\"], \"state\": null, \"steps\": [\"打开月数据\"], \"preconditions\": [\"主播已有直播记录\"]}"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1015,
+    "原文": "- 幸运礼物以系统概要的送出扣币与返奖入账两条流水为准；页面“净额一次结算”只描述最终余额净变化，不替代流水与重试规则。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1016,
+    "原文": "- 房管资格以当前原型“仍关注主播的粉丝”为准；历史项目说明中的无需好友不等于无需关注。场次结束不解除有效授权，取关、拉黑或禁用按当前批注自动解除。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1017,
+    "原文": "- 运营账号不是普通用户：免门票，不进入统计，只能使用所属公会虚拟金币赠送普通或定制礼物，不可赠送幸运礼物。"
+  },
+  {
+    "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+    "行": 1018,
+    "原文": "- 当前页面没有规则详情入口时，不生成查看规则详情操作；后台行为仅作为外部准备，本端结果按已有入口观察。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 3,
+    "原文": "> 来源：01-海外直播App-项目需求清单.xlsx"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 4,
+    "原文": "> 建设方：Astro galaxy holdings Ltd"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 5,
+    "原文": "> 服务方：深圳极客上线信息科技有限公司"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 6,
+    "原文": "> 角色：用户、主播、工会长、B端管理员"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 7,
+    "原文": "> 端口：用户/主播端APP+工会端APP+管理后台web"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 14,
+    "原文": "- **工会账号登录**：工会长/工会管理员账号登录（账号由管理后台开通、可停用）。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 15,
+    "原文": "- **工会信息维护**：工会名称、Logo、简介、公告；公告发布后推送名下成员。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 20,
+    "原文": "- **入会申请审批**：入会申请列表（字段：申请人 ID/昵称/头像、申请时间、来源），操作通过/拒绝（可填理由）；处理结果通知申请人。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 21,
+    "原文": "- **成员列表**：普通成员 + 已开播主播，字段（用户 ID/昵称、身份[成员/主播]、加入时间、状态）；支持按昵称/ID/身份搜索筛选。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 22,
+    "原文": "- **退会处理**：成员提交退出申请需工会长审批同意；工会长移除成员二次确认后移除。若对象为主播，联动关闭其直播权限、进行中直播由平台强制结束、未结算分成按规则锁定归属旧工会。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 26,
+    "原文": "- **主播列表**：字段（主播 ID/昵称、开播状态、直播权限[已开通/已关闭/被平台锁定]、主播等级[按累计收到的贡献值计算]、累计收益、可提现余额、违规次数）；支持筛选与导出。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 27,
+    "原文": "- **直播权限操作**：对名下主播开启/关闭直播权限（前提为管理后台已首次开通）；若被管理后台锁定，则工会端不可修改并提示原因（权限优先级：管理后台 > 工会端）。所有开关操作留痕。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 28,
+    "原文": "- **主播详情**：查看主播资料、实名认证信息、直播记录、收益概览、粉丝团、违规记录。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 32,
+    "原文": "- **收益**：主播收益明细：累计收益、可提现余额、收益流水。可按直播场次查看单场的直播数据统计"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 33,
+    "原文": "- **结算**：手动标记并录入结算信息"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 37,
+    "原文": "- **消息触达**：向名下全体成员/指定主播发送应援消息、运营公告（用户侧通知接收）。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 41,
+    "原文": "- **主播数据**：名下主播直播数据（开播场次/时长、有效天、观看人数、收礼、涨粉），支持按主播/时间段筛选、导出。有效天按主播所属自然日累计有效直播时长大于等于 3 小时计算，每自然日最多计 1 天。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 42,
+    "原文": "- **主播运营数据（平台采集、下放工会查看）**：进房 10 秒/5 分钟跳出率、平均停留时长、同时在线用户数峰值、互动率/送礼转化等维度，用于指导主播开播优化与 AB 培训。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 43,
+    "原文": "- **收益概览**：工会维度收益汇总（名下主播收礼折算收益、周期对比）。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 44,
+    "原文": "- **结算台账**：工会应得分成台账，逐笔展示每笔提现对应的平台/主播/工会三方分账明细，用于与线下结算勾稽；标注结算状态（待结算 / 已线下结算）。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 48,
+    "原文": "- **运营账号标记**：工会可将名下部分成员标记为\"运营账号（马甲号）\"，可指定投放到指定直播间烘托氛围。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 49,
+    "原文": "- **虚拟财富配置**：为运营账号配置虚拟财富值/虚拟金币（后台可配额度、上限与投放节奏），仅用于播放公屏消息和礼物效果。"
+  },
+  {
+    "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+    "行": 50,
+    "原文": "- **收益隔离**：运营账号使用虚拟金币送礼，不产生真实资金流；不计入业务统计、观众列表、榜单、主播可提现收益与分成结算。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 3,
+    "原文": "> 来源：01-海外直播App-项目需求清单.xlsx"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 4,
+    "原文": "> 建设方：Astro galaxy holdings Ltd"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 5,
+    "原文": "> 服务方：深圳极客上线信息科技有限公司"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 6,
+    "原文": "> 角色：用户、主播、工会长、B端管理员"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 7,
+    "原文": "> 端口：用户/主播端APP+工会端APP+管理后台web"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 8,
+    "原文": "> 语言：中文、英语、印尼语；一期仅交付中文界面，所有文案和可配置名称预留翻译能力"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 14,
+    "原文": "- **用户列表**：字段（用户 ID、昵称、头像、手机号/第三方登录标识、注册时间、财富等级、累计充值、累计消费、当前金币余额、所属工会、账号状态[正常/禁言中/封禁]）；筛选项（用户 ID、昵称、手机号、状态、等级区间、注册时间段）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 15,
+    "原文": "- **用户详情**：基础资料、资产（金币余额/充值消费流水）、登录设备、关注/粉丝关系、违规与处置记录。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 16,
+    "原文": "- **用户操作**：封禁/解封（选择封禁原因、时长[临时 N 天/永久]、封禁范围[登录/发言/送礼]）、禁言（时长可选）、重置资料。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 17,
+    "原文": "- **封禁申诉受理**：申诉工单列表（字段：申诉人、被封原因、申诉理由、提交时间、状态），处理动作（恢复账号 / 维持封禁，填写结论）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 21,
+    "原文": "- **主播认证审核**：认证队列（字段：主播 ID/昵称、所属工会、提交材料[证件照/资料]、提交时间、状态），操作通过/驳回（填写原因）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 22,
+    "原文": "- **直播权限管理**：开通/关闭主播直播权限；可\"锁定\"某主播权限（锁定后工会端不可改，用于纠纷仲裁）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 23,
+    "原文": "- **主播列表**：字段（主播 ID/昵称、所属工会、主播等级[按累计收到的贡献值计算]、开播状态、权限状态、累计收益、可提现余额、冻结中金额、违规次数、是否开放提现）；筛选与导出。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 24,
+    "原文": "- **主播详情**：资料、认证材料、直播记录、收益与提现流水、粉丝团、违规与处置记录。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 25,
+    "原文": "- **主播封禁与违规处置**：强制关播、警告、封禁；封禁时按级联规则处置。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 29,
+    "原文": "- **强制关播**：立即结束进行中直播，房内观众收到\"直播已结束\"提示并返回广场。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 30,
+    "原文": "- **门票房处置**：封禁/强制关播不做补偿，已购门票不退。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 31,
+    "原文": "- **关系处置**：粉丝团、工会关系按封禁类型（临时/永久）冻结或解散。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 32,
+    "原文": "- **申诉恢复**：申诉成功后按\"封禁→冻结→申诉→恢复/没收\"状态机反向恢复（解冻收益、必要时补偿、恢复权限与关系）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 33,
+    "原文": "- **永久封禁（严重违规/欺诈）**：违规所得收益依《用户/主播协议》不予结算（没收）、在途提现拦截。（按行业与竞品惯例处理，没收资金归属以平台协议为准）"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 37,
+    "原文": "- **工会列表**：字段（工会 ID/名称、工会长、名下主播数/成员数、累计收益、状态[启用/停用]、创建时间）；筛选。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 38,
+    "原文": "- **工会创建/审核**：新建工会、审核工会申请、指定/变更工会长、开通工会端账号。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 39,
+    "原文": "- **工会详情**：基础信息、名下主播/成员列表、收益与分账台账、结算记录。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 40,
+    "原文": "- **工会状态管理**：停用/启用。停用时将该公会所有管理账号置为停用，用户端隐藏该公会且不可搜索；不影响主播关系、主播身份、直播权限、正在进行的直播、运营账号和虚拟金币。启用后恢复管理账号停用前的状态；公会推荐中的该公会自动移除。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 41,
+    "原文": "- **分成规则与商品绑定**：创建分成规则（主播/公会/平台比例合计 100%，生效时间、状态、版本）；每个礼物 SKU、门票 SKU 绑定一条分成规则。成交时按商品绑定的规则版本生成分账台账。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 45,
+    "原文": "- **实时监控**：在线直播间列表（字段：直播间 ID、主播、房型[普通/门票/密码]、在线人数、开播时长、本场收礼、封面/实时截图）；筛选房型/工会。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 46,
+    "原文": "- **监控处置**：查看直播画面（含密码房，平台超级权限可无密码进入抽检）、警告主播、一键强制关播、断流。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 47,
+    "原文": "- **巡房管理**：巡房人员排班与巡房记录；巡房角色可进入任意直播间（含私密房）查看、警告、强制关播。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 48,
+    "原文": "- **直播记录**：历史直播列表（字段：场次 ID、主播、房型、开播/结束时间、时长、峰值/累计观看、收礼、营收）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 52,
+    "原文": "- **机审告警队列**：直播流截图/视频机审告警（字段：直播间/主播、命中类型、风险等级、截图、时间），操作忽略/转人工/直接处置。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 53,
+    "原文": "- **人工复审队列**：待人工复核内容列表，处置动作（警告 / 强制关播 / 封禁 / 内容下架），处置留痕。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 54,
+    "原文": "- **密码房巡查**：平台可无密码进入或抽检任意密码房，机审对密码房同样截图巡查，举报可穿透密码房（合规红线，内部）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 55,
+    "原文": "- **举报处理**：举报工单队列（字段：举报人、被举报对象、举报类型、证据、状态、处置结果），与封禁/下架联动。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 56,
+    "原文": "- **违规类型**：举报处理二级菜单；支持排序、新增、编辑、删除和启用/禁用，前三个系统预置类型固定启用且不可删除。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 60,
+    "原文": "- **礼物管理**：礼物列表（字段：礼物 ID、名称、图标、分类[普通/幸运/定制]、金币单价、特效资源、排序权重、上下架状态），增删改、上下架、特效绑定。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 61,
+    "原文": "- **定制礼物管理**：限时/活动礼物的生效-失效时间配置，运营定期维护。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 62,
+    "原文": "- **幸运礼物概率配置**：6 档奖励（0/5/10/50/100/1000 金币）、各档中奖概率、奖励倍数、基础金币、三档 RTP（单次96%/连送10次97%/连送100次98%）、主播分成比例（默认 1%）均后台手动可调；含\"幸运礼物上架灰度开关\"。支持导出配置用于测试环境大样本跑测。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 63,
+    "原文": "- **道具配置**：道具（灯牌/头衔/勋章/座驾/气泡/头像框等）列表，类型、发放规则（等级/签到/任务/活动）、有效期、上下架。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 67,
+    "原文": "- **Banner/活动位/开屏配置**：位置、素材、跳转、排期（生效/失效时间）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 68,
+    "原文": "- **推送管理**：系统/运营推送、定向推送（受众筛选、定时/立即发送、推送记录）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 69,
+    "原文": "- **榜单配置**：榜单类型、统计周期、是否发奖及奖励规则。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 70,
+    "原文": "- **充值套餐配置**：金币档位、定价、赠送金币、新人首充礼包。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 71,
+    "原文": "- **签到/任务配置**：签到奖励规则、任务项与奖励配置。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 72,
+    "原文": "- **邀请拉新配置**：注册奖励额度、充值返利规则（累计充值/比例/有效期）、防刷限制；拉新数据统计（邀请人排行、绑定关系与返利金币明细）；支持手动建立/调整邀请绑定关系。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 73,
+    "原文": "- **工会推荐位配置**：配置首页/工会列表默认展示的推荐工会（默认 5 个）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 74,
+    "原文": "- **高风险玩法上架开关**：门票房、密码房、幸运礼物的灰度开关（首版上架关闭，上架通过后开启）。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 75,
+    "原文": "- **敏感词库配置**：公屏/私信/昵称/动态敏感词维护。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 79,
+    "原文": "- **运营账号（马甲）管理**：标记/维护运营账号，与真实用户区分，可分配至指定直播间/工会。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 80,
+    "原文": "- **虚拟金币管理**：为运营账号发放/配置虚拟金币（仅后台可见，不计入真实充值流水）；虚拟金币送礼只播放公屏消息和礼物效果，不计入业务统计、观众列表、榜单、主播真实收益与分成结算。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 81,
+    "原文": "- **隔离与对账**：虚拟资产与真实资金完全隔离，纳入资金守恒对账时单列，确保虚拟送礼不污染真实营收与提现口径。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 85,
+    "原文": "- **充值流水**：充值订单列表（字段：订单号、用户、渠道[IAP/GooglePlay/H5/第三方钱包]、金额、到账金币、状态、时间）；分渠道对账。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 86,
+    "原文": "- **提现审核（平台终审）**：提现工单列表（字段：主播、所属工会、工会初审状态、申请金额、可提现余额、冻结金额、收款账户与户名、状态）；操作通过（打款）/ 驳回；打款记录与到账回执。一期线下结算记录+财务报表为主"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 87,
+    "原文": "- **分账台账**：逐笔记录每笔结算的平台、主播、公会应付额，以及命中的分成规则和版本；线上台账与工会线下实付。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 88,
+    "原文": "- **退款与拒付处理**：接入 Apple/Google 退款与第三方 chargeback 回调，按规则红冲。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 89,
+    "原文": "- **资金对账**：日切资金守恒报表，差异自动告警"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 90,
+    "原文": "- **门票资金**：门票收入理解为普通礼物，计入主播收益、按普通礼物口径参与结算分成。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 91,
+    "原文": "- **幸运礼物资金**：中奖返奖发放给送礼用户（返金币）；主播收益按用户实际消耗金币的 1%（暂定，后台可调）计入，与普通礼物收益合并结算；不足 1 的小数直接舍去、不计入。RTP 与主播分成比例后台可配。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 95,
+    "原文": "- **可视化 Dashboard：**：多维度看板，支持按时间/地区/工会/主播维度查看，颗粒度可细化配置；核心指标概览 + 趋势曲线 + 明细导出。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 96,
+    "原文": "- **用户消费数据（平台核心）**：充值/消费/营收/ARPU/付费率/付费转化，可按渠道与地区拆分。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 97,
+    "原文": "- **用户增长数据（平台核心）**：新增、活跃（DAU/MAU）、留存（次日/7 日/30 日）、来源渠道、流失。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 98,
+    "原文": "- **主播运营数据（下放公会查看）**：进房 10 秒/5 分钟跳出率、平均停留时长、同时在线峰值、互动率/送礼转化、涨粉，用于指导开播优化与 AB 培训。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 99,
+    "原文": "- **直播数据**：开播数、开播时长、有效天、房间人气、连麦数据。有效天按主播所属自然日累计有效直播时长大于等于 3 小时计算，每自然日最多计 1 天。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 100,
+    "原文": "- **收益数据**：主播收益榜、工会收益榜、名下主播产出、分账汇总。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 101,
+    "原文": "- **数据采集**：前端行为埋点采集支撑上述维度。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 105,
+    "原文": "- **角色权限管理（RBAC）**：后台账号、角色与权限项配置；关键操作记录操作审计日志。"
+  },
+  {
+    "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+    "行": 106,
+    "原文": "- **系统参数配置**：提现门槛与到账通道、金币汇率、金币收益换算规则。"
+  }
+]

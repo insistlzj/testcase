@@ -4,8 +4,11 @@ import crypto from "node:crypto";
 import { pathToFileURL } from 'node:url';
 import { validateGenerationInput } from "./validate-generation-input.mjs";
 import { loadTestcaseLanguageRules, validateTestcaseRecords } from "./validate-testcase-json.mjs";
-import { localPath, fingerprint } from './requirement-traceability.mjs';
+import { localPath, fingerprint, readUnits, assertCoverageReadyForDesign, coverageGenerationTasks } from './requirement-traceability.mjs';
 import { verifyMainBasis } from './mainbasis.mjs';
+import { buildExecutionScenarios } from './execution-scenarios.mjs';
+import { assertStableDeliveryName, publishArtifact } from './publish-delivery-artifact.mjs';
+import {validateDesignCoverage} from './design-coverage.mjs';
 
 const hashFile = async (file) => crypto.createHash("sha256").update(await fs.readFile(file)).digest("hex");
 const read = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
@@ -21,8 +24,17 @@ export async function validateWorkbookExportPaths(taskDir, root, sourcePath, out
     && destination.endsWith('.xlsx') && stage === path.basename(destination).startsWith('阶段性-'),
     stage ? '阶段性工作簿必须直接写入当前项目固定输出目录且文件名以“阶段性-”开头' : '工作簿必须直接写入当前项目固定输出目录，正式导出不得使用“阶段性-”前缀');
   localPath(root,destination);
-  try { await fs.lstat(outputPath); throw new Error('工作簿已存在，必须使用新编号，禁止覆盖'); }
-  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (manifest.项目名称 === 'Luma Live') {
+    assertStableDeliveryName(path.basename(outputPath));
+    const {batch} = await resolveTaskBatch(taskDir,root);
+    const item = batch.端任务.find(item => path.resolve(localPath(root,item.任务目录)) === path.resolve(taskDir));
+    const expected = `${stage?'阶段性-':''}${item?.端名}-${item?.模块名称}.xlsx`;
+    requirePass(item?.端名 && item?.模块名称 && path.basename(outputPath) === expected,
+      'Luma Live 工作簿必须使用批次端名和模块名的固定文件名，不附日期或编号');
+  } else {
+    try { await fs.lstat(outputPath); throw new Error('工作簿已存在，必须使用新编号，禁止覆盖'); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
 }
 
 export async function resolveTaskBatch(taskDir, root) {
@@ -54,13 +66,9 @@ export async function authorizeWorkbookExport(taskDir, root, sourcePath, outputP
 }
 
 export async function saveNewWorkbook(workbook, outputPath, beforePublish = async () => {}) {
-  const temporary = `${outputPath}.${crypto.randomUUID()}.tmp.xlsx`;
-  try {
-    await workbook.save(temporary);
-    await beforePublish();
-    // Exclusive publication also protects against two exports choosing the same filename.
-    await fs.copyFile(temporary,outputPath,fs.constants.COPYFILE_EXCL);
-  } finally { await fs.rm(temporary,{force:true}); }
+  const overwrite = path.basename(path.dirname(outputPath)) === 'Luma Live-case';
+  if (overwrite) assertStableDeliveryName(path.basename(outputPath));
+  await publishArtifact(outputPath, file => workbook.save(file), beforePublish, {overwrite});
 }
 
 async function projectFingerprint(directory) {
@@ -212,13 +220,23 @@ export async function validateTestcaseDelivery(taskDir, repoRoot, { phase = "fin
     requirePass(report.状态 === "通过" && report.JSON一致性差异数 === 0, "Excel 内容核对未通过");
     requirePass(report.工作簿SHA256 === await hashFile(workbook), "Excel 检查报告对应的文件已变化");
     requirePass(report.候选SHA256 === await hashFile(candidatePath), "Excel 检查报告对应的候选已变化");
+    if (['2.0','3.0'].includes(report.工作簿结构版本)) {
+      requirePass(report.候选视图差异数 === 0 && report.工作表?.候选与待拆分, '候选工作表未完成核对');
+      requirePass(report.候选视图SHA256 === fingerprint(inputCheck.需求覆盖?.候选视图 || null), 'Excel 候选视图对应的覆盖记录已变化');
+    }
+    if(report.工作簿结构版本==='3.0'){
+      requirePass(entries.get('scripts/execution-scenarios.mjs')?.角色==='执行工具' && entries.get('scripts/execution-scenarios.mjs')?.['SHA-256']===await hashFile(path.join(repoRoot,'scripts/execution-scenarios.mjs')),'执行场景实现须登记为哈希一致的执行工具');
+      const scenes=buildExecutionScenarios(candidate.测试用例),review=report.执行场景核对;
+      requirePass(review?.差异数===0 && report.工作表?.执行场景,'执行场景未完成实际工作簿核对');
+      requirePass(review.验证点数===candidate.测试用例.length && review.执行场景数===scenes.length && review.归组SHA256===fingerprint(scenes),'执行场景与当前验证点归组不一致');
+    }
   }
   return { 状态: "通过", 阶段: phase, 输入清单SHA256: await hashFile(manifestFile), 候选SHA256: candidateHash,
     ...(inputCheck.需求覆盖 ? { 需求覆盖: inputCheck.需求覆盖 } : {}) };
 }
 
 export function validateBatchAgreement(batch, manifests, states) {
-  requirePass(batch.schemaVersion === '1.0' && ['完整覆盖','允许部分交付'].includes(batch.交付要求), '批次缺少版本或明确交付要求');
+  requirePass(batch.schemaVersion === '1.0' && ['完整覆盖','完整设计覆盖','允许部分交付'].includes(batch.交付要求), '批次缺少版本或明确交付要求');
   requirePass(Array.isArray(batch.目标端) && batch.目标端.length >= 1 && batch.目标端.every(end => typeof end === 'string' && end.trim())
     && new Set(batch.目标端).size === batch.目标端.length, '批次目标端为空或重复');
   requirePass(Array.isArray(batch.端任务) && batch.端任务.length === batch.目标端.length
@@ -239,11 +257,104 @@ export function validateBatchAgreement(batch, manifests, states) {
 export function summarizeBatchCoverage(batch, results) {
   const unfinished = results.flatMap(result => (result.需求覆盖.未完成项 || []).map(item => ({端名:result.端名,...item})));
   const complete = results.every(result => result.需求覆盖.交付性质 === '完整覆盖') && !unfinished.length;
-  const satisfied = complete || batch.交付要求 === '允许部分交付';
+  const designed=batch.交付要求==='完整设计覆盖' && results.length>0 && results.every(r=>r.设计覆盖?.状态==='通过'&&r.设计覆盖.生成遗漏数===0);
+  const satisfied = complete || designed || batch.交付要求 === '允许部分交付';
   const action = satisfied ? (complete ? '可完整交付' : '可按授权部分交付')
-    : unfinished.some(item => item.状态 === '未覆盖') ? '继续补齐生成缺口'
+    : unfinished.some(item => !['待确认', '需求待确认'].includes(item.状态)) ? '继续补齐生成缺口'
     : unfinished.length ? '等待业务确认' : '复核交付性质声明';
-  return {交付性质:complete?'完整覆盖':'部分覆盖',交付要求满足:satisfied,后续动作:action,未完成项:unfinished};
+  return {交付性质:complete?'完整覆盖':designed?'完整设计覆盖':'部分覆盖',交付要求满足:satisfied,
+    后续动作:designed?'可交付完整设计，执行准备单独跟踪':action,未完成项:designed?[]:unfinished,
+    ...(designed?{执行准备未完成项:unfinished,待准备设计数:results.reduce((n,r)=>n+r.设计覆盖.待准备设计数,0)}:{})};
+}
+
+async function checkTaskDesign(taskDir,root,manifest,workbook) {
+  const file=path.join(taskDir,'semantic-scenario-designs.json'),relative=path.relative(root,file).split(path.sep).join('/');
+  const entry=manifest.输入文件.find(e=>e.路径===relative);
+  requirePass(entry?.角色==='本次派生产物'&&entry.允许定义业务规则===false&&entry['SHA-256']===await hashFile(file),'设计交付必须绑定本任务当前语义设计');
+  const semantic=await read(file),coverage=await read(path.join(taskDir,'requirement-coverage.json'));
+  const units=await read(path.join(taskDir,'requirement-units.json'));
+  const basis=manifest.输入文件.find(e=>e.角色==='当前业务证据'&&e.路径.endsWith('/统一需求文档.md'));
+  requirePass(basis,'设计交付缺少当前MainBasis业务依据');
+  const result=validateDesignCoverage(units,coverage,semantic,{targetEnd:manifest.目标范围.端名,mainBasisHash:basis['SHA-256']});
+  if(workbook&&result.待准备设计数){
+    const report=await read(path.join(taskDir,'delivery-verification.json')),v=report.待准备设计核对;
+    requirePass(v?.数量===result.待准备设计数&&v.差异数===0&&v.语义设计SHA256===entry['SHA-256']
+      &&report.工作表?.待准备用例设计,'实际Excel缺少当前版本的待准备设计或核对未通过');
+  }
+  return result;
+}
+
+// A read-only work queue, not another coverage ledger or an export authorization.
+export function coverageNextSteps(units, coverage) {
+  const ready = assertCoverageReadyForDesign(units, coverage);
+  if (ready.待拆分来源.length) return {后续动作:'补齐并锁定独立需求分支',
+    待处理数:ready.待拆分来源.length, 定位:ready.待拆分来源.slice(0, 5)};
+  const tasks = coverageGenerationTasks(units, coverage);
+  const transitions = (coverage.状态转换处理 || []).filter(item => item.状态 === '未覆盖');
+  if (tasks.length || transitions.length) return {后续动作:'继续补齐生成缺口',
+    待处理数:tasks.length + transitions.length, 定位:[...tasks, ...transitions].slice(0, 5)};
+  return null; // Pending decisions still need the existing full delivery validation.
+}
+
+export async function inspectBatchNextAction(batchFile, repoRoot = process.cwd()) {
+  const root = path.resolve(repoRoot), file = path.resolve(batchFile);
+  const family = path.relative(root, path.dirname(file)).split(path.sep).join('/');
+  const result = {状态:'执行衔接检查，不代替交付校验', 允许结束任务:false, 后续动作:'', 待处理:[]};
+  const add = (后续动作, 说明, extra = {}) => result.待处理.push({后续动作, 说明, ...extra});
+  let batch, units;
+  try {
+    const resolved = await resolveTaskBatch(path.dirname(file), root);
+    requirePass(resolved.file === file, '必须检查本轮 batch.json');
+    batch = resolved.batch;
+    const metrics = await read(path.join(path.dirname(file), 'pipeline-metrics.json'));
+    requirePass(fingerprint(metrics.任务?.交付范围) === fingerprint(batchScope(batch)), '原定范围缺失或已变更');
+    requirePass(batch.端任务?.length > 0 && batch.目标端?.length === batch.端任务.length
+      && new Set(batch.端任务.map(item => item.端名)).size === batch.目标端.length
+      && batch.端任务.every(item => batch.目标端.includes(item.端名)
+        && item.任务目录?.startsWith(family + '/')), '端任务未覆盖本轮范围');
+    const {baseline} = await verifyMainBasis(root, batch.项目目录);
+    requirePass(baseline.需求更新任务目录 === family
+      || baseline.需求更新任务目录.startsWith(family + '/'), '须先完成本批上游同步，不能直接使用旧 MainBasis');
+    units = await readUnits(root, baseline.文档);
+    for (const unit of units) if (unit.路径 === baseline.文档[1].路径) unit.风险 = true;
+  } catch (error) {
+    add('核对批次范围并完成当前上游与 MainBasis 同步', error.message);
+  }
+  if (units) for (const item of batch.端任务) {
+    const directory = localPath(root, item.任务目录);
+    try {
+      const designMode=batch.交付要求==='完整设计覆盖';
+      if(designMode)await checkTaskDesign(directory,root,await read(path.join(directory,'generation-input-manifest.json')));
+      const step = designMode?null:coverageNextSteps(units, await read(path.join(directory, 'requirement-coverage.json')));
+      if (step && batch.交付要求 !== '允许部分交付') add(step.后续动作, '从当前需求覆盖记录继续；不得由候选反填需求基线', {端名:item.端名, ...step});
+    } catch (error) { add('修正当前全文覆盖记录及独立分支', error.message, {端名:item.端名}); }
+    try { await read(path.join(directory, 'generation-input-manifest.json')); }
+    catch (error) { add('建立或修正生成输入清单', error.message, {端名:item.端名}); }
+  }
+  if (!result.待处理.length) {
+    try {
+      const delivery = await validateTestcaseBatch(file, root);
+      if (!delivery.交付要求满足) {
+        add(delivery.后续动作, '按已校验的覆盖去向继续处理', {未完成项:delivery.未完成项});
+      } else {
+        for (const item of batch.端任务) {
+          try {
+            requirePass(item.工作簿, '尚未登记本端工作簿路径');
+            await fs.access(localPath(root, item.工作簿));
+            await fs.access(localPath(root, item.任务目录 + '/delivery-verification.json'));
+          } catch (error) { add('登记、导出并检查本端 Excel', error.message, {端名:item.端名}); }
+        }
+        if (!result.待处理.length) {
+          const checked = await validateTestcaseBatch(file, root, {workbooks:true});
+          requireDeliverySatisfied(checked);
+          result.允许结束任务 = true;
+          result.后续动作 = '执行 task-finish 完成最终计时及交付复检';
+        }
+      }
+    } catch (error) { add('修正交付校验指出的最早受影响环节', error.message); }
+  }
+  result.后续动作 ||= result.待处理[0]?.后续动作;
+  return result;
 }
 
 export async function validateTestcaseBatch(batchFile, repoRoot = process.cwd(), {workbooks = false} = {}) {
@@ -272,6 +383,7 @@ export async function validateTestcaseBatch(batchFile, repoRoot = process.cwd(),
       phase:'final', ...(workbooks ? {workbook:localPath(root, item.工作簿)} : {}),
     });
     requirePass(result.需求覆盖, '批次没有完成 MainBasis 全文覆盖核对');
+    if(batch.交付要求==='完整设计覆盖')result.设计覆盖=await checkTaskDesign(localPath(root,item.任务目录),root,manifests[results.length],workbooks);
     results.push({端名:item.端名, ...result});
   }
   // Recheck after all ends: a later end must not make an earlier check stale.
@@ -293,9 +405,10 @@ export async function validateTestcaseBatch(batchFile, repoRoot = process.cwd(),
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const [command, file, option] = process.argv.slice(2);
   try {
-    requirePass(command === '--batch' && file && (!option || option === '--workbooks'), '用法：validate-testcase-delivery.mjs --batch <本轮batch.json> [--workbooks]');
-    const result = await validateTestcaseBatch(file,process.cwd(),{workbooks:option==='--workbooks'});
+    requirePass(['--batch', '--next'].includes(command) && file && (!option || (command === '--batch' && option === '--workbooks')), '用法：validate-testcase-delivery.mjs <--batch|--next> <本轮batch.json> [--workbooks]');
+    const result = command === '--next' ? await inspectBatchNextAction(file)
+      : await validateTestcaseBatch(file,process.cwd(),{workbooks:option==='--workbooks'});
     process.stdout.write(JSON.stringify(result,null,2)+'\n');
-    if (!result.交付要求满足) process.exitCode = 2;
+    if (command === '--batch' && !result.交付要求满足) process.exitCode = 2;
   } catch (error) { process.stderr.write(error.message+'\n'); process.exitCode = 1; }
 }

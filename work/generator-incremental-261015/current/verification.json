@@ -1,0 +1,168 @@
+{
+  "说明": "仅验证第3项自动入口；保留当前输入校验与全部草稿内容；不批准业务语义，不恢复正式生成，不把耗时当作提速收益",
+  "结果": [
+    {
+      "端": "user",
+      "输入门禁": "pre-generate通过",
+      "来源场景": 1879,
+      "契约草稿": 1120,
+      "待补设计": 759,
+      "已语义复核": 0,
+      "正式用例": 0,
+      "代表场景数": 68,
+      "代表状态统计": {
+        "设计待补充": 24,
+        "草稿结构通过，待语义复核": 43,
+        "单条质量不通过，局部隔离": 1
+      },
+      "质量问题定位数": 54,
+      "公共反例测试数": 81,
+      "反例检查版本": "0f381dff6757aae7def0bdad83df082bbe1d0bbd02644e99665cab7fbdf50fd0",
+      "有效契约与第1项一致": true,
+      "场景集合完整": true,
+      "单端经过毫秒": 4400
+    },
+    {
+      "端": "guild",
+      "输入门禁": "pre-generate通过",
+      "来源场景": 263,
+      "契约草稿": 159,
+      "待补设计": 104,
+      "已语义复核": 0,
+      "正式用例": 0,
+      "代表场景数": 7,
+      "代表状态统计": {
+        "草稿结构通过，待语义复核": 6,
+        "设计待补充": 1
+      },
+      "质量问题定位数": 17,
+      "公共反例测试数": 81,
+      "反例检查版本": "0f381dff6757aae7def0bdad83df082bbe1d0bbd02644e99665cab7fbdf50fd0",
+      "有效契约与第1项一致": true,
+      "场景集合完整": true,
+      "单端经过毫秒": 4270
+    },
+    {
+      "端": "admin",
+      "输入门禁": "pre-generate通过",
+      "来源场景": 420,
+      "契约草稿": 149,
+      "待补设计": 271,
+      "已语义复核": 0,
+      "正式用例": 0,
+      "代表场景数": 7,
+      "代表状态统计": {
+        "设计待补充": 3,
+        "草稿结构通过，待语义复核": 4
+      },
+      "质量问题定位数": 3,
+      "公共反例测试数": 81,
+      "反例检查版本": "0f381dff6757aae7def0bdad83df082bbe1d0bbd02644e99665cab7fbdf50fd0",
+      "有效契约与第1项一致": true,
+      "场景集合完整": true,
+      "单端经过毫秒": 4282
+    }
+  ],
+  "原任务及交付物检查": {
+    "文件数": 24,
+    "哈希变化数": 0,
+    "文件": [
+      {
+        "路径": "work/liveshow-regenerate-261015-001/batch.json",
+        "SHA256": "9e1c12c0fa592d572db16d5500ab923980989565647694b54b91bb1b795bdcff"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/pipeline-metrics.json",
+        "SHA256": "67b6fbda02f521952834b4ff70fd7832026f0494822b0db991c33b3454eecec8"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/current-export-delivery.json",
+        "SHA256": "48ee5e901c81c1fda65d6dfb3daec3432ba0dec8e79ba2aaeb1ad4e7bcc24573"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/user/final-testcases.json",
+        "SHA256": "4e43cef07830afb4bc7f97b232a54324b468dd864a49451cad72fd74881d24df"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/user/candidate-testcases.json",
+        "SHA256": "4e43cef07830afb4bc7f97b232a54324b468dd864a49451cad72fd74881d24df"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/user/independent-source-contracts.json",
+        "SHA256": "d40c32d4dfd94581b76eae8678b2748bfa672a967795fee43877a5476646ec6c"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/user/semantic-scenario-designs.json",
+        "SHA256": "295d6946c90eeb805f4efb6c6df4f442c31b24d0e8882b684b8f8cfe6364ccbb"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/user/generation-input-manifest.json",
+        "SHA256": "0d1f3f305aad9bb2238b2081823a2a14bfddc3ad79097ceea34c119d3cfe8e49"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/user/requirement-coverage.json",
+        "SHA256": "45fb694c1429c7489e4a58baebe4ae7c08bbb1063481c76eefa379d569c1ccac"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/guild/final-testcases.json",
+        "SHA256": "aedf4510c036e7154ff58d95b4df2c622da5ac316a2fe45e355d7a2617d64013"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/guild/candidate-testcases.json",
+        "SHA256": "aedf4510c036e7154ff58d95b4df2c622da5ac316a2fe45e355d7a2617d64013"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/guild/independent-source-contracts.json",
+        "SHA256": "5abf3a85ccb931d9c72a066d78a3d5feb91f529280ac32be78432e2a473da7ae"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/guild/semantic-scenario-designs.json",
+        "SHA256": "cafae40bb429a6bcad61b785744f872df40e4434382e18f080877a223372b3e3"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/guild/generation-input-manifest.json",
+        "SHA256": "cfd9d0c05f6ba4fa8de2350b3eeb71c184f135cb9138ad29cf6fc4e8ea389da3"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/guild/requirement-coverage.json",
+        "SHA256": "eee6bcb4ea8d8b8874728b9940d5793dfe50a44c1360a082fe7531f4df6569f5"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/admin/final-testcases.json",
+        "SHA256": "eae2f6e8d7a34f3f4e03deb60fc7e0ac4a227c2bf7778e3bbf831c868d071c9a"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/admin/candidate-testcases.json",
+        "SHA256": "eae2f6e8d7a34f3f4e03deb60fc7e0ac4a227c2bf7778e3bbf831c868d071c9a"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/admin/independent-source-contracts.json",
+        "SHA256": "9947f2043b3610cd7bac1537f90f0bc699c76b9690b2c55d0ea989dc2595574e"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/admin/semantic-scenario-designs.json",
+        "SHA256": "023a4118a0bffb733306542ea4043f67f9fa8a0526bd7eb0919baa714eb497fd"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/admin/generation-input-manifest.json",
+        "SHA256": "4509c5027b9d3de477ca1714dcd035de0bc23514357fd84a5bc232ccc2c7852d"
+      },
+      {
+        "路径": "work/liveshow-regenerate-261015-001/admin/requirement-coverage.json",
+        "SHA256": "40a46533ab7676e1637c96c0c960510490895a315ce62ceb4e992a30e087bfe5"
+      },
+      {
+        "路径": "outputs/Luma Live-case/阶段性-用户App-全部模块-261015-005.xlsx",
+        "SHA256": "7ecbf659436a6e9a176bef65a8ebb5e1550c2788412e367d849192eef90f137c"
+      },
+      {
+        "路径": "outputs/Luma Live-case/阶段性-公会App-全部模块-261015-005.xlsx",
+        "SHA256": "15d74e48a3a72861888b454a7a7c9c53a2c0d06f12cd2323a75488ad0d6a666e"
+      },
+      {
+        "路径": "outputs/Luma Live-case/阶段性-管理后台-全部模块-261015-005.xlsx",
+        "SHA256": "b2536984606646c6de54d62799636928f63d1636bfd4a95371437d0d0bd90c1d"
+      }
+    ]
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "状态": "源设计修复已应用，尚待重新导出",
+  "生成前检查": {
+    "状态": "通过",
+    "检查范围": "生成器正反例与共用质量接口；不代替业务语义复核",
+    "测试数": 90,
+    "通过数": 90,
+    "失败数": 0,
+    "输入版本": [
+      {
+        "路径": "AGENTS.md",
+        "SHA256": "ca4b074f3b1c803bd49b870b328815e7894be12a4c0a1e067f99fc05762dc5ca"
+      },
+      {
+        "路径": "scripts/calculation.mjs",
+        "SHA256": "3c8d97630d54bd513ce703f95790a0c43c2a8cc98a51d961a34059cc9da0955f"
+      },
+      {
+        "路径": "scripts/design-source-contracts.mjs",
+        "SHA256": "9e6aaceb9b2708aef3e9af0748368c71ca5f5727bee6dd4b8fc85532a270ad00"
+      },
+      {
+        "路径": "scripts/evidence-dependencies.mjs",
+        "SHA256": "22402274305bc79c838c6b3af76a2086657ababa8b32658a6194a8f61bdcd407"
+      },
+      {
+        "路径": "scripts/evidence-discovery.mjs",
+        "SHA256": "492cff6234ce9e265f8f27916be9f39e7e3facf723d85065d34213d8df074a06"
+      },
+      {
+        "路径": "scripts/execution-inputs.mjs",
+        "SHA256": "a52cac6e54c00a845f49c6e9337b6d11ea03ee02328b18f9feead09d4104875a"
+      },
+      {
+        "路径": "scripts/execution-preparation.mjs",
+        "SHA256": "bf05e17d09b1b0408628de00faa182d3f12cd886cc23a612fc791e8dbec30aac"
+      },
+      {
+        "路径": "scripts/execution-preparation.test.mjs",
+        "SHA256": "56a720fdc3d5e4d8969b94fd3dc1efaae67a25c9638f6cbe94e97fbe47ddb49e"
+      },
+      {
+        "路径": "scripts/execution-scenarios.mjs",
+        "SHA256": "2affc42c705a4bfa122ba0c1deac909b8f639b0df249f3880ab96579a061a08f"
+      },
+      {
+        "路径": "scripts/generator-preflight.mjs",
+        "SHA256": "3b8971a835b254db9f194f608d43ef63dfa4fae93e3c87f0d73194eb2f551c63"
+      },
+      {
+        "路径": "scripts/generator-quality.test.mjs",
+        "SHA256": "975f2b82b6c4e8aa0d368eed6414046edbaacd86e84a65db886b899cdf84b854"
+      },
+      {
+        "路径": "scripts/liveshow-evidence.mjs",
+        "SHA256": "304c5403805d1833f77328b20de63ed0522a1727e7b7bf7e6e102cb8a17fa2a6"
+      },
+      {
+        "路径": "scripts/liveshow-scope-evidence.mjs",
+        "SHA256": "e18b8e4263cd500bdf14db5fd236fa80e4d60b2ff22f22bb7c1288c375a992c4"
+      },
+      {
+        "路径": "scripts/mainbasis.mjs",
+        "SHA256": "78b75c606484b12deb033402524d846399f92e991b36129dbb9c009db722aa54"
+      },
+      {
+        "路径": "scripts/pipeline-metrics.mjs",
+        "SHA256": "2e5d7fb60bfc614db00d32dda4e4d8885e671cd5f37ce457f4262dcf7b35eb01"
+      },
+      {
+        "路径": "scripts/precondition-quality.mjs",
+        "SHA256": "f76396f1bac38abd44ca044a5008754ec012f6d74ca6152dd795577b57dff4af"
+      },
+      {
+        "路径": "scripts/precondition-quality.test.mjs",
+        "SHA256": "c9bf2ba5c4c86899af23a272e08538709b8a817a9c17c2d0f57a9a048103bcb4"
+      },
+      {
+        "路径": "scripts/preparation-design.mjs",
+        "SHA256": "ba7572edc8d566a31d439d61846dfd56ba2c3d0031d0779c18471adcb6be3666"
+      },
+      {
+        "路径": "scripts/projects/luma-live/record-preparation.mjs",
+        "SHA256": "817c590c7b816f85429a5bc6ce3e675bdbe840c2eae26a8c828fb4cfb53431e6"
+      },
+      {
+        "路径": "scripts/prototype-directory.mjs",
+        "SHA256": "dcfc4e4b06caaf2d0dd25a047fd7c7a9a74fb80c93745ca5317289b707210b80"
+      },
+      {
+        "路径": "scripts/requirement-traceability.mjs",
+        "SHA256": "fce1f0696216ad5bfdc7bcf4630d45bccb8838e8a8058c06658d82576b75bbed"
+      },
+      {
+        "路径": "scripts/scenario-design.mjs",
+        "SHA256": "13e337056f79deba52e897e109c34c2d7ce83fed435cca624c5845103ba8af7b"
+      },
+      {
+        "路径": "scripts/scope-scenario-design.mjs",
+        "SHA256": "d666445c58c05f958f35ca822027e44571212a90c028a10d2f75c3021fa31f0d"
+      },
+      {
+        "路径": "scripts/scope-scenario-design.test.mjs",
+        "SHA256": "0b1c8371a931f53b49dc71b76bc01f724369068e41b8ad1b9dccfb775a753597"
+      },
+      {
+        "路径": "scripts/source-contract-design.mjs",
+        "SHA256": "4d2a083ae76d3604454a3ea07279dfcf0d44b1049b43ce49477a9f7ab6126615"
+      },
+      {
+        "路径": "scripts/source-contract-design.test.mjs",
+        "SHA256": "0235374278b55b3844fc9c85ec83b0d43afb0130f8fa52633e1660d9c1bd1a6b"
+      },
+      {
+        "路径": "scripts/source-granularity.mjs",
+        "SHA256": "36ef65f84b747cb7546f4af0917f386c8ec38840a92ef356348445f48f53ba8a"
+      },
+      {
+        "路径": "scripts/source-granularity.test.mjs",
+        "SHA256": "aa58874ea6d76f08af43f47acab92f2a95d0442982592a3b546da3edfbe4e277"
+      },
+      {
+        "路径": "scripts/testcase-design.mjs",
+        "SHA256": "ab401a0d7ec5f3fcbf7f3d17cd01745b31e1a6cb3dcc2bf3e94bec4541a027a4"
+      },
+      {
+        "路径": "scripts/testcase-design.test.mjs",
+        "SHA256": "31f661d523a10224618b540025787c247e46ee1fec69b523f5949275b06f50e4"
+      },
+      {
+        "路径": "scripts/validate-discovery.mjs",
+        "SHA256": "bbd955febc4314b2c3ec65ca041a1dfa2ebd4c90ec85f1d85a676e7e60db7903"
+      },
+      {
+        "路径": "scripts/validate-generation-input.mjs",
+        "SHA256": "83ce80a64ab5634c0627262c44b699a0b0cf11e869e9fe370daf190b10dcb38e"
+      },
+      {
+        "路径": "scripts/validate-preparation-input.mjs",
+        "SHA256": "600691e55b2402af334f5889a2118e4eab8841a6f515ed187d8d9bd62f5c0fec"
+      },
+      {
+        "路径": "scripts/validate-testcase-delivery.mjs",
+        "SHA256": "6d33848e433c78cdd0b7ed98b9094deeffe322507f29a303c07d17d12491b677"
+      },
+      {
+        "路径": "scripts/validate-testcase-json.mjs",
+        "SHA256": "1a71ca8f79e0ece15ae85522d1dea5278a315469479ba0b8cb9218f7d3ba81bf"
+      },
+      {
+        "路径": "scripts/validate-testcase-json.test.mjs",
+        "SHA256": "5c4f9a63bd98776060532c85462d485117e2b52fbb1bdb9398a84099be79c448"
+      }
+    ],
+    "内容SHA256": "9163eed54eff7613097336585b78c3409786bab2e74ffe8e5019dc60cd5b2fa5"
+  },
+  "步骤与结果变化": 0,
+  "端": [
+    {
+      "端": "user",
+      "修改场景": 552,
+      "修改既有用例": 441
+    },
+    {
+      "端": "guild",
+      "修改场景": 273,
+      "修改既有用例": 200
+    },
+    {
+      "端": "admin",
+      "修改场景": 517,
+      "修改既有用例": 488
+    }
+  ]
+}

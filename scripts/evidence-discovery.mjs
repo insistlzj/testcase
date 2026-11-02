@@ -14,7 +14,8 @@ export const normalizeMeaning = value => String(value).normalize('NFKC').replace
   .replace(/通知授权说明|通知说明弹窗|通知说明/gu,'通知说明').replace(/普通用户|用户账号/gu,'用户')
   .replace(/当前封面|直播封面/gu,'封面');
 const actionVerb = '(?:点击|选择|切换|输入|清空|取消|关闭|开启|确认|保存|退出|打开|进入|提交|发送|赠送|查看|恢复|返回|接受|拒绝|搜索|授权|删除|修改|重新加入|重新进入)';
-const withoutQuotes = text => text.replace(/“[^”]*”|"[^"]*"/gu,m=>' '.repeat(m.length));
+const quotedText = /“[^”]*”|「[^」]*」|『[^』]*』|"[^"]*"/gu;
+const withoutQuotes = text => text.replace(quotedText,m=>' '.repeat(m.length));
 
 function tableRows(entries) {
   const tables = new Map();
@@ -29,11 +30,10 @@ function tableRows(entries) {
 }
 
 export function splitClauses(body) {
-  const rows = []; let start = 0, quoted = false;
+  const rows = []; let start = 0;
+  const visible = withoutQuotes(body);
   for (let i = 0; i < body.length; i++) {
-    if (body[i] === '“') quoted = true;
-    if (body[i] === '”') quoted = false;
-    if (!quoted && /[。；]/u.test(body[i])) { const part = clean(body.slice(start, i)); if (part) rows.push(part); start = i + 1; }
+    if (/[。；]/u.test(visible[i])) { const part = clean(body.slice(start, i)); if (part) rows.push(part); start = i + 1; }
   }
   const tail = clean(body.slice(start)); if (tail) rows.push(tail);
   return rows;
@@ -61,7 +61,7 @@ export function extractSourceRules(documents, pages) {
       const field = table?.[0] || '';
       const columns=tables.get(entryIndex)?.columns;
       const matrix=table&&table.length>2&&columns;
-      const body = clean(matrix ? table.map((v,i)=>`${columns[i]}：${v}`).join('；') : entry.semanticText || (table ? table.slice(1).join('；') : raw));
+      const body = clean(matrix ? table.map((v,i)=>`${columns[i]}：${v}`).join('；') : table ? table.slice(1).join('；') : entry.semanticText || raw);
       const source = { 路径: doc.path, SHA256: doc.sha256, 位置: entry.position, 原文: raw, 页面: entry.page };
       const unit = { 单元标识: id('SRC', [doc.path, entry.position, raw]), 页面: entry.page, 类型: entry.section, 字段: field, 原文: raw, 来源: source, 规则: [] };
       units.push(unit);
@@ -69,7 +69,10 @@ export function extractSourceRules(documents, pages) {
       // A semicolon/sentence is an evidence clause, NOT automatically a testcase.
       // Do not split conjunctions: condition lists and field groups stay intact.
       const clauses = matrix ? [body] : splitClauses(body);
-      const inheritedTrigger = entry.semanticText?.match(/^([^。；]+?)\s*->/u)?.[1];
+      // Only an explicit table-to-cause mapping may supply a shared trigger.
+      // Copying the first arrow of arbitrary prose leaks its cause into later sentences.
+      const inheritedTrigger = entry.semanticText && entry.semanticText !== raw
+        ? withoutQuotes(entry.semanticText).match(/^([^。；]+?)\s*(?:->|→)/u)?.[1] : '';
       for (const clause of clauses) {
         const key = [page.role, page.object, field, clause.replace(/\s+/gu, '')];
         const ruleId = id('BR', key);
@@ -115,6 +118,11 @@ function alternatives(text) {
   const sharedSubject = text.match(/^(平台|公会|主播|房管|用户)或(平台|公会|主播|房管|用户)(.+)$/u);
   if (sharedSubject) return [`${sharedSubject[1]}${sharedSubject[3]}`, `${sharedSubject[2]}${sharedSubject[3]}`];
   if (!/或/u.test(text)) return [text];
+  const clickList = text.match(/^(任一方|游客|用户|主播|观众|运营账号|房管|公会长|平台管理员)?点击(.+)$/u);
+  if (clickList && /、|或/u.test(clickList[2])) {
+    return clickList[2].split(/、|或/u).filter(Boolean).map(part =>
+      `${clickList[1] || ''}${/^(?:点击|选择|输入|提交|发送)/u.test(part) ? '' : '点击'}${part}`);
+  }
   const parts=text.split(/、|或/u).filter(Boolean);
   const first=parts[0].match(new RegExp(`^(.*?)(${actionVerb})(.+)$`,'u'));
   const subject=parts[0].match(/^(任一方|游客|用户|主播|观众|运营账号)/u)?.[1]||'';
@@ -129,19 +137,48 @@ function alternatives(text) {
 }
 
 export function effectParts(text) {
-  const parts = text.split(/，|,/u).flatMap(part => {
+  const splitVisible = (value, separator) => {
+    const visible = withoutQuotes(value), result = [];
+    let start = 0;
+    for (const match of visible.matchAll(separator)) {
+      result.push(value.slice(start, match.index));
+      start = match.index + match[0].length;
+    }
+    result.push(value.slice(start));
+    return result;
+  };
+  const parts = splitVisible(text, /[，,]/gu).flatMap(part => {
     const m = part.match(/^(.+?)(?:同时)?(解除|清零)$/u);
     if (m) return m[1].replace(/同时$/u, '').split(/和|与|、/u).map(field => `${field}${m[2]}`);
     // Split a conjunction only when the right side starts another observable predicate.
-    return part.split(/(?:并|且)(?=提示|显示|移除|更新|关闭|返回|进入|恢复|开放|生成|保留)/u);
+    return splitVisible(part, /(?:并|且)(?=提示|显示|移除|更新|关闭|返回|进入|恢复|开放|生成|保留)/gu);
   }).map(clean).filter(Boolean);
   return parts;
 }
 
 export function parseRule(rule, allRules = []) {
-  const t = rule.条款;
+  // Normalize only causal arrows outside quoted literal text; keep source evidence intact.
+  const t = rule.条款.replace(/“[^”]*”|「[^」]*」|『[^』]*』|"[^"]*"|→/gu, (token, offset, source) => {
+    if (token !== '→') return token;
+    return /[A-Za-z0-9]/u.test(source[offset - 1] || '') && /[A-Za-z0-9]/u.test(source[offset + 1] || '') ? token : '->';
+  });
   let m;
   if(rule.决策表)return {类型:'决策表',字段:rule.字段,列:rule.决策表};
+  if (/^错误时统一提示/u.test(t)) {
+    const message=t.match(/统一提示[“「]?([^”」]+)[”」]?/u)?.[1]?.trim();
+    if (message) return {类型:'密码错误反馈',字段:rule.字段,消息:message};
+  }
+  if (/(?:密码|口令)/u.test(rule.字段||'') && (m=t.match(/^(?:(必填)[，,]\s*)?须为\s*(\d+)\s*-\s*(\d+)\s*位[，,]\s*至少包含(.+?)中的\s*(\d+)\s*种$/u))) {
+    const samePage=candidate=>candidate.页面.some(page=>rule.页面.includes(page));
+    const accountRule=allRules.find(candidate=>candidate.字段!==rule.字段&&/(?:账号|手机号|邮箱)/u.test(candidate.字段||'')&&samePage(candidate));
+    const errorHint=allRules.find(candidate=>candidate!==rule&&candidate.字段===rule.字段&&samePage(candidate)&&/^错误时统一提示/u.test(candidate.条款));
+    const failure=allRules.find(candidate=>samePage(candidate)&&/账号或密码错误\s*->\s*停留当前页/u.test(candidate.条款));
+    const success=allRules.find(candidate=>samePage(candidate)&&/登录校验通过\s*->\s*进入/u.test(candidate.条款));
+    const message=errorHint?.条款.match(/统一提示[“「]?([^”」]+)[”」]?/u)?.[1]?.trim();
+    const successResult=success?.条款.match(/->\s*(.+)$/u)?.[1]?.trim();
+    if (!accountRule||!message||!failure||!successResult) return {类型:'条款待建模',原因:'密码长度与字符类型规则缺少账号字段或可观察登录结果依据，保留生成缺口'};
+    return {类型:'密码格式约束',字段:rule.字段,账号字段:accountRule.字段,必填:Boolean(m[1]),最小长度:Number(m[2]),最大长度:Number(m[3]),字符类型:m[4].split(/、|或|和/u).map(clean),最少类型:Number(m[5]),错误结果:`登录页提示“${message}”`,成功结果:successResult,依赖规则:[accountRule.规则标识,errorHint.规则标识,failure.规则标识,success.规则标识]};
+  }
   if(/^(?:标题|正文|按钮)[：“]|^(?:标题|正文|按钮)$/u.test(rule.字段)||/^(?:标题|正文|按钮)[：“]/u.test(t))return {类型:'界面文案',字段:rule.字段,结果:t};
   if(/^[-\\*\s]*$|^同上$|^.+：$/u.test(t))return {类型:'上下文说明',原因:'章节提示、空表格占位或引用，保留上下文，不作为独立业务分支'};
   if(/演示固定|模拟手机|固定高度|像素|毛玻璃|轻动效|素材由客户提供/u.test(t))return {类型:'原型实现说明',结果:t};
@@ -169,26 +206,35 @@ export function parseRule(rule, allRules = []) {
   if ((m = t.match(/(?:必须为|取值)\s*(\d+)\s*-\s*(\d+)\s*(个数字)?/u))) {
     return { 类型: '数值区间', 字段: rule.字段, 最小: Number(m[1]), 最大: Number(m[2]), 单位: m[3] ? '位数字' : '强度', 必填: /必填/u.test(rule.上下文) };
   }
-  if ((m = t.match(/^(.+?)\s*->\s*(.+)$/u))) {
-    const effects = m[2].split(/\s*->\s*/u).flatMap(effectParts);
-    return { 类型: '状态转换', 触发: alternatives(m[1].trim()), 结果: effects, 显式因果: true };
+  if ((m = /->/u.exec(withoutQuotes(t)))) {
+    const effect = t.slice(m.index + 2).trim();
+    if (/->/u.test(withoutQuotes(effect))) return {类型:'条款待建模',原因:'多个连续动作须逐阶段保留条件和状态，不能把终态直接绑定首动作'};
+    return { 类型: '状态转换', 触发: alternatives(t.slice(0,m.index).trim()), 结果: effectParts(effect), 显式因果: true };
   }
-  if ((m = withoutQuotes(t).match(/^([^，。；]+?)后(?!台|续)(.+)$/u))) {
+  if ((m = withoutQuotes(t).match(/^([^，。；]+?)(?<!最)后(?!台|续)(.+)$/u))) {
     const end=m[1].length+1;
     const effect=t.slice(end).replace(/^[，,]/u,'');
-    return { 类型: '状态转换', 触发: alternatives(t.slice(0,m[1].length)), 结果: effectParts(effect), 显式因果: true };
+    const triggers=alternatives(t.slice(0,m[1].length));
+    const outcomes=effectParts(effect);
+    const independent=outcomes.slice(1).map(outcome => {
+      const action=outcome.match(/^(.{1,8}?)(?:写入|生成|记录)(.+)$/u)?.[1];
+      return action && new RegExp(`${action}后`, 'u').test(rule.上下文 || '') ? {触发:action,结果:outcome} : null;
+    }).filter(Boolean);
+    return { 类型: '状态转换', 触发: triggers, 结果: outcomes.slice(0,1), ...(independent.length ? {独立因果:independent} : {}), 显式因果: true };
   }
-  if ((m = withoutQuotes(t).match(/^(.+?)(?<!及|同|小|届|即)时(?!长|间|效|段|点|序|限)([，,]?)(.+)$/u))) {
+  if ((m = withoutQuotes(t).match(/^(.+?)(?<!及|同|小|届|即|实)时(?!长|间|效|段|点|序|限|区|格)([，,]?)(.+)$/u))) {
     const cut=m[1].length;
     return { 类型: '条件结果', 条件: alternatives(t.slice(0,cut)), 结果: t.slice(cut+1).replace(/^[，,]/u,'') };
   }
   if ((m = t.match(/^(.+?)(?:同时)?清零$/u))) return { 类型: '清理', 字段: m[1].replace(/与/gu, '和').split(/和|、/u), 值: 0 };
   if ((m = t.match(/^(.+?)与(.+?)(?:同时)?解除/u))) return { 类型: '清理', 字段: [m[1], m[2]], 值: '解除' };
   if ((m = t.match(/^(.+?)(?:，|,)(不重复叠加|不重复执行)$/u))) return { 类型: '重复处理', 触发: m[1], 结果: m[2] };
+  if (/^(?:不展示|不显示|展示|显示)/u.test(t) && rule.字段) return { 类型: '字段展示', 字段: rule.字段, 结果: t };
+  if (/^(?:用户|主播|公会长|平台管理员|管理员|房管|运营账号|游客)(?:在[^，。]{0,20})?(?:查询|配置|编辑|新增|打开|点击|选择|提交|保存|删除|关闭|开启|导出|查看|搜索)/u.test(t))
+    return { 类型: '操作入口', 字段: rule.字段, 操作: t };
   if((m=t.match(/^(.*?)仅(?:展示|包含|返回|统计|可选择)(.+)$/u)))return {类型:'数据筛选',字段:rule.字段||clean(m[1])||rule.业务对象,范围:clean(m[2]),结果:t};
   if((m=t.match(/^数据范围[：:](.+)$/u)))return {类型:'数据筛选',字段:rule.业务对象,范围:m[1],结果:t};
-  if((m=t.match(/^(.+?)(不再展示|不展示|不显示|显示|展示|隐藏)(.+)?$/u)))return {类型:'条件展示',字段:rule.字段||rule.业务对象,条件:m[1],行为:m[2],结果:m[3]||'',原文:t};
-  if (/^(?:展示|显示)/u.test(t) && rule.字段) return { 类型: '字段展示', 字段: rule.字段, 结果: t };
+  if((m=t.match(/^(.+?)(不再展示|不展示|不显示|显示|展示(?!位)|隐藏)(.+)?$/u)))return {类型:'条件展示',字段:rule.字段||rule.业务对象,条件:m[1],行为:m[2],结果:m[3]||'',原文:t};
   if (/默认/u.test(t)) return { 类型: '字段默认', 字段: rule.字段||rule.业务对象, 结果: t };
   if((m=t.match(/^(.*?)由(.+?)(?:配置|维护|发放|读取)$/u)))return {类型:'配置来源',字段:rule.字段,对象:clean(m[1]),来源:clean(m[2]),结果:t};
   if(/(?:必填|必选|选填)|只能单选|单选当前|支持多选|支持搜索|可选|可为|仅上传/u.test(t))return {类型:'输入约束',字段:rule.字段,结果:t};
@@ -196,7 +242,7 @@ export function parseRule(rule, allRules = []) {
   if(/不支持|仅.+支持|需要.+权限|前提条件/u.test(t))return {类型:'权限约束',约束:t};
   if((m=t.match(/^(.+?)(?:停留|显示)\s*(\d+)\s*秒/u)))return {类型:'时间约束',对象:m[1],秒:Number(m[2]),结果:t};
   if((m=t.match(/^(?:重复|同场重复)(.+?)(不.+|只.+)$/u)))return {类型:'重复处理',触发:`重复${m[1]}`,结果:m[2]};
-  if((m=t.match(/^(.+?)(?:即|触发)(.+)$/u))&&!/(?:不|未|无法|不会)$/u.test(m[1]))return {类型:'状态转换',触发:alternatives(m[1]),结果:effectParts(m[2]),显式因果:true};
+  if((m=t.match(/^(.+?)(?:(?<!立)即|触发)(.+)$/u))&&!/(?:不|未|无法|不会)$/u.test(m[1]))return {类型:'状态转换',触发:alternatives(m[1]),结果:effectParts(m[2]),显式因果:true};
   if((m=t.match(/^(?:若|如果)(.+?)[，,](?:则)?(.+)$/u)))return {类型:'条件结果',条件:alternatives(m[1]),结果:m[2]};
   if(/(?:属于|归属|关联|定义|标识|数值|口径|计算|统计|累计|不计入|不冲减|不影响|不改变|独立|有效|生效|失效|保留|同步|不清除|不清空|必须|须|等于|可用|使用|保存|清除|移除|作用于|限制|恢复|过滤|不合并|不重复|优先|更新|读取|记录|维护|预填|不形成|不赠送|不退款|不绕过|影响|不结束|不自动|关闭|配合|沿用|共用|生成|创建|新增|增加|需要|来自|处于|为|是|存在|按|从|负责)/u.test(t))return {类型:'业务约束',字段:rule.字段,约束:t};
   if(/类型|等级|标签|包括|分别|概率|榜单|长期上架|手动可调|金币.*档|模型|身份/u.test(t))return {类型:'数据定义',字段:rule.字段,定义:t};
@@ -224,7 +270,9 @@ export function discoverScenarios(catalog, pages) {
     if (rule.被替代规则) continue;
     const m = rule.模型;
     // Unparsed prose is an obligation to review, not a discovered scenario.
-    if (['条款待建模','上下文说明','原型实现说明','界面文案','数据定义','业务约束','权限约束','输入约束','配置来源','操作入口'].includes(m.类型)) continue;
+    if (['条款待建模','上下文说明','原型实现说明','界面文案','数据定义','业务约束','权限约束','输入约束','密码错误反馈','配置来源','操作入口'].includes(m.类型)) continue;
+    if (m.类型==='条件结果'&&m.条件?.length===1&&m.条件[0]==='错误'&&/账号或密码错误/u.test(m.结果||'')
+      && [...rules.values()].some(candidate=>candidate.模型?.类型==='密码格式约束'&&candidate.模型.依赖规则.includes(rule.规则标识))) continue;
     if(m.类型==='决策表') {
       const entries=Object.entries(m.列),out=entries.find(([key])=>/最终.+权限|最终结果|允许开播/u.test(key));
       if(out&&/^(开启|关闭)$/u.test(out[1]))emit(rule,'决策表权限',Object.fromEntries(entries.filter(([key])=>key!==out[0])),out[1],['用户角色','前置状态','权限差异'],{条件列:Object.fromEntries(entries.filter(([key])=>key!==out[0])),结果列:out[0],结果:out[1]});
@@ -256,6 +304,9 @@ export function discoverScenarios(catalog, pages) {
       for (const trigger of m.触发) {
         for (const effect of m.结果) emit(rule, '状态转换', { 触发: trigger }, effect, ['状态切换', '前置状态'], { trigger, effect });
       }
+      for (const relation of m.独立因果 || []) {
+        emit(rule, '状态转换', { 触发: relation.触发 }, relation.结果, ['状态切换', '前置状态'], { trigger:relation.触发, effect:relation.结果 });
+      }
     } else if (m.类型 === '条件结果') {
       for (const condition of m.条件) emit(rule, '条件结果', { 条件: condition }, m.结果, ['前置状态'], { condition, effect: m.结果 });
     } else if (m.类型 === '清理') {
@@ -274,6 +325,45 @@ export function discoverScenarios(catalog, pages) {
       emit(rule,'条件展示',{条件:m.条件},m.原文,['前置状态','可观察结果'],m);
     } else if(m.类型==='计算公式') {
       emit(rule,'计算公式',{},m.结果,['数据一致性'],m);
+    } else if(m.类型==='密码格式约束') {
+      const sampleByTypeCount=(count,length)=>{
+        const pools=['AaBbCcDdEeFfGgHhIiJj','01234567890123456789','!@#$%^&*()-_=+[]{}?!@#'];
+        const selected=pools.slice(0,count),chars=selected.map(pool=>pool[0]);
+        for(let i=chars.length;i<length;i++)chars.push(selected[i%selected.length][i%selected[i%selected.length].length]);
+        return chars.join('');
+      };
+      const low=Math.max(0,m.最小长度-1),high=m.最大长度+1;
+      const oneType=Array.from({length:m.最小长度},(_,i)=>m.字符类型[0]==='字母'?'a':m.字符类型[0]==='数字'?'1':'!').join('');
+      const scenarios=[
+        {测试点:'必填密码',场景:'空密码',值:'',通过:false,维度:['输入边界','异常/失败']},
+        {测试点:'密码最小长度',场景:`短于${m.最小长度}位`,值:sampleByTypeCount(m.最少类型,low),通过:false,维度:['输入边界','异常/失败']},
+        {测试点:'密码最大长度',场景:`超过${m.最大长度}位`,值:sampleByTypeCount(m.最少类型,high),通过:false,维度:['输入边界','异常/失败']},
+        {测试点:'密码字符类型数',场景:`少于${m.最少类型}种字符类型`,值:oneType,通过:false,维度:['输入边界','异常/失败']},
+        {测试点:'密码最小长度边界',场景:`${m.最小长度}位且满足字符类型`,值:sampleByTypeCount(m.最少类型,m.最小长度),通过:true,维度:['输入边界','正常主流程']},
+        {测试点:'密码最大长度边界',场景:`${m.最大长度}位且满足字符类型`,值:sampleByTypeCount(m.最少类型,m.最大长度),通过:true,维度:['输入边界','正常主流程']},
+      ];
+      for(const test of scenarios){
+        emit(rule,'密码规则测试',{测试点:test.测试点,场景:test.场景,输入值:test.值},test.通过?m.成功结果:m.错误结果,test.维度,{...m,...test,输入值:test.值,账号别名:'公会长测试账号'});
+        const scene=result.at(-1);
+        for(const dependencyId of m.依赖规则){const dependency=rules.get(dependencyId);if(!dependency)continue;scene.规则标识.push(dependency.规则标识);scene.证据.push(...dependency.来源);}
+      }
+    } else if(m.类型==='独立模式参数保存') {
+      for (const targetMode of m.模式) {
+        const otherMode = m.模式.find(mode => mode !== targetMode);
+        emit(rule, '模式参数保持', { 目标模式: targetMode, 另一模式: otherMode },
+          `切回${targetMode}模式时，当前项目强度仍为${m.模式值[targetMode]}`,
+          ['正常主流程', '状态切换', '数据一致性'], {
+            modeA: m.模式[0], modeB: m.模式[1], targetMode, targetValue: m.模式值[targetMode],
+            otherMode, otherValue: m.模式值[otherMode], 强度范围: m.强度范围,
+          });
+        const scene = result.at(-1);
+        for (const dependencyId of m.依赖规则) {
+          const dependency = rules.get(dependencyId);
+          if (!dependency) continue;
+          scene.规则标识.push(dependency.规则标识);
+          scene.证据.push(...dependency.来源);
+        }
+      }
     } else {
       emit(rule, m.类型, {}, rule.条款, m.类型 === '字段展示' || m.类型 === '字段默认' ? ['正常主流程'] : [], m);
     }

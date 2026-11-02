@@ -1,0 +1,38 @@
+{
+  "原因": "仅既定系统概要优先的福利入口修正；不重置批次、计时或全量分支，不读取历史用例；源设计仍从当前两份MainBasis输入生成。",
+  "旧MainBasisSHA256": "dc814e25dec5fa55f9099c0052216327665eacfb6102810a730ac283e8e0ac0f",
+  "新MainBasisSHA256": "813e3528892910b19d66ad4c06af226c4448c9fd940fe80185b9a63ce43a7693",
+  "受影响来源": [
+    {
+      "旧来源": {
+        "标识": "23ac78c18bfd17816bfbec09622eb0b8375acdef9c6e77fac56507f5f9b58d91",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-dm-block-decision-261027-001/context-checkpoint.json"
+      },
+      "新来源": {
+        "标识": "7a42bab6d97d420d8df9bf4f9de0de3af0ebd78fa6c5d7574e343410f89c0901",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-operator-welfare-priority-261027-001/context-checkpoint.json"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "2755beab6b68e8763648b6d88e65a7c6616543d8ee25ccf3dfe57cc74be8d711",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 782,
+        "原文": "4. 游客可浏览并进入邀请好友页；签到、领奖和充值操作跳转登录。运营账号不参与签到、任务及领奖，不展示相关入口。"
+      },
+      "新来源": {
+        "标识": "60bfe8433077c6810e6b58382d54a86244ce395d873db7bfe62e2cb004d5670b",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 782,
+        "原文": "4. 游客可浏览并进入邀请好友页；签到、领奖和充值操作跳转登录。运营账号不参与签到、任务及领奖，仅可进入福利一级页；点击其中任意功能入口时提示“运营账号无法操作”，不得执行对应功能。"
+      }
+    }
+  ],
+  "未变化分支数": 7945,
+  "源场景提取": "从新MainBasis重新读取当前用户批注段，不由候选反填",
+  "其他两端": "未修改，原版本保留；将来续办须按新基线核对"
+}

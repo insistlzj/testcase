@@ -1,0 +1,26 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {fingerprint,requirementBranchHash,sealCoverageBranches,reviewHash} from '../../scripts/requirement-traceability.mjs';
+const base='work/liveshow-regenerate-261015-001',d=base+'/guild',script=base+'/refine-name-source-branches.mjs';
+const read=async n=>JSON.parse(await fs.readFile(d+'/'+n)),save=async(n,v)=>fs.writeFile(d+'/'+n,JSON.stringify(v,null,2)+'\n');
+const [extraction,contracts,cov,units,discovery]=await Promise.all(['source-rule-extraction.json','independent-source-contracts.json','requirement-coverage.json','requirement-units.json','source-scenario-discovery.json'].map(read));
+const rule=extraction.规则.find(r=>r.规则标识==='BR-ED5D869CEA5DFC');
+assert.equal(rule.条款,'必填，最多 30 字符');
+const bytes=await fs.readFile(rule.来源[0].路径);assert.equal(fingerprint(bytes),rule.来源[0].SHA256);assert.equal(bytes.toString().split(/\r?\n/)[13872],'[当前批注原文] | 名称 | 必填，最多 30 字符。 |');
+const unit=units.find(u=>!u.风险&&u.行===13873),row=cov.逐项.find(r=>r.来源标识===unit.标识),parent=row.分支基线.find(b=>b.标识==='RB-7EF52B634AF72D23');
+assert(parent,'此工具仅用于首次细化已核对的空占位分支，禁止重复移除');
+assert.equal(parent.源场景标识,'SC-4A3FFEA69F8FAB');assert.equal(Object.keys(parent.用例契约).length,0);
+assert(!contracts.场景契约.some(p=>p.场景标识===parent.源场景标识));assert(!JSON.stringify(discovery).includes(parent.源场景标识));
+const scenes=contracts.场景契约.filter(p=>p.规则标识.includes(rule.规则标识));assert.equal(scenes.length,5);assert(scenes.every(p=>!p.尚缺内容.length));
+const children=row.分支基线.filter(b=>b.源规则标识===rule.规则标识&&b.标识!==parent.标识);assert.equal(children.length,5);assert(children.every(b=>scenes.some(p=>p.场景标识===b.源场景标识)));
+const required=children.filter(b=>['SC-82096A324E4752'].includes(b.源场景标识)||scenes.find(p=>p.场景标识===b.源场景标识).场景==='验证1字符运营名称创建后完整保存');
+assert.equal(required.length,2);
+const oldResult=row.结果基线.filter(r=>r.分支标识.includes(parent.标识));assert.equal(oldResult.length,1);
+const reason='当前原文只定义名称必填、最多30字符两项约束。原空分支重复表示整句，未包含独立前置、操作或结果，也未进入独立来源场景库。直接按原文细化为非空/为空及1、29、30、31字符边界，合法边界均提交并观察保存名称，空值观察未新增，超长观察已保存名称上限。原分支、原结果和原状态完整保留于本行细化记录，以具体子分支替代重复占位；其他来源和未完成分支不变。未读取候选或最终用例推导业务约束，不新增提示、截断或拒绝方式。';
+row.分支细化记录??=[];row.分支细化记录.push({时间:new Date().toISOString(),原始需求:unit.原文,原始来源SHA256:rule.来源[0].SHA256,原因:reason,原始分支基线:structuredClone(parent),原始分支处理:structuredClone(row.分支.find(b=>b.标识===parent.标识)),原始结果基线:structuredClone(oldResult),替代分支标识:children.map(b=>b.标识),来源语义拆分:[{来源片段:'必填',含义:'空名称不保存；最小非空名称可保存',分支标识:required.map(b=>b.标识)},{来源片段:'最多 30 字符',含义:'合法名称完整保存；已保存名称不超过30字符',分支标识:children.filter(b=>b.源场景标识!=='SC-82096A324E4752').map(b=>b.标识)}]});
+row.分支基线=row.分支基线.filter(b=>b.标识!==parent.标识);row.分支=row.分支.filter(b=>b.标识!==parent.标识);row.结果基线=row.结果基线.filter(r=>!r.分支标识.includes(parent.标识));
+assert.equal(row.分支基线.length,5);assert.equal(row.分支.length,5);
+row.状态='未覆盖';row.说明='原文分支细化后先重新锁定，再由受控设计入口逐条核销';for(const b of row.分支){b.状态='未覆盖';delete b.用例编号;b.说明=row.说明;}
+row.分支基线复核={说明:reason,内容SHA256:requirementBranchHash(unit,row)};sealCoverageBranches(units,cov);cov.语义复核={说明:'仅复核运营名称条款的重复空占位细化，未完成来源继续保留，不声明整批完整覆盖',内容SHA256:reviewHash(cov)};await save('requirement-coverage.json',cov);
+const m=await read('generation-input-manifest.json');if(!m.输入文件.some(e=>e.路径===script))m.输入文件.push({路径:script,角色:'执行工具',内容类型:'本轮运营名称原文的独立分支细化工具，原分支保留在覆盖记录',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await save('generation-input-manifest.json',m);
+console.log(JSON.stringify({来源:unit.标识,细化空占位分支:1,保留具体分支:children.length,原始记录保留:true}));

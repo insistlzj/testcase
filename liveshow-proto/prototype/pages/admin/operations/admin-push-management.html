@@ -75,7 +75,7 @@
         <main class="admin-content">
           <div class="admin-page-head">
             <div><h1>推送管理</h1></div>
-            <a class="admin-btn" href="admin-push-detail.html?new=1&edit=1"
+            <a class="admin-btn" href="admin-push-detail.html?new=1"
               >新建推送</a
             >
           </div>
@@ -94,20 +94,13 @@
                 ><select class="admin-select" id="pushAudience">
                   <option value="">全部目标用户</option>
                   <option value="all">全部用户</option>
+                  <option value="guild-accounts">全部公会账号</option>
                   <option value="guild:G100021">
-                    公会用户（Aurora Agency）
+                    公会主播（Aurora Agency）
                   </option>
-                  <option value="guild:G100018">公会用户（Star House）</option>
-                  <option value="guild:G100014">公会用户（Blue Ocean）</option>
-                  <option value="guild:G100009">公会用户（Moonlight）</option>
-                </select>
-              </div>
-              <div class="admin-field">
-                <label for="pushStatus">推送状态</label
-                ><select class="admin-select" id="pushStatus">
-                  <option value="">全部状态</option>
-                  <option value="scheduled">待发送</option>
-                  <option value="sent">已发送</option>
+                  <option value="guild:G100018">公会主播（Star House）</option>
+                  <option value="guild:G100014">公会主播（Blue Ocean）</option>
+                  <option value="guild:G100009">公会主播（Moonlight）</option>
                 </select>
               </div>
               <div class="admin-field">
@@ -164,9 +157,10 @@
     <script>
       const pushes = window.LUMA_ADMIN_MOCK.pushItems;
       function audienceLabel(item) {
+        if (item.port === "guild") return "全部公会账号";
         return item.audience === "all"
           ? "全部用户"
-          : `公会用户（${item.guildName}）`;
+          : `公会主播（${item.guildName}）`;
       }
       function shorten(value, max) {
         return value.length > max ? `${value.slice(0, max)}...` : value;
@@ -211,8 +205,8 @@
                 <td>
                   <a
                     class="admin-action"
-                    href="admin-push-detail.html?id=${item.id}&edit=1"
-                    >${item.status === "sent" ? "查看" : "编辑"}</a
+                    href="admin-push-detail.html?id=${item.id}"
+                    >查看</a
                   >
                 </td>
               </tr>`,
@@ -222,7 +216,6 @@
       function filter() {
         const keyword = pushKeyword.value.trim().toLowerCase(),
           audience = pushAudience.value,
-          status = pushStatus.value,
           start = pushStart.value,
           end = pushEnd.value;
         if (start && end && start > end)
@@ -232,7 +225,6 @@
             (!keyword ||
               localizedSearchText(item).toLowerCase().includes(keyword)) &&
             (!audience || item.audience === audience) &&
-            (!status || item.status === status) &&
             (!start || item.sendAt.slice(0, 10) >= start) &&
             (!end || item.sendAt.slice(0, 10) <= end),
         );
@@ -257,9 +249,6 @@
       );
       Luma.registerStates({
         推送记录: () => render(pushes),
-        待发送: () =>
-          render(pushes.filter((item) => item.status === "scheduled")),
-        已发送: () => render(pushes.filter((item) => item.status === "sent")),
         无查询结果: () => render([]),
       });
     </script>

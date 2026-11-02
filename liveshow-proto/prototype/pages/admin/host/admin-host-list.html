@@ -34,8 +34,6 @@
               >主播列表</a
             ><a class="admin-nav-sub" href="admin-live-management.html"
               >直播场次</a
-            ><a class="admin-nav-sub" href="admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="../content/admin-content-audit.html"
               >内容审核</a
             ><a
@@ -361,11 +359,11 @@
                   ><input
                     id="platformLock"
                     type="checkbox"
-                    ${access.locked ? "" : "checked"} /><span
+                    ${access.platformPermission === "enabled" && !access.locked ? "checked" : ""} /><span
                     class="admin-switch-track"
                   ></span></span
                 ><span id="platformLockText"
-                  >${access.locked ? "关闭" : "开启"}</span
+                  >${access.platformPermission === "enabled" && !access.locked ? "开启" : "关闭"}</span
                 ></label
               >
             </div>
@@ -380,6 +378,7 @@
             <div class="admin-note">
               关闭公会管理权限后，公会不可修改直播权限
             </div>`;
+        if (action === "permission") syncPermissionSwitches();
         if (action === "warn")
           actionBody.innerHTML = `<p>${host.name}（${host.id}）</p><div class="admin-form-row"><label for="warnReason">警告原因</label><textarea class="admin-textarea" id="warnReason" required></textarea></div>`;
         if (action === "ban")
@@ -409,6 +408,8 @@
         const live = document.querySelector("#platformPermission"),
           guildPermission = document.querySelector("#platformLock");
         if (!live || !guildPermission) return;
+        if (!live.checked) guildPermission.checked = false;
+        guildPermission.disabled = !live.checked;
         document.querySelector("#platformPermissionText").textContent =
           live.checked ? "开启" : "关闭";
         document.querySelector("#platformLockText").textContent =
@@ -506,7 +507,7 @@
           access.platformPermission = platformPermission.checked
             ? "enabled"
             : "disabled";
-          access.locked = !platformLock.checked;
+          access.locked = !platformPermission.checked || !platformLock.checked;
           access.reason = reason;
           access.changedAt = time;
           access.changes.unshift({
@@ -521,7 +522,7 @@
         if (currentAction === "warn") {
           currentHost.violations += 1;
           record.violations.unshift({
-            type: "平台巡查",
+            type: "后台处置",
             action: "警告",
             reason,
             time,

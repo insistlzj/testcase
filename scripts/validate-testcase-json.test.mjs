@@ -3,7 +3,53 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { loadTestcaseLanguageRules, validateTestcaseJson, validateTestcaseRecords } from "./validate-testcase-json.mjs";
+import { loadTestcaseLanguageRules, validateTestcaseJson, validateTestcaseRecords, splitAtomicResults } from "./validate-testcase-json.mjs";
+
+test('页面和角色前缀不能掩盖描述与子项机械重复，具体条件与同维度复用仍允许', async () => {
+  const language = await loadTestcaseLanguageRules();
+  for (const title of ['验证首页的无关注直播隐藏关注区', '验证用户首页的无关注直播隐藏关注区', '验证首页页面的无关注直播隐藏关注区']) {
+    const value = {...validCase, 功能结构:'首页（用户视角）', 用例描述:title, 验证用例子项:'无关注直播隐藏关注区'};
+    assert.ok(validateTestcaseRecords({测试用例:[value],需求待确认:[]},language).问题.some(x=>x.includes('重复整个用例描述')), title);
+  }
+  for (const title of ['验证没有已关注主播正在直播时，首页隐藏关注区', '验证有已关注主播正在直播时，首页显示关注区']) {
+    const value = {...validCase, 功能结构:'首页（用户视角）', 用例描述:title, 验证用例子项:'关注区显隐'};
+    assert.ok(!validateTestcaseRecords({测试用例:[value],需求待确认:[]},language).问题.some(x=>x.includes('重复整个用例描述')), title);
+  }
+  for (const page of ['用户列表','主播中心']) {
+    const value = {...validCase, 功能结构:`${page}（平台管理员视角）`, 用例描述:`验证${page}的账号状态回显`, 验证用例子项:'账号状态回显'};
+    assert.ok(validateTestcaseRecords({测试用例:[value],需求待确认:[]},language).问题.some(x=>x.includes('重复整个用例描述')), page);
+  }
+  for (const [title,point,structure] of [
+    ['验证平台主播榜的收礼值优先于等级','收礼值优先于等级','主播榜（用户视角）'],
+    ['验证余额变更记录的变更类型回显','变更类型回显','主播余额变更记录（平台管理员视角）'],
+  ]) assert.ok(validateTestcaseRecords({测试用例:[{...validCase,功能结构:structure,用例描述:title,验证用例子项:point}],需求待确认:[]},language).问题.some(x=>x.includes('重复整个用例描述')));
+  assert.ok(!validateTestcaseRecords({测试用例:[{...validCase,功能结构:'主播榜（用户视角）',用例描述:'验证主播榜数值相同时的ID次序',验证用例子项:'ID次序'}],需求待确认:[]},language).问题.some(x=>x.includes('重复整个用例描述')));
+});
+
+test('展示对象后面的排序和去重限制不被拆成孤立结果', () => {
+  assert.deepEqual(splitAtomicResults('展示当前用户最近使用的搜索词，按最近使用倒序，去重后最多保留 10 条'),
+    ['展示当前用户最近使用的搜索词，按最近使用倒序，去重后最多保留 10 条']);
+  assert.deepEqual(splitAtomicResults('显示昵称，同时显示头像'), ['显示昵称', '显示头像']);
+  assert.deepEqual(splitAtomicResults('展示“请文明互动，友善交流。”，同时显示新评论'),
+    ['展示“请文明互动，友善交流。”', '显示新评论']);
+});
+
+test('只查看页面不能断言已进入详情或出现选择提示', async () => {
+  const language = await loadTestcaseLanguageRules();
+  const invalid = { ...validCase, 操作步骤: ['查看举报列表'], 预期结果: ['进入举报详情页'] };
+  assert.ok(validateTestcaseRecords({ 测试用例: [invalid], 需求待确认: [] }, language).问题
+    .some(issue => issue.includes('未执行触发预期结果的操作')));
+  const display = { ...validCase, 操作步骤: ['查看举报列表'], 预期结果: ['列表显示待处理举报记录'] };
+  assert.ok(!validateTestcaseRecords({ 测试用例: [display], 需求待确认: [] }, language).问题
+    .some(issue => issue.includes('未执行触发预期结果的操作')));
+  const disabled = { ...validCase, 操作步骤: ['查看提交按钮状态'], 预期结果: ['提交按钮不可用'] };
+  assert.ok(!validateTestcaseRecords({ 测试用例: [disabled], 需求待确认: [] }, language).问题
+    .some(issue => issue.includes('未执行触发预期结果的操作')));
+  for (const result of ['按钮禁用，点击提示“暂无法签到”', '进入主播申请流程', '不进入过期场次', '由详情进入对应记录']) {
+    const check = validateTestcaseRecords({ 测试用例: [{ ...validCase, 操作步骤: ['查看页面'], 预期结果: [result] }], 需求待确认: [] }, language);
+    assert.ok(check.问题.some(issue => issue.includes('未执行触发预期结果的操作')), result);
+  }
+});
 
 const validCase = {
   序号: 1,
@@ -22,6 +68,15 @@ const validCase = {
   测试人员: "",
   备注: ["规则：BR-TEST-001"],
 };
+
+test('正式JSON拒绝前置条件重复叠加和素材路径混入', async () => {
+  const language=await loadTestcaseLanguageRules();
+  for(const pre of [['H2的'.repeat(169)+'S2另有100金币消费'],['主播已登录','主播已登录'],['本轮图片素材实际位置：/tmp/photo.png']]) {
+    const result=validateTestcaseRecords({测试用例:[{...validCase,前置条件:pre}],需求待确认:[]},language);
+    assert.equal(result.状态,'失败');
+    assert(result.问题.some(s=>/前置条件存在|素材路径/u.test(s)));
+  }
+});
 
 async function validate(value) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "testcase-json-"));
@@ -136,4 +191,16 @@ test('输入空格不得在去重时丢失，保存值的空格差异仍属于�
   a.预期结果=['昵称保存为“Nadia”'];
   b.预期结果=['昵称保存为“ Nadia ”'];
   assert.ok(validateTestcaseRecords({测试用例:[a,b],需求待确认:[]},rules).问题.some(issue=>issue.includes('预期结果冲突')));
+});
+
+
+test('计算原始值可放测试数据备注，来源编号不能冒充计算样本', async () => {
+  const language = await loadTestcaseLanguageRules();
+  const item = {...validCase, 用例描述:'验证收益记录的汇总金额', 验证用例子项:'两笔收益相加',
+    前置条件:['主播已登录并有收益记录查看权限'], 操作步骤:['查看收益汇总'],
+    预期结果:['收益合计结果=10+20=30金币'], 备注:['规则：BR-TEST-001','测试数据：所选范围只有两笔成功收益，分别为10金币和20金币']};
+  assert.equal(validateTestcaseRecords({测试用例:[item],需求待确认:[]},language).状态,'通过');
+  for (const notes of [['规则：BR-TEST-001','来源：说明第10节、第20行'], ['规则：BR-TEST-001','测试数据：见公共数据']]) {
+    assert(validateTestcaseRecords({测试用例:[{...item,备注:notes}],需求待确认:[]},language).问题.some(s=>s.includes('缺少具体测试数据')));
+  }
 });

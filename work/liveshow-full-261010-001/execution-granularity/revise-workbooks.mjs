@@ -1,0 +1,60 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import {SpreadsheetFile} from '@oai/artifact-tool';
+import {buildExecutionScenarios,executionScenarioMap,writeExecutionScenarios,verifyExecutionScenarios} from '../../../scripts/execution-scenarios.mjs';
+const root=process.cwd(), dir=path.join(root,'work/liveshow-full-261010-001/execution-granularity');
+const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+for(const [slug,end] of [['user','用户App'],['guild','公会App'],['admin','管理后台']]){
+ if(process.argv[2] && process.argv[2]!==slug)continue;
+ const task=path.join(root,'work/liveshow-full-261010-001',slug), input=path.join(dir,'backups',end+'-全部模块-261014-023.xlsx');
+ const cases=JSON.parse(await fs.readFile(path.join(task,'final-testcases.json'))).测试用例;
+ const scenarios=buildExecutionScenarios(cases), map=executionScenarioMap(scenarios), last=cases.length+1;
+ console.log(end+' 开始读取');
+ const wb=await SpreadsheetFile.importXlsx(await fs.readFile(input)), detail=wb.worksheets.getItem('功能测试用例');
+ console.log(end+' 添加执行视图');
+ const oldValues=detail.getRange(`A1:P${last}`).values;
+ assert.deepEqual(oldValues.slice(1).map(r=>r[1]),cases.map(c=>c.用例编号));
+ detail.getRange(`Q1:Q${last}`).values=[['执行场景编号'],...cases.map(c=>[map.get(c.用例编号)])];
+ detail.getRange(`Q1:Q${last}`).format={font:{name:'Arial',size:10},verticalAlignment:'center',wrapText:true,columnWidth:23};
+ detail.getRange('Q1').format={fill:'#1F2937',font:{name:'Arial',size:10,bold:true,color:'#FFFFFF'},wrapText:true};
+ for(const t of detail.tables.items)t.delete();detail.tables.add(`A1:Q${last}`,true,'LiveCasesTable').style='TableStyleMedium2';
+ const queue=wb.worksheets.getItem('执行队列'), oldQueue=queue.getRange(`A1:P${last}`).values;
+ queue.getRange(`Q1:Q${last}`).values=[['执行场景编号'],...oldQueue.slice(1).map(r=>[map.get(r[2])])];
+ queue.getRange(`Q1:Q${last}`).format={font:{name:'Arial',size:10},wrapText:true,columnWidth:23};
+ for(const t of queue.tables.items)t.delete();queue.tables.add(`A1:Q${last}`,true,'ExecutionQueueTable').style='TableStyleMedium2';
+ const scene=writeExecutionScenarios(wb,cases,scenarios), sLast=scenarios.length+1;
+ scene.getRange('N1:O1').values=[['本轮计划检查点数','执行日（初排）']];
+ scene.getRange(`N1:O${sLast}`).format={font:{name:'Arial',size:10},wrapText:true,columnWidth:20,verticalAlignment:'center'};
+ scene.getRange('N1:O1').format={fill:'#1F2937',font:{name:'Arial',size:10,bold:true,color:'#FFFFFF'},wrapText:true};
+ const days=new Map();for(const r of oldQueue.slice(1))if(Number(r[0])>0){const id=map.get(r[2]);if(!days.has(id))days.set(id,new Set());days.get(id).add(Number(r[0]));}
+ scene.getRange(`N2:N${sLast}`).formulas=scenarios.map(s=>[`=SUM(${s.检查点.map(p=>`IF(INDEX('执行队列'!$A$2:$A$${last},MATCH("${p.用例编号}",'执行队列'!$C$2:$C$${last},0))>0,1,0)`).join(',')})`]);
+ scene.getRange(`O2:O${sLast}`).values=scenarios.map(s=>[[...(days.get(s.场景编号)||[])].sort((a,b)=>a-b).map(n=>'第'+n+'天').join('、')||'延期']);
+ for(const t of scene.tables.items)t.delete();scene.tables.add(`A1:O${sLast}`,true,'ExecutionScenariosTable').style='TableStyleMedium2';
+ const overview=wb.worksheets.getItem('产品决策概览');overview.getRange('A13').values=[['独立验证点']];
+ overview.getRange('A47:D50').values=[['执行口径','数量','排期口径','数量'],['执行场景',scenarios.length,'本轮计划场景',null],['独立验证点',cases.length,'本轮计划检查点',null],['共享多检查点场景',scenarios.filter(s=>s.检查点.length>1).length,'原计划保持',903]];
+ overview.getRange('D48').formulas=[[`=COUNTIF('执行场景'!N2:N${sLast},">0")`]];overview.getRange('D49').formulas=[[`=COUNTIF('执行队列'!A2:A${last},">0")`]];
+ overview.getRange('A50:D50').values=[['共享多检查点场景',scenarios.filter(s=>s.检查点.length>1).length,'三端计划检查点（初排）',903]];
+ overview.getRange('A52:H53').merge();overview.getRange('A52').values=[['执行方式：在“执行场景”准备一次数据并执行共享操作，再按原表Q列筛选场景编号，逐点执行观察步骤、记录测试结果。排期仍为903个检查点，不自动扩大；检查点数不等于独立操作次数，也不代表全部需求已覆盖。']];
+ overview.getRange('A47:H53').format={font:{name:'Arial',size:10},wrapText:true,verticalAlignment:'center'};overview.getRange('47:50').format.rowHeight=28;overview.getRange('52:53').format.rowHeight=30;
+ const calendar=wb.worksheets.getItem('20天执行计划');calendar.getRange('B9:C9').values=[['计划检查点','延期检查点']];
+ calendar.getRange('A42:B44').values=[['执行口径','本端数量'],['计划执行场景',null],['计划检查点',null]];
+ calendar.getRange('B43').formulas=[[`=COUNTIF('执行场景'!N2:N${sLast},">0")`]];calendar.getRange('B44').formulas=[['=B10']];
+ calendar.getRange('A46:L47').merge();calendar.getRange('A46').values=[['同一执行场景可共享准备和操作；各检查点仍分别验证、分别记结果。未列入本轮的检查点保留延期。执行日是初排定位，调整以执行队列为准；共享操作能节省多少时间须按首日实测校准。']];calendar.getRange('A42:L47').format={font:{name:'Arial',size:10},wrapText:true,verticalAlignment:'center'};calendar.getRange('42:47').format.rowHeight=28;
+ console.log(end+' 汇总与检查');
+ // Verify partial execution cannot mark a multi-checkpoint scenario passed.
+ const index=scenarios.findIndex(s=>s.检查点.length>1), ids=new Map(cases.map((c,i)=>[c.用例编号,i+2]));
+ if(index>=0){const c=detail.getRange('M'+ids.get(scenarios[index].检查点[0].用例编号)),before=c.values;c.values=[['通过']];assert.equal(scene.getRange('L'+(index+2)).values[0][0],'部分执行');c.values=[['不通过']];assert.equal(scene.getRange('L'+(index+2)).values[0][0],'不通过');c.values=before;}
+ wb.recalculate();assert.deepEqual(detail.getRange(`A1:P${last}`).values,oldValues);assert.deepEqual(queue.getRange(`A1:P${last}`).values,oldQueue);
+ const file=path.join(dir,end+'-全部模块-261014-024.xlsx');console.log(end+' 保存工作簿');await (await SpreadsheetFile.exportXlsx(wb)).save(file);
+ const saved=await SpreadsheetFile.importXlsx(await fs.readFile(file));
+ assert.deepEqual(saved.worksheets.getItem('功能测试用例').getRange(`A1:P${last}`).values,oldValues);
+ const review=verifyExecutionScenarios(saved,cases,scenarios);assert(saved.worksheets.getItem('执行场景').getRange(`L2:L${sLast}`).values.every(r=>r[0]==='未测'));
+ const errors=await saved.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#N/A|#NAME\\?|#NUM!|#SPILL!|#CALC!',options:{useRegex:true,maxResults:30},maxChars:3000});await fs.writeFile(path.join(dir,slug+'-formula-inspection.ndjson'),errors.ndjson);
+ const blob=await saved.render({sheetName:'执行场景',range:'A1:H4',scale:1,format:'png'});await fs.writeFile(path.join(dir,slug+'-scenes.png'),new Uint8Array(await blob.arrayBuffer()));
+ const report=JSON.parse(await fs.readFile(path.join(task,'delivery-verification.json')));report.工作簿结构版本='3.0';report.执行场景核对=review;report.工作簿SHA256=digest(await fs.readFile(file));report.工作表.功能测试用例=`A1:Q${last}`;report.工作表.执行场景=`A1:O${sLast}`;report.工作表.执行队列=`A1:Q${last}`;report.工作表['20天执行计划']='A1:L47';report.工作表.产品决策概览='A1:H53';report.检查时间=new Date().toISOString();report.执行组织修订='逐点记录保持，903检查点排期保持；归组后结果公式经部分通过/不通过变化检查';
+ await fs.writeFile(path.join(dir,slug+'-delivery-verification.json'),JSON.stringify(report,null,2)+'\n');
+ await fs.writeFile(path.join(dir,slug+'-execution-scenarios.json'),JSON.stringify(scenarios,null,2)+'\n');
+ console.log(JSON.stringify({end,...review,计划场景:days.size}));
+}

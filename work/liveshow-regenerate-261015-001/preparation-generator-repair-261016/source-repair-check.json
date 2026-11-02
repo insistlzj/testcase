@@ -1,0 +1,256 @@
+{
+  "状态": "局部源设计修复已应用，待下游渲染及导出",
+  "生成前检查": {
+    "状态": "通过",
+    "检查范围": "生成器正反例与共用质量接口；不代替业务语义复核",
+    "测试数": 93,
+    "通过数": 93,
+    "失败数": 0,
+    "输入版本": [
+      {
+        "路径": "AGENTS.md",
+        "SHA256": "bae936d60e5377ad395d148847b0b3f1786fa9d228c8c3b5c0fe0a792434097b"
+      },
+      {
+        "路径": "scripts/calculation.mjs",
+        "SHA256": "3c8d97630d54bd513ce703f95790a0c43c2a8cc98a51d961a34059cc9da0955f"
+      },
+      {
+        "路径": "scripts/design-source-contracts.mjs",
+        "SHA256": "9e6aaceb9b2708aef3e9af0748368c71ca5f5727bee6dd4b8fc85532a270ad00"
+      },
+      {
+        "路径": "scripts/evidence-dependencies.mjs",
+        "SHA256": "22402274305bc79c838c6b3af76a2086657ababa8b32658a6194a8f61bdcd407"
+      },
+      {
+        "路径": "scripts/evidence-discovery.mjs",
+        "SHA256": "492cff6234ce9e265f8f27916be9f39e7e3facf723d85065d34213d8df074a06"
+      },
+      {
+        "路径": "scripts/execution-inputs.mjs",
+        "SHA256": "a52cac6e54c00a845f49c6e9337b6d11ea03ee02328b18f9feead09d4104875a"
+      },
+      {
+        "路径": "scripts/execution-preparation.mjs",
+        "SHA256": "0fab5f3b6cfd4ab5a9387bad83bd69d3bb3e43e8a5cb68004484015a7736b32a"
+      },
+      {
+        "路径": "scripts/execution-preparation.test.mjs",
+        "SHA256": "208af361a09960ad532a84fdcc76f3afd8ce01f94ec2e26a2ab120339a9f24e5"
+      },
+      {
+        "路径": "scripts/execution-scenarios.mjs",
+        "SHA256": "2affc42c705a4bfa122ba0c1deac909b8f639b0df249f3880ab96579a061a08f"
+      },
+      {
+        "路径": "scripts/generator-preflight.mjs",
+        "SHA256": "3b8971a835b254db9f194f608d43ef63dfa4fae93e3c87f0d73194eb2f551c63"
+      },
+      {
+        "路径": "scripts/generator-quality.test.mjs",
+        "SHA256": "975f2b82b6c4e8aa0d368eed6414046edbaacd86e84a65db886b899cdf84b854"
+      },
+      {
+        "路径": "scripts/liveshow-evidence.mjs",
+        "SHA256": "304c5403805d1833f77328b20de63ed0522a1727e7b7bf7e6e102cb8a17fa2a6"
+      },
+      {
+        "路径": "scripts/liveshow-scope-evidence.mjs",
+        "SHA256": "e18b8e4263cd500bdf14db5fd236fa80e4d60b2ff22f22bb7c1288c375a992c4"
+      },
+      {
+        "路径": "scripts/mainbasis.mjs",
+        "SHA256": "78b75c606484b12deb033402524d846399f92e991b36129dbb9c009db722aa54"
+      },
+      {
+        "路径": "scripts/pipeline-metrics.mjs",
+        "SHA256": "2e5d7fb60bfc614db00d32dda4e4d8885e671cd5f37ce457f4262dcf7b35eb01"
+      },
+      {
+        "路径": "scripts/precondition-quality.mjs",
+        "SHA256": "b6d1596e06fe628e40ca82daa9af7ce209e03d087a31763775271bb0f2512086"
+      },
+      {
+        "路径": "scripts/precondition-quality.test.mjs",
+        "SHA256": "6b46241d8b6c845799097ebcaeb36a90d22f42ebf08fafc24c272deb2ee2ba89"
+      },
+      {
+        "路径": "scripts/preparation-design.mjs",
+        "SHA256": "ab87b4e16a97586a74b318038b7f1645bd745a3bd5c46d607c653be7cb17c538"
+      },
+      {
+        "路径": "scripts/projects/luma-live/record-preparation.mjs",
+        "SHA256": "817c590c7b816f85429a5bc6ce3e675bdbe840c2eae26a8c828fb4cfb53431e6"
+      },
+      {
+        "路径": "scripts/prototype-directory.mjs",
+        "SHA256": "dcfc4e4b06caaf2d0dd25a047fd7c7a9a74fb80c93745ca5317289b707210b80"
+      },
+      {
+        "路径": "scripts/requirement-traceability.mjs",
+        "SHA256": "fce1f0696216ad5bfdc7bcf4630d45bccb8838e8a8058c06658d82576b75bbed"
+      },
+      {
+        "路径": "scripts/scenario-design.mjs",
+        "SHA256": "13e337056f79deba52e897e109c34c2d7ce83fed435cca624c5845103ba8af7b"
+      },
+      {
+        "路径": "scripts/scope-scenario-design.mjs",
+        "SHA256": "d666445c58c05f958f35ca822027e44571212a90c028a10d2f75c3021fa31f0d"
+      },
+      {
+        "路径": "scripts/scope-scenario-design.test.mjs",
+        "SHA256": "0b1c8371a931f53b49dc71b76bc01f724369068e41b8ad1b9dccfb775a753597"
+      },
+      {
+        "路径": "scripts/source-contract-design.mjs",
+        "SHA256": "4d2a083ae76d3604454a3ea07279dfcf0d44b1049b43ce49477a9f7ab6126615"
+      },
+      {
+        "路径": "scripts/source-contract-design.test.mjs",
+        "SHA256": "0235374278b55b3844fc9c85ec83b0d43afb0130f8fa52633e1660d9c1bd1a6b"
+      },
+      {
+        "路径": "scripts/source-granularity.mjs",
+        "SHA256": "36ef65f84b747cb7546f4af0917f386c8ec38840a92ef356348445f48f53ba8a"
+      },
+      {
+        "路径": "scripts/source-granularity.test.mjs",
+        "SHA256": "aa58874ea6d76f08af43f47acab92f2a95d0442982592a3b546da3edfbe4e277"
+      },
+      {
+        "路径": "scripts/testcase-design.mjs",
+        "SHA256": "ab401a0d7ec5f3fcbf7f3d17cd01745b31e1a6cb3dcc2bf3e94bec4541a027a4"
+      },
+      {
+        "路径": "scripts/testcase-design.test.mjs",
+        "SHA256": "31f661d523a10224618b540025787c247e46ee1fec69b523f5949275b06f50e4"
+      },
+      {
+        "路径": "scripts/validate-discovery.mjs",
+        "SHA256": "bbd955febc4314b2c3ec65ca041a1dfa2ebd4c90ec85f1d85a676e7e60db7903"
+      },
+      {
+        "路径": "scripts/validate-generation-input.mjs",
+        "SHA256": "83ce80a64ab5634c0627262c44b699a0b0cf11e869e9fe370daf190b10dcb38e"
+      },
+      {
+        "路径": "scripts/validate-preparation-input.mjs",
+        "SHA256": "600691e55b2402af334f5889a2118e4eab8841a6f515ed187d8d9bd62f5c0fec"
+      },
+      {
+        "路径": "scripts/validate-testcase-delivery.mjs",
+        "SHA256": "6d33848e433c78cdd0b7ed98b9094deeffe322507f29a303c07d17d12491b677"
+      },
+      {
+        "路径": "scripts/validate-testcase-json.mjs",
+        "SHA256": "1a71ca8f79e0ece15ae85522d1dea5278a315469479ba0b8cb9218f7d3ba81bf"
+      },
+      {
+        "路径": "scripts/validate-testcase-json.test.mjs",
+        "SHA256": "5c4f9a63bd98776060532c85462d485117e2b52fbb1bdb9398a84099be79c448"
+      }
+    ],
+    "内容SHA256": "5ef9e7342ed4d70dc0c407a53e44b232ea443bf7bb472a73eff6fb94f8403996"
+  },
+  "修改": [
+    {
+      "端": "user",
+      "场景标识": "SC-C047F10A30032D",
+      "用例编号": "USER-03-0009",
+      "原前置": [
+        "主播1已登录，正在普通房直播，当前语言为中文",
+        "普通观众1、观众2均在场，未加入主播1粉丝团；唯一昵称分别为SortViewerA1、SortViewerB1，实际ID已记录",
+        "观众1实际ID小于观众2；观众1在主播0累计送礼100金币，在主播1本场未送礼",
+        "观众2仅在主播1本场成功赠送1金币礼物；本场贡献观众1=0、观众2=1金币，观众1财富等级不低于观众2，双方粉丝等级均按0"
+      ],
+      "现前置": [
+        "主播1已登录并正在普通房直播",
+        "观众1、观众2均为本场在线普通观众",
+        "观众1本场贡献0金币，观众2本场贡献1金币"
+      ],
+      "数据说明": "work/liveshow-regenerate-261015-001/user/test-data/preparation-repair-261016.md"
+    },
+    {
+      "端": "guild",
+      "场景标识": "SC-A1FE3C019FD375",
+      "用例编号": "GUILD-03-0105",
+      "原前置": [
+        "公会长已登录并管理公会，具有运营账号查看权限；运营账号实际ID已记录",
+        "运营账号真实上月正常创建并完成初始发放88金币，本月正常成功发放10金币及20金币",
+        "本月账号额度129金币、公会足额；正常弹窗输入99金币后平台将账号月额度调为30金币，再确认按最新额度拒绝99，未发币；有独立真实跨月时间及正常原操作结果，本月无其他成功发放"
+      ],
+      "现前置": [
+        "公会长已登录所属公会并具有运营账号查看权限",
+        "目标运营账号本月仅成功发放10金币、20金币",
+        "该账号另有上月成功发放88金币，以及本月99金币发放被拒绝的样本"
+      ],
+      "数据说明": "work/liveshow-regenerate-261015-001/guild/test-data/preparation-repair-261016.md"
+    },
+    {
+      "端": "admin",
+      "场景标识": "SC-326FA2B4C7F740",
+      "用例编号": "ADMIN-10-0066",
+      "原前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "本条计入的工单已确认违规且未作废，工单、主播、场次及原提交时间可核对",
+        "主播仅有一场跨日直播场次从统计日23:00持续至统计日+1日01:00；不同普通账号分别在统计日23:30、统计日+1日00:10正常提交独立工单举报工单1、举报工单2，两单均在统计日+1日00:30后分别警告确认；两天无其他违规，实际提交与确认时间均独立记录"
+      ],
+      "现前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "同一主播的跨日直播中，两天各有1张已确认且未作废的举报工单",
+        "统计日查询范围内无其他违规主播"
+      ],
+      "数据说明": "work/liveshow-regenerate-261015-001/admin/test-data/preparation-repair-261016.md"
+    },
+    {
+      "端": "admin",
+      "场景标识": "SC-B512D8A44C48CB",
+      "用例编号": "ADMIN-10-0067",
+      "原前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "本条计入的工单已确认违规且未作废，工单、主播、场次及原提交时间可核对",
+        "主播仅有一场跨日直播场次从统计日23:00持续至统计日+1日01:00；不同普通账号分别在统计日23:30、统计日+1日00:10正常提交独立工单举报工单1、举报工单2，两单均在统计日+1日00:30后分别警告确认；两天无其他违规，实际提交与确认时间均独立记录"
+      ],
+      "现前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "同一主播的跨日直播中，两天各有1张已确认且未作废的举报工单",
+        "统计日次日查询范围内无其他违规主播"
+      ],
+      "数据说明": "work/liveshow-regenerate-261015-001/admin/test-data/preparation-repair-261016.md"
+    },
+    {
+      "端": "admin",
+      "场景标识": "SC-13FAF755A7A370",
+      "用例编号": "ADMIN-10-0069",
+      "原前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "本条计入的工单已确认违规且未作废，工单、主播、场次及原提交时间可核对",
+        "主播仅有一场跨日直播场次从统计日23:00持续至统计日+1日01:00；不同普通账号分别在统计日23:30、统计日+1日00:10正常提交独立工单举报工单1、举报工单2，两单均在统计日+1日00:30后分别警告确认；两天无其他违规，实际提交与确认时间均独立记录"
+      ],
+      "现前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "同一主播的跨日直播中，两天各有1张已确认且未作废的举报工单",
+        "统计日查询范围内无其他违规场次"
+      ],
+      "数据说明": "work/liveshow-regenerate-261015-001/admin/test-data/preparation-repair-261016.md"
+    },
+    {
+      "端": "admin",
+      "场景标识": "SC-26DD6556957D4A",
+      "用例编号": "ADMIN-10-0070",
+      "原前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "本条计入的工单已确认违规且未作废，工单、主播、场次及原提交时间可核对",
+        "主播仅有一场跨日直播场次从统计日23:00持续至统计日+1日01:00；不同普通账号分别在统计日23:30、统计日+1日00:10正常提交独立工单举报工单1、举报工单2，两单均在统计日+1日00:30后分别警告确认；两天无其他违规，实际提交与确认时间均独立记录"
+      ],
+      "现前置": [
+        "平台管理员已登录并具有主播活跃汇总查询权限",
+        "同一主播的跨日直播中，两天各有1张已确认且未作废的举报工单",
+        "统计日次日查询范围内无其他违规场次"
+      ],
+      "数据说明": "work/liveshow-regenerate-261015-001/admin/test-data/preparation-repair-261016.md"
+    }
+  ]
+}

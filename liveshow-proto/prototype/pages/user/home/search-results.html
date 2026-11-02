@@ -309,7 +309,7 @@
           ? "../host/moderator-management.html"
           : "";
       const entries = managerMode
-        ? window.LUMA_MOCK.hostCenter.managerCandidates
+        ? window.LUMA_MOCK.hostCenter.managerCandidates.filter((item) => item.isFollower)
         : window.LUMA_MOCK.search.entries;
       const form = document.querySelector("#searchForm");
       const input = document.querySelector("#keyword");
@@ -317,7 +317,7 @@
       const list = document.querySelector("#resultList");
       const empty = document.querySelector("#empty");
       let keyword = params.get("keyword") || (managerMode ? "" : "620100");
-      if (managerMode) input.placeholder = "搜索用户 ID";
+      if (managerMode) input.placeholder = "粉丝名称/ID";
       const resultUrl = (value) => {
         const query = new URLSearchParams({ keyword: value });
         if (managerMode) {

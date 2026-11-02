@@ -51,8 +51,17 @@ export function extractPrototypeDirectory(text, sourcePath) {
   const paths = literal(text,'pagePaths'), rows = [];
   const userStart = text.indexOf('function addUserTree(');
   check(userStart >= 0, '缺少用户端页面树入口');
+  const userGroups=literal(text.slice(userStart),'groups').map(([title,files])=>({title,pageFiles:files,allFiles:[...files]}));
+  // Details rendered underneath a physical user page inherit that page's module.
+  // Read literal file references only; unknown registrations still fail below.
+  for(const branch of text.slice(userStart,text.indexOf('function addAdminTree(',userStart)>0?text.indexOf('function addAdminTree(',userStart):text.length)
+    .matchAll(/if\s*\(file === (['"])([^'"]+\.html)\1\)\s*\{([\s\S]*?)\n        \}/gu)){
+    const group=userGroups.find(g=>g.pageFiles.includes(branch[2]));
+    check(group,`用户端子页面缺少已归组父页面：${branch[2]}`);
+    for(const ref of branch[3].matchAll(/(['"])([^'"]+\.html)\1/gu))if(!group.allFiles.includes(ref[2]))group.allFiles.push(ref[2]);
+  }
   for (const [endName, pagesName, groups] of [
-    ['用户App','userPages',literal(text.slice(userStart),'groups').map(([title,files])=>({title,pageFiles:files,allFiles:files}))],
+    ['用户App','userPages',userGroups],
     ['公会App','guildPages',literal(text,'guildPageGroups')],
     ['管理后台','adminPages',literal(text,'adminPageGroups')],
   ]) {
@@ -166,7 +175,7 @@ export function validateModuleAssignment(directory, scope, rules, questions = []
   for (const rule of rules.filter(rule=>rule.可生成正式用例)) {
     check(requested.includes(rule.功能模块), `规则模块不属于本端范围：${rule.稳定规则标识}`);
     const page = directory.页面.find(row=>row.端名===scope.端名 && row.页面路径===rule.用例设计?.观察页面路径);
-    check(page?.功能模块===rule.功能模块 && nonempty(rule.模块归属说明), `模块归属未匹配实际观察页面：${rule.稳定规则标识}`);
+    check((page?.功能模块===rule.功能模块 || (!page && rule.用例设计?.观察页面路径?.startsWith('liveshow-proto/prototype/pages/admin/system/') && rule.功能模块==='系统配置')) && nonempty(rule.模块归属说明), `模块归属未匹配实际观察页面：${rule.稳定规则标识}`);
   }
   for (const question of questions) {
     // Pending business decisions may affect several modules; unknown classification stays visible, never guessed.

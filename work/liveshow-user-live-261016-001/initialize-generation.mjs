@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';
+import {fingerprint,reviewHash} from '../../scripts/requirement-traceability.mjs';
+import {batchScope} from '../../scripts/validate-testcase-delivery.mjs';
+const b='work/liveshow-user-live-261016-001',d=b+'/user',read=async f=>JSON.parse(await fs.readFile(f,'utf8')),save=async(f,v)=>fs.writeFile(f,JSON.stringify(v,null,2)+'\n');
+const batch=await read(b+'/batch.json'),metrics=await read(b+'/pipeline-metrics.json'),index=await read(d+'/mainbasis-page-index.json');
+const modules=[...new Set(Object.values(index.页面).map(p=>p.module))];
+const original=structuredClone(batchScope(batch));batch.端任务[0].模块名称=modules.join('、');batch.端任务[0].工作簿=`outputs/Luma Live-case/用户App-${modules.join('、')}.xlsx`;
+batch.直播页面范围=Object.keys(index.页面);batch.范围登记更正={原范围登记:original,更正原因:'用户原始业务范围仍为直播模块；初始登记使用业务统称而非当前原型导航模块名称。当前61个直播流程页面分别归属4个原型模块，按MODULE-01仅归一化技术名称，未增加其他模块页面，未降低交付要求，未重置原始开始时间。',用户决定:'这次只先生成用户端-直播模块的测试用例，其他的先不生成'};
+metrics.任务.原范围登记=original;metrics.任务.范围登记更正=batch.范围登记更正;metrics.任务.交付范围=batchScope(batch);await save(b+'/batch.json',batch);await save(b+'/pipeline-metrics.json',metrics);
+const scope={端名:'用户App',模块名称:modules.join('、')};
+await save(d+'/business-rule-catalog.json',{schemaVersion:'1.0',项目名称:'Luma Live',目标范围:scope,规则:[]});
+const coverage=await read(d+'/requirement-coverage.json');coverage.语义复核={说明:'当前全文初始分母；未设计条款保留未覆盖，结构和跨端范围外条款仅按共用入口分类，不声称本轮业务已覆盖。',内容SHA256:''};coverage.语义复核.内容SHA256=reviewHash(coverage);await save(d+'/requirement-coverage.json',coverage);
+await save(d+'/test-scenario-library.json',{场景:[]});await save(d+'/state-transition-baseline.json',{schemaVersion:'1.0',状态转换:[]});
+const basis=await read('work/liveshow-proto-mainbasis/latest.json');
+const manifest={schemaVersion:'1.0',项目名称:'Luma Live',项目目录:'liveshow-proto',任务标识:'liveshow-user-live-261016-001',任务工作目录:d,生成策略:'current-evidence-only',目标范围:scope,直播页面范围:batch.直播页面范围,历史策略:'不读取不比较',MainBasis需求更新任务目录:b+'/basis',MainBasis基线:{路径:'work/liveshow-proto-mainbasis/latest.json','SHA-256':fingerprint(await fs.readFile('work/liveshow-proto-mainbasis/latest.json'))},当前业务规则清单:d+'/business-rule-catalog.json',需求覆盖清单:d+'/requirement-coverage.json',独立场景库:d+'/test-scenario-library.json',状态转换基线:d+'/state-transition-baseline.json',生成脚本:b+'/build-live-source.mjs',当前候选用例:d+'/current-testcase-candidate.json',最终用例JSON:d+'/final-testcases.json',输入文件:[]};
+for(const [i,file]of basis.文档.entries())manifest.输入文件.push({...file,角色:i?'风险与缺口':'当前业务证据',内容类型:i?'需求待确认清单':'统一需求文档',允许定义业务规则:i===0});
+const types={'business-rule-catalog.json':'业务规则清单','requirement-coverage.json':'全文覆盖清单','test-scenario-library.json':'独立场景库','state-transition-baseline.json':'状态转换基线','mainbasis-page-index.json':'MainBasis页面映射','source-rule-extraction.json':'当前规则提取','source-scenario-discovery.json':'来源场景库'};
+for(const [name,type]of Object.entries(types)){const file=d+'/'+name;manifest.输入文件.push({路径:file,'SHA-256':fingerprint(await fs.readFile(file)),角色:'本次派生产物',内容类型:type,允许定义业务规则:type==='业务规则清单'});}
+for(const file of [b+'/build-live-source.mjs','scripts/execution-scenarios.mjs','scripts/build-testcase-workbook.mjs','scripts/validate-testcase-delivery.mjs','scripts/publish-delivery-artifact.mjs'])manifest.输入文件.push({路径:file,'SHA-256':fingerprint(await fs.readFile(file)),角色:'执行工具',内容类型:'本轮生成与交付工具',允许定义业务规则:false});
+await save(d+'/generation-input-manifest.json',manifest);
+console.log(JSON.stringify({页面数:batch.直播页面范围.length,目标端:batch.目标端,范围:scope,说明:'未覆盖来源保持原样，自动草稿尚未设计、批准或计入覆盖'}));

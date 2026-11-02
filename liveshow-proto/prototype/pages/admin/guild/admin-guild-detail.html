@@ -269,11 +269,6 @@
         earnings: 0,
         status: "enabled",
         createdAt: "2026-08-05 14:30",
-        dissolutionCheck: {
-          pendingHostCount: 0,
-          unsettledShareCount: 0,
-          unnotifiedHostCount: 0,
-        },
       });
       let guild = isNew
         ? blankGuild()
@@ -421,7 +416,7 @@
             guild.status === "enabled" ? "停用公会" : "启用公会";
           if (guild.status === "enabled") {
             guildActionSubmit.textContent = "停用";
-            guildActionBody.innerHTML = '<div class="admin-note">停用后，公会无法被搜索、公会长无法登录、主播将退出公会并失去直播权限。</div>';
+            guildActionBody.innerHTML = '<div class="admin-note">停用后，公会在用户端隐藏且不可搜索；管理账号失去对该公会的管理权限，仍有其他可管理公会时可登录，否则禁止登录。当前选择该公会的账号立即退出至登录页。主播和运营账号不受影响。</div>';
           } else {
             guildActionBody.innerHTML = `<p>确认启用 ${guild.name}？</p>`;
           }
@@ -530,7 +525,16 @@
           guild.leaderId = guild.leaderAccount;
         }
         if (currentAction === "status") {
-          guild.status = guild.status === "enabled" ? "disabled" : "enabled";
+          if (guild.status === "enabled") {
+            guild.leaderStatusBeforeGuildDisabled = guild.leaderStatus;
+            guild.leaderStatus = "disabled";
+            guild.status = "disabled";
+            mock.invalidateGuildReviews(guild);
+          } else {
+            guild.status = "enabled";
+            guild.leaderStatus = guild.leaderStatusBeforeGuildDisabled || "enabled";
+            delete guild.leaderStatusBeforeGuildDisabled;
+          }
         }
         if (currentAction === "leader-disable") {
           guild.leaderStatus = "disabled";

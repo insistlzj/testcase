@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.0",
+  "项目名称": "Luma Live",
+  "任务标识": "liveshow-user-live-260917-003",
+  "生成策略": "current-evidence-only",
+  "项目目录": "liveshow-proto",
+  "任务工作目录": "work/liveshow-user-live-260917-003/user",
+  "目标范围": {
+    "端名": "用户App",
+    "模块名称": "直播、消息与社交"
+  },
+  "历史策略": "不读取不比较",
+  "MainBasis基线": {
+    "路径": "work/liveshow-proto-mainbasis/latest.json",
+    "SHA-256": "54357e412f186388c4ec05b56cce81cf16aca3e421cc4ccdd93e0f6d9c73086b"
+  },
+  "当前业务规则清单": "work/liveshow-user-live-260917-003/user/business-rule-catalog.json",
+  "生成脚本": "work/liveshow-user-live-260917-003/generate-live.mjs",
+  "需求覆盖清单": "work/liveshow-user-live-260917-003/user/requirement-coverage.json",
+  "独立场景库": "work/liveshow-user-live-260917-003/user/scenario-library.json",
+  "状态转换基线": "work/liveshow-user-live-260917-003/user/state-transition-baseline.json",
+  "当前候选用例": "work/liveshow-user-live-260917-003/user/current-testcase-candidate.json",
+  "最终用例JSON": "work/liveshow-user-live-260917-003/user/final-testcase.json",
+  "输入文件": [
+    {
+      "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+      "SHA-256": "c3d075e44564c09d56017baecb1180b648a05ed04c046b27da38402553e02821",
+      "角色": "当前业务证据",
+      "内容类型": "MainBasis正式需求",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "liveshow-proto/MainBasis/需求待确认清单.md",
+      "SHA-256": "2a8243b10b08d676dbbd7ec340e8a27f6e4efcfdf110e946c56e2c18841430f5",
+      "角色": "风险与缺口",
+      "内容类型": "MainBasis风险清单",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/business-rule-catalog.json",
+      "角色": "本次派生产物",
+      "内容类型": "业务规则清单",
+      "允许定义业务规则": true,
+      "SHA-256": "8f835b4e0d13f30688a864e882e4f1db2d187fc732f293ad7393960d8014089e"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/requirement-units.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "56c0cef19280f54ecaaf7fd309da1ad4a001232fce2ab013b3eef81f26e60a07"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/requirement-coverage.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "42107428eb9469342360ef32cea3a8da28e84d344cf96c4b6e8276d588553118"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/scenario-library.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "0f20f3d8f7dbcb74d05d3a3009458d8f40bfeef3706ae7f5db17ab892976828e"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/state-transition-baseline.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "8eab4d1cb3b4d124819b8f3207fb4aaf2fb1ea8d4f2cd0b261f7dff306c8a6bc"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/global-evidence-scan-result.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "1b87f2b3601981cebd742fa05f22076088ad68212de755b85c37a16c1dd065fe"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/prototype-context-sync-result.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "55462ee7beefde8dde44b1cc4807d5dc3cd50aad0a90e7464706864cb563e434"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/evidence-atom-index.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "a9a23368b5504e51acb94cf60f05d21bf57a89a173e66e044cb65530649e8fe2"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/coverage-matrix.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "4422ac5d3b3d9f44274a611b223fc8a2a8bbfe3927f393689fbbf4c03a3ac3f8"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/semantic-dedup-review.json",
+      "角色": "本次派生产物",
+      "内容类型": "质量校验产物",
+      "允许定义业务规则": false,
+      "SHA-256": "3d0e4ce74224a754c16623318726cc47932643f4aeaa9b35c5bc53177f7802b1"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/current-testcase-candidate.json",
+      "角色": "本次派生产物",
+      "内容类型": "当前候选用例",
+      "允许定义业务规则": false,
+      "SHA-256": "b7c74ef49e07154c7290a7f73c9c5eb5b04414329ac4445a5bed14c3e2acb843"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/user/final-testcase.json",
+      "角色": "本次派生产物",
+      "内容类型": "最终用例JSON",
+      "允许定义业务规则": false,
+      "SHA-256": "b7c74ef49e07154c7290a7f73c9c5eb5b04414329ac4445a5bed14c3e2acb843"
+    },
+    {
+      "路径": "work/liveshow-user-live-260917-003/generate-live.mjs",
+      "SHA-256": "e3841bf29dfedfe7b8262acd38fa8608c802b7870309d357c1f764178e5f0596",
+      "角色": "执行工具",
+      "内容类型": "本轮生成脚本",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/build-testcase-workbook.mjs",
+      "SHA-256": "5b984e325e58701fffb60bc2d6505265cd505ce8919b351228d1a387adefb401",
+      "角色": "执行工具",
+      "内容类型": "Excel导出工具",
+      "允许定义业务规则": false
+    }
+  ]
+}

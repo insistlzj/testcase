@@ -36,8 +36,8 @@
                 <thead>
                   <tr>
                     <th>公会</th>
-                    <th>单月单账号发放上限</th>
-                    <th>单月累计发放金币上限</th>
+                    <th>单月单账号上限</th>
+                    <th>单月累计上限</th>
                     <th>本月累计已发放</th>
                     <th>账户余额累计</th>
                     <th>本月累计消费</th>
@@ -58,8 +58,8 @@
         <form id="quotaForm">
           <div class="admin-modal-body">
             <p id="quotaGuild"></p>
-            <div class="admin-form-row"><label for="singleLimitValue">单月单账号发放上限</label><input class="admin-input" id="singleLimitValue" type="number" min="1" required /></div>
-            <div class="admin-form-row"><label for="monthlyLimitValue">单月累计发放金币上限</label><input class="admin-input" id="monthlyLimitValue" type="number" min="1" required /></div>
+            <div class="admin-form-row"><label for="singleLimitValue">单月单账号上限</label><input class="admin-input" id="singleLimitValue" type="number" min="1" required /></div>
+            <div class="admin-form-row"><label for="monthlyLimitValue">单月累计上限</label><input class="admin-input" id="monthlyLimitValue" type="number" min="1" required /></div>
           </div>
           <div class="admin-modal-foot"><button class="admin-btn secondary" type="button" data-close="quotaOverlay">取消</button><button class="admin-btn" type="submit">保存</button></div>
         </form>
@@ -127,10 +127,8 @@
         event.preventDefault();
         const singleLimit = Number(singleLimitValue.value);
         const monthlyLimit = Number(monthlyLimitValue.value);
-        const highestIssued = Math.max(0, ...store.accounts.filter((account) => account.guildId === current.id).map((account) => account.issued));
-        if (monthlyLimit < current.issued) return Luma.toast("单月累计上限不能低于本月累计已发放");
-        if (singleLimit < highestIssued) return Luma.toast("单账号上限不能低于账号本月已发放");
-        if (singleLimit > monthlyLimit) return Luma.toast("单账号上限不能高于单月累计上限");
+        if (monthlyLimit <= singleLimit)
+          return Luma.toast("单月累计上限须大于单月单账号上限");
         current.singleAccountMonthlyLimit = singleLimit;
         current.monthlyQuota = monthlyLimit;
         quotaOverlay.classList.remove("show");

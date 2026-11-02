@@ -257,21 +257,16 @@
       </section>
       <p class="section-label">通知</p>
       <section class="settings-section">
-        <button class="setting-row" id="systemNotification" type="button">
-          <span>系统通知</span
-          ><span class="setting-value" id="systemNotificationStatus"></span
-          ><i class="arrow">›</i></button
+        <label class="setting-row">
+          <span>站外通知</span
+          ><span class="switch"
+            ><input type="checkbox" id="systemNotification" /><i></i></span></label
         ><label class="setting-row"
           ><span>开播提醒</span
           ><span class="switch"
             ><input
               type="checkbox"
-              data-setting="liveReminder" /><i></i></span></label
-        ><label class="setting-row"
-          ><span>互动通知</span
-          ><span class="switch"
-            ><input type="checkbox" data-setting="interaction" /><i></i></span
-        ></label>
+              data-setting="liveReminder" /><i></i></span></label>
       </section>
       <p class="section-label">系统设置</p>
       <section class="settings-section">
@@ -373,9 +368,7 @@
         dialogConfirm = document.querySelector("#dialogConfirm"),
         languageMask = document.querySelector("#languageMask"),
         languageValue = document.querySelector("#languageValue"),
-        systemNotificationStatus = document.querySelector(
-          "#systemNotificationStatus",
-        ),
+        systemNotification = document.querySelector("#systemNotification"),
         languageLabels = {
           zh: "中文",
           en: "English",
@@ -403,11 +396,9 @@
         return notificationStorage.getItem("luma-notification-permission") || "default";
       }
       function syncNotificationPermission() {
-        systemNotificationStatus.textContent = {
-          default: "未开启",
-          denied: "已拒绝",
-          granted: "已开启",
-        }[notificationPermission()];
+        systemNotification.checked =
+          notificationPermission() === "granted" &&
+          notificationStorage.getItem("luma-system-notification-enabled") !== "0";
       }
       function setNotificationPermission(permission) {
         if (permission === "default") {
@@ -415,13 +406,22 @@
         } else {
           notificationStorage.setItem("luma-notification-permission", permission);
         }
+        if (permission === "granted") {
+          notificationStorage.setItem("luma-system-notification-enabled", "1");
+        }
         syncNotificationPermission();
         closeDialog();
       }
       function openSystemNotification() {
+        if (!systemNotification.checked) {
+          notificationStorage.setItem("luma-system-notification-enabled", "0");
+          Luma.toast("站外通知已关闭");
+          return;
+        }
         const permission = notificationPermission();
         if (permission === "granted") {
-          Luma.toast("系统通知已开启");
+          notificationStorage.setItem("luma-system-notification-enabled", "1");
+          Luma.toast("站外通知已开启");
           return;
         }
         openDialog(
@@ -485,9 +485,9 @@
         dialogTitle.textContent = "注销账号";
         dialogText.className = "delete-notice";
         dialogText.innerHTML =
-          "<span>1. 金币余额低于 100 可注销</span>" +
+          "<span>1. 0≤金币余额&lt;100 可注销</span>" +
           "<span>2. 注销后所有社交关系将解除，创建的粉丝团将解散</span>" +
-          "<span>3. 注销后七日内可取消注销</span>";
+          "<span>3. 确认注销后七日内可取消</span>";
         setDialogButtons(
           scenario === "assets" ? "查看余额" : "确认注销",
           "取消",
@@ -546,7 +546,7 @@
           setDialogButtons("不允许", "允许");
         }
         if (action === "notification-settings") {
-          dialogTitle.textContent = "系统通知未开启";
+          dialogTitle.textContent = "手机通知权限未开启";
           dialogText.textContent = "请前往手机系统设置，为 Luma Live 开启通知权限。";
           setDialogButtons("暂不开启", "前往设置");
         }
@@ -571,8 +571,10 @@
       }
       document.querySelector("#about").onclick = () => openDialog("about");
       document.querySelector("#logout").onclick = () => openDialog("logout");
-      document.querySelector("#systemNotification").onclick =
-        openSystemNotification;
+      systemNotification.onchange = () => {
+        openSystemNotification();
+        syncNotificationPermission();
+      };
       document.querySelector("#deleteAccount").onclick = () =>
         openDialog("delete");
       dialogCancel.onclick = () => {
@@ -593,7 +595,7 @@
       dialogConfirm.onclick = () => {
         if (dialogAction === "notification-permission") {
           setNotificationPermission("granted");
-          Luma.toast("通知已开启");
+          Luma.toast("站外通知已开启");
           return;
         }
         if (dialogAction === "notification-settings") {

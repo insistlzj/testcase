@@ -262,8 +262,7 @@
       addManager.onclick = () => {
         if (managers.length >= 3) return Luma.toast("已达3人上限");
         if (!nextManagerCandidate()) return Luma.toast("暂无可添加用户");
-        location.href =
-          "../home/search.html?mode=manager&return=../host/moderator-management.html";
+        location.href = "moderator-search.html";
       };
       renderManagers();
       if (addId) {

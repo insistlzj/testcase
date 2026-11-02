@@ -1,0 +1,40 @@
+{
+  "状态": "当前数据Excel导出完成；完整覆盖生成按用户要求暂停",
+  "用户指令": "先暂停，就这些数据生成excel表",
+  "说明": "不把本次321条阶段性用例说成全部需求覆盖；不清除恢复生成所需证据、独立分支或未完成记录。",
+  "文件": [
+    {
+      "端": "用户App",
+      "用例": 113,
+      "工作簿": "outputs/Luma Live-case/阶段性-用户App-全部模块-261015-004.xlsx",
+      "业务JSON": "work/liveshow-regenerate-261015-001/user/final-testcases.json",
+      "SHA256": "faa035ceeca279c381c3e31c8298eceb7103bc29b36c00880f4451e0ef18c2ef",
+      "JSON一致性": "通过",
+      "公式错误": 0,
+      "用途": "用户要求暂停后的现有数据阶段性导出"
+    },
+    {
+      "端": "公会App",
+      "用例": 92,
+      "工作簿": "outputs/Luma Live-case/阶段性-公会App-全部模块-261015-004.xlsx",
+      "业务JSON": "work/liveshow-regenerate-261015-001/guild/final-testcases.json",
+      "SHA256": "0f471dec686549b22fecfb0a7143e1fac32a4abaa506198bfd9a12541a202c22",
+      "JSON一致性": "通过",
+      "公式错误": 0,
+      "用途": "用户要求暂停后的现有数据阶段性导出"
+    },
+    {
+      "端": "管理后台",
+      "用例": 116,
+      "工作簿": "outputs/Luma Live-case/阶段性-管理后台-全部模块-261015-004.xlsx",
+      "业务JSON": "work/liveshow-regenerate-261015-001/admin/final-testcases.json",
+      "SHA256": "83ce5b7369bbb52c4bed7f2bd3c0cafbde2c2d56cdb292c90d598d8b0e85098b",
+      "JSON一致性": "通过",
+      "公式错误": 0,
+      "用途": "用户要求暂停后的现有数据阶段性导出"
+    }
+  ],
+  "工作表预览检查": "三端各5张工作表及用例尾部预览均已检查",
+  "生成器回归检查": "113项通过，0项失败；不代表业务用例已执行",
+  "完整生成任务状态": "用户暂停，未执行task-finish；恢复时从现有缺口继续"
+}

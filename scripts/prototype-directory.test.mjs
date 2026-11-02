@@ -21,6 +21,19 @@ function addUserTree(expanded) { const groups = [['系统入口',['login.html']]
 const source='project/prototype/index.html';
 const reviewed = report => ({...report,语义复核:{说明:'合成夹具逐项传递；不代表任何真实业务审核',内容SHA256:reviewHash(report)}});
 
+test('用户端父页面下的真实详情继承模块，查询视角复用同一物理页面',()=>{
+  const nested=index.replace("file:'wallet.html',title:'余额',type:'mobile'","file:'wallet.html',title:'余额',type:'mobile'},{file:'bill.html',title:'账单详情',type:'mobile'")
+    .replace("'wallet.html':'user/wallet.html'","'bill.html':'user/bill.html','wallet.html':'user/wallet.html'")
+    .replace("['钱包与账单',['wallet.html']]]; }",`['钱包与账单',['wallet.html']]];
+        if (file === 'wallet.html') {
+          [['消费','bill.html'],['退款','bill.html','?type=refund']].forEach(show);
+        }
+      }`);
+  const directory=extractPrototypeDirectory(nested,source);
+  const detail=directory.页面.filter(p=>p.页面名称==='账单详情');
+  assert.equal(detail.length,1);assert.equal(detail[0].功能模块,'钱包与账单');assert.equal(detail[0].登记方式,'关联详情页');
+});
+
 test('目录按端和原型分组提取，详情保留、同页视图不冒充页面，异常声明不执行',()=>{
   const directory=extractPrototypeDirectory(index,source);
   assert.equal(directory.页面.length,5);
@@ -35,7 +48,7 @@ test('目录按端和原型分组提取，详情保留、同页视图不冒充�
 test('模块归属绑定本端观察页面；公共规则可归属实际页面，编号按模块连续',()=>{
   const directory=extractPrototypeDirectory(index,source), scope={端名:'用户App',模块名称:'全部模块'};
   const rule=(moduleName,page,n)=>{
-    const value={稳定规则标识:`R${n}`,功能模块:moduleName,功能结构:'提交',可生成正式用例:true,模块归属说明:'通过当前页面观察业务结果',必要条件:['已准备有效账号'],目标状态或可观察结果:'申请进入待审核',证据引用:[],用例设计:{观察页面路径:page,场景:'提交申请',验证子项:'申请状态',用例类型:'功能需求',优先级:'P1',优先级依据:'申请进入审核是后续处理的必要入口',步骤:[{操作:'点击提交'}]}};
+    const value={稳定规则标识:`R${n}`,功能模块:moduleName,功能结构:'提交',可生成正式用例:true,模块归属说明:'通过当前页面观察业务结果',必要条件:['已准备有效账号'],目标状态或可观察结果:'申请进入待审核',证据引用:[],用例设计:{观察页面路径:page,场景:'提交申请',验证子项:'申请状态',用例类型:'功能需求',优先级:'P1',优先级依据:'申请进入审核是后续处理的必要入口',优先级评估:{风险类型:'重大业务风险',冒烟:false,失败影响:'申请未进入待审核使后续资格审核流程阻断',发生条件:'有效申请人在申请页面提交申请',影响范围:'当前申请状态及后续审核处理入口',恢复方式:'需核对并纠正申请记录后再处理审核'},步骤:[{操作:'点击提交'}]}};
     value.设计复核={状态:'通过',设计SHA256:ruleDesignHash(value)}; return value;
   };
   const rules=[rule('系统入口','project/prototype/pages/user/login.html',1),rule('钱包与账单','project/prototype/pages/user/wallet.html',2),rule('系统入口','project/prototype/pages/user/login.html',3)];
@@ -63,7 +76,7 @@ test('首次自动建目录、不变不重写；context 回读后传入 MainBasi
     await save('project/需求来源策略.json',policy); await save(source,index);
     const directory=extractPrototypeDirectory(index,source);
     for(const row of directory.页面) await save(row.页面路径,'<p>合成页面</p>');
-    await save('project/context/需求.md','提交后生成申请'); await save('project/MainBasis/需求.md','提交后生成申请\n'); await save('project/MainBasis/风险.md','Q1 待确认规则');
+    await save('project/context/需求.md','提交后生成申请；Q1 待确认规则'); await save('project/MainBasis/需求.md','提交后生成申请\n'); await save('project/MainBasis/风险.md','Q1 待确认规则');
     await startMainBasis(root,'project','work/first');
     assert.equal((await read('work/first/prototype-directory-sync.json')).修改前原文,null);
     const stamp=(await fs.stat(path.join(root,'project/context/目录.md'))).mtimeMs;
@@ -86,10 +99,19 @@ test('首次自动建目录、不变不重写；context 回读后传入 MainBasi
     assert.equal(await fs.readFile(path.join(root,'project/MainBasis/风险.md'),'utf8'),'Q1 待确认规则');
     await complete('mainbasis-transfer.json','mainbasis-units.json');
     const targets=[...start.上游.filter(file=>policy.派生需求清单.some(name=>file.路径===`project/${name}`)),...start.文档];
-    await save('work/first/prototype-context-sync-result.json',{同步状态:'通过',阻塞异常:[],需求清单变更日志编号:['合成记录'],文件核对:await Promise.all(targets.map(async file=>({路径:file.路径,修改前SHA256:file['SHA-256'],修改后SHA256:fingerprint(await fs.readFile(path.join(root,file.路径))),核对说明:'合成文件前后核对'}))),MainBasis复核:{业务优先级:'系统概要优先，原型和批注补充',上游指纹:fingerprint(start.上游),复核说明:'合成需求传递',待确认问题:['Q1'],来源映射:[{来源路径:'project/context/需求.md',来源SHA256:fingerprint('提交后生成申请'),来源位置:'第1行',目标路径:'project/MainBasis/需求.md',目标原文:'提交后生成申请'}]}});
+    const directoryText=await fs.readFile(path.join(root,'project/context/目录.md'),'utf8');
+    const directorySection=moduleSection(directoryText), formalText=await fs.readFile(path.join(root,'project/MainBasis/需求.md'),'utf8');
+    const lineOf=(text,excerpt)=>text.slice(0,text.indexOf(excerpt)).split(/\r?\n/).length;
+    const mainBasisReview={业务优先级:'系统概要优先，原型和批注补充',上游指纹:fingerprint(start.上游),复核说明:'合成需求传递',待确认问题:['Q1'],来源映射:[
+      {来源路径:'project/context/需求.md',来源SHA256:fingerprint('提交后生成申请；Q1 待确认规则'),来源位置:'第1行',来源行:1,来源原文:'提交后生成申请',目标路径:'project/MainBasis/需求.md',目标行:1,目标原文:'提交后生成申请'},
+      {来源路径:'project/context/需求.md',来源SHA256:fingerprint('提交后生成申请；Q1 待确认规则'),来源位置:'第1行',来源行:1,来源原文:'Q1 待确认规则',目标路径:'project/MainBasis/风险.md',目标行:1,目标原文:'Q1 待确认规则'},
+      {来源路径:'project/context/目录.md',来源SHA256:fingerprint(directoryText),来源位置:'原型模块归属区块',来源行:lineOf(directoryText,directorySection),来源原文:directorySection,目标路径:'project/MainBasis/需求.md',目标行:lineOf(formalText,moduleSection(formalText)),目标原文:moduleSection(formalText)},
+    ]};
+    mainBasisReview.内容SHA256=fingerprint(mainBasisReview);
+    await save('work/first/prototype-context-sync-result.json',{同步状态:'通过',阻塞异常:[],需求清单变更日志编号:['合成记录'],文件核对:await Promise.all(targets.map(async file=>({路径:file.路径,修改前SHA256:file['SHA-256'],修改后SHA256:fingerprint(await fs.readFile(path.join(root,file.路径))),核对说明:'合成文件前后核对'}))),MainBasis复核:mainBasisReview});
     await sealMainBasis(root,'project','work/first');
     const valid=await verifyMainBasis(root,'project');
-    const manifest={项目目录:'project',历史策略:'不读取不比较',MainBasis基线:{路径:valid.config.baseline,'SHA-256':valid.基线SHA256},输入文件:valid.baseline.文档.map((file,i)=>({...file,角色:i?'风险与缺口':'当前业务证据',允许定义业务规则:!i}))};
+    const manifest={项目目录:'project',历史策略:'不读取不比较',任务工作目录:'work/first/user',MainBasis需求更新任务目录:'work/first',MainBasis基线:{路径:valid.config.baseline,'SHA-256':valid.基线SHA256},输入文件:valid.baseline.文档.map((file,i)=>({...file,角色:i?'风险与缺口':'当前业务证据',允许定义业务规则:!i}))};
     const originalRead=fs.readFile;
     fs.readFile=async(file,...args)=>{
       if (args[0]==='utf8' && [source,'project/context/目录.md'].some(name=>String(file).endsWith(name))) throw new Error('候选阶段不允许语义回读原型目录');
@@ -103,6 +125,6 @@ test('首次自动建目录、不变不重写；context 回读后传入 MainBasi
     await fs.unlink(path.join(root,'project/context/目录.md'));
     await fs.symlink('需求.md',path.join(root,'project/context/目录.md'));
     await assert.rejects(startMainBasis(root,'project','work/symlink'),/输出不是普通文件/);
-    assert.equal(await fs.readFile(path.join(root,'project/context/需求.md'),'utf8'),'提交后生成申请');
+    assert.equal(await fs.readFile(path.join(root,'project/context/需求.md'),'utf8'),'提交后生成申请；Q1 待确认规则');
   } finally {await fs.rm(root,{recursive:true,force:true});}
 });

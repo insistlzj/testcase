@@ -1,3 +1,7 @@
+if (window.parent !== window) {
+  window.parent.postMessage({ type: 'luma-page', file: location.pathname.split('/').pop(), query: location.search }, '*');
+}
+
 window.LUMA_FORMAT = Object.freeze({
   date(value) {
     const match = String(value ?? '').trim().match(/^(\d{4})[-.](\d{1,2})[-.](\d{1,2})$/);
@@ -115,6 +119,61 @@ window.LUMA_FORMAT = Object.freeze({
 
 window.Luma = {
   format: window.LUMA_FORMAT,
+  messageSeen() {
+    return new Set((new URLSearchParams(location.search).get('seen') || '').split(',').filter(Boolean));
+  },
+  messageHref(path, readKey) {
+    const url = new URL(path, location.href);
+    const current = new URLSearchParams(location.search);
+    const seen = window.Luma.messageSeen();
+    if (readKey) seen.add(readKey);
+    if (seen.size) url.searchParams.set('seen', [...seen].join(','));
+    for (const key of ['lastSari', 'lastBudi', 'lastFanSari', 'lastFanMaya', 'lastTimeSari', 'lastTimeBudi', 'lastTimeFanSari', 'lastTimeFanMaya']) {
+      if (current.has(key) && !url.searchParams.has(key)) url.searchParams.set(key, current.get(key));
+    }
+    return url.href;
+  },
+  markMessageRead(key) {
+    history.replaceState(null, '', window.Luma.messageHref(location.href, key));
+  },
+  goBack(fallback) {
+    const sources = {
+      'invite-friends.html': ['welfare-center.html', 'profile.html'],
+      'friend-list.html': ['message-center.html', 'profile.html'],
+      'recharge.html': ['profile.html', 'welfare-center.html', 'my-decoration.html', 'settings.html', 'live-room.html'],
+      'guild-management.html': ['profile.html', 'host-center-pending.html'],
+      'guild-application-form.html': ['guild-management.html', 'profile.html'],
+      'guild-application-records.html': ['guild-management.html', 'host-center.html'],
+      'guild-detail.html': ['guild-application-records.html', 'system-notifications.html'],
+      'guild-leave-application.html': ['guild-detail.html'],
+      'host-center.html': ['profile.html', 'system-notifications.html', 'live-end-host.html'],
+      'fan-club.html': ['host-center.html', 'group-manage-owner.html'],
+      'live-data.html': ['host-center.html', 'live-end-host.html'],
+      'live-records.html': ['host-center.html', 'live-data.html'],
+      'direct-message.html': ['message-center.html', 'user-home.html', 'host-home.html', 'interaction-notifications.html', 'live-room.html', 'live-room-host.html', 'live-room-host-password.html', 'live-room-cohost-active.html'],
+      'fan-group-chat.html': ['message-center.html', 'my-fan-clubs.html', 'host-home.html', 'group-manage-member.html', 'group-manage-owner.html'],
+      'chat-settings.html': ['direct-message.html', 'live-room-user-report.html'],
+      'group-manage-member.html': ['fan-group-chat.html'],
+      'group-manage-owner.html': ['fan-group-chat.html'],
+      'host-guild-notifications.html': ['host-center.html'],
+      'fan-club-settings.html': ['fan-club.html'],
+      'live-session-detail.html': ['live-records.html'],
+      'fan-contribution-ranking.html': ['host-home.html', 'my-fan-clubs.html'],
+      'balance-detail.html': ['recharge.html'],
+      'order-income-detail.html': ['balance-detail.html'],
+      'order-expense-detail.html': ['balance-detail.html'],
+      'ticket-order-detail.html': ['balance-detail.html'],
+      'reward-detail.html': ['balance-detail.html'],
+      'prop-order-detail.html': ['balance-detail.html']
+    };
+    const current = location.pathname.split('/').pop();
+    const entries = window.navigation?.entries() || [];
+    const previous = entries[(window.navigation?.currentEntry?.index ?? 0) - 1]?.url || document.referrer;
+    const previousUrl = previous ? new URL(previous, location.href) : null;
+    const previousName = previousUrl?.pathname.split('/').pop();
+    if (previousUrl?.pathname.includes('/pages/user/') && sources[current]?.includes(previousName)) history.back();
+    else location.href = fallback;
+  },
   storage(type = 'local') {
     const key = type === 'session' ? 'sessionStorage' : 'localStorage';
     try {
@@ -838,31 +897,36 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.append(directMessageStyle);
     const chatMore = document.createElement('button');
     chatMore.className = 'chat-more'; chatMore.textContent = '...'; chatMore.setAttribute('aria-label', '聊天设置');
-    chatMore.onclick = () => { location.href = 'chat-settings.html'; };
+    chatMore.onclick = () => {
+      const peer = new URLSearchParams(location.search).get('peer') || 'sari';
+      location.href = window.Luma.messageHref(`chat-settings.html?peer=${encodeURIComponent(peer)}`);
+    };
     document.querySelector('.chat-head').append(chatMore);
   }
   const groupTitleElement = document.querySelector('.group-title');
   const groupChat = groupTitleElement ? document.querySelector('#chat') : null;
   if (groupChat instanceof Node) {
     const groupStyle = document.createElement('style');
-    groupStyle.textContent = '.group-title b{display:flex;align-items:center;gap:5px}.group-title .group-level-tag{padding:2px 5px;border:1px solid var(--g4);border-radius:5px;color:var(--g3);font-size:10px;font-style:normal;font-weight:400}.group-title .member-count{color:var(--g4);font-size:12px;font-style:normal;font-weight:400}.group-chat-meta{display:flex!important;align-items:center;gap:4px}.group-chat-meta span{font-style:normal}.group-chat-meta i{padding:1px 4px;border-radius:5px;font-size:10px;font-style:normal;font-weight:400}.group-chat-meta .level-tag{border:1px solid var(--g4);color:var(--g3)}.group-chat-meta .lamp-tag{background:var(--g3);color:var(--g7)}';
+    groupStyle.textContent = '.group-title b{display:flex;align-items:center;gap:5px}.group-title .group-level-tag{padding:2px 5px;border:1px solid var(--g4);border-radius:5px;color:var(--g3);font-size:10px;font-style:normal;font-weight:400}.group-title .member-count{color:var(--g4);font-size:12px;font-style:normal;font-weight:400}.group-chat-meta{display:flex!important;align-items:center;gap:4px}.group-chat-meta span{font-style:normal}.group-chat-meta i{padding:1px 4px;border-radius:5px;font-size:10px;font-style:normal;font-weight:400}.group-chat-meta .level-tag{border:1px solid var(--g4);color:var(--g3)}.group-chat-meta .lamp{background:var(--g6);color:var(--g2)}';
     document.head.append(groupStyle);
     const groupTitle = groupTitleElement, groupHeading = groupTitle.querySelector('b');
+    const clubKey = new URLSearchParams(location.search).get('club') || 'sari';
+    const club = window.LUMA_MOCK?.hostProfiles?.[clubKey] || window.LUMA_MOCK?.hostProfiles?.sari;
     groupTitle.querySelector('span')?.remove();
-    groupHeading.innerHTML = 'Sari 的粉丝团<i class="group-level-tag">Lv.20</i><em class="member-count">(184)</em>';
+    groupHeading.innerHTML = `${club.fanClubName}<i class="group-level-tag">${club.hostLevel}</i><em class="member-count">(${club.fanClubMemberCount})</em>`;
     const groupMore = document.querySelector('.members');
     groupMore.textContent = '...'; groupMore.setAttribute('aria-label', '更多操作');
-    groupMore.onclick = () => { location.href = 'group-manage-member.html'; };
-    const outfits = { Rina: ['Lv.8', 'Sari 灯牌 2'], 'Sari · 群主': ['Lv.20', 'Sari 灯牌 10'], Andi: ['Lv.12', 'Sari 灯牌 3'] };
+    groupMore.onclick = () => { location.href = window.Luma.messageHref(`group-manage-member.html?club=${encodeURIComponent(clubKey)}`); };
+    const outfits = { Rina: ['Lv.8', '2'], [`${club.name} · 群主`]: [club.hostLevel, ''], Andi: ['Lv.12', '3'] };
     const decorateGroupMessage = (message) => {
       const body = message.querySelector('.message');
       if (!body) return;
       let sender = body.querySelector('b');
       if (!sender) { sender = document.createElement('b'); sender.textContent = message.classList.contains('me') ? 'Andi' : '成员'; body.prepend(sender); }
       if (sender.dataset.decorated) return;
-      const name = sender.textContent.trim(), outfit = outfits[name] || ['Lv.1', 'Sari 灯牌 1'];
+      const name = sender.textContent.trim(), outfit = outfits[name] || ['Lv.1', '1'];
       sender.dataset.decorated = 'true'; sender.className = 'group-chat-meta';
-      sender.innerHTML = `<span>${name}</span><i class="level-tag">${outfit[0]}</i><i class="lamp-tag">${outfit[1]}</i>`;
+      sender.innerHTML = `<span>${name}</span><i class="level-tag">${outfit[0]}</i>${outfit[1] ? `<i class="lamp">灯牌 ${outfit[1]}</i>` : ''}`;
     };
     groupChat.querySelectorAll('.msg').forEach(decorateGroupMessage);
     new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => { if (node.nodeType === 1 && node.classList.contains('msg')) decorateGroupMessage(node); }))).observe(groupChat, { childList: true });
@@ -903,7 +967,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.tool').forEach((tool) => {
     if (tool.textContent.trim() === '粉丝团管理') tool.onclick = () => { location.href = 'fan-club.html'; };
     if (tool.textContent.trim() === '直播记录') tool.onclick = () => { location.href = 'live-records.html'; };
-    if (tool.textContent.trim() === '分成记录') tool.onclick = () => { location.href = 'income-sharing.html'; };
   });
 
   document.querySelectorAll('.section-title button').forEach((button) => {
@@ -996,10 +1059,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const roomChat = document.querySelector('.room #chat');
   if (roomChat) {
+    roomChat.querySelector('.system')?.remove();
     const roomNotice = document.createElement('div');
     roomNotice.className = 'room-notice';
     roomNotice.textContent = '请文明互动，友善交流。';
-    roomChat.insertBefore(roomNotice, roomChat.querySelector('.chat-item'));
+    const commentFeedStyle = document.createElement('style');
+    commentFeedStyle.textContent = '.room-comment-enter{animation:room-comment-enter .24s ease-out both}@keyframes room-comment-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}';
+    document.head.append(commentFeedStyle);
     const compactComment = (item) => {
       item.querySelector(':scope > .avatar')?.remove();
       const meta = item.querySelector('.chat-meta');
@@ -1014,12 +1080,184 @@ document.addEventListener('DOMContentLoaded', () => {
     new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
       if (node.nodeType === 1 && node.classList.contains('chat-item')) compactComment(node);
     }))).observe(roomChat, { childList: true });
-    const clearScreen = document.querySelector('[data-clear-screen]');
-    if (clearScreen) clearScreen.onclick = () => {
-      roomChat.querySelectorAll('.system,.gift-feed,.chat-item').forEach((item) => item.remove());
-      document.querySelector('.all-actions')?.classList.add('state-hide');
-      window.Luma.toast('已清屏');
+    const messageList = document.createElement('div');
+    messageList.className = 'room-message-list';
+    roomChat.querySelectorAll(':scope > .chat-item').forEach((item) => messageList.append(item));
+    messageList.prepend(roomNotice);
+    roomChat.append(messageList);
+    const newCountButton = document.createElement('button');
+    newCountButton.type = 'button';
+    newCountButton.className = 'room-new-count state-hide';
+    roomChat.append(newCountButton);
+    const history = [...messageList.children].filter((item) => item !== roomNotice);
+    const pending = [];
+    const luckyQueue = [];
+    let historyMode = false;
+    let newCount = 0;
+    let scrollTimer;
+    let luckyTimer;
+    let luckyShowing = false;
+    let lastCommentAt = 0;
+    const bottom = () => { messageList.scrollTop = messageList.scrollHeight; };
+    const sizeList = () => {
+      const lastFour = [...messageList.children].slice(-4);
+      messageList.style.height = `${Math.min(220, lastFour.reduce((height, item) => height + item.offsetHeight, 0) + Math.max(0, lastFour.length - 1) * 7)}px`;
     };
+    const showNewCount = () => {
+      newCountButton.textContent = `${newCount > 99 ? '99+' : newCount}条新消息`;
+      newCountButton.classList.toggle('state-hide', !newCount);
+    };
+    const resumeLatest = () => {
+      historyMode = false;
+      newCount = 0;
+      pending.length = 0;
+      clearTimeout(scrollTimer);
+      scrollTimer = null;
+      showNewCount();
+      bottom();
+    };
+    const roll = () => {
+      scrollTimer = null;
+      if (historyMode || !pending.length) return;
+      if (pending.length >= 30) return resumeLatest();
+      scrollTimer = setTimeout(() => {
+        pending.shift();
+        messageList.scrollTop += 36;
+        roll();
+      }, pending.length < 10 ? 500 : 200);
+    };
+    const addMessage = (item) => {
+      history.push(item);
+      messageList.append(item);
+      item.classList.add('room-comment-enter');
+      item.addEventListener('animationend', () => item.classList.remove('room-comment-enter'), { once: true });
+      if (history.length > 50) history.shift().remove();
+      sizeList();
+      if (historyMode) {
+        newCount++;
+        showNewCount();
+      } else {
+        pending.push(item);
+        if (pending.length >= 30) resumeLatest();
+        else if (!scrollTimer) roll();
+      }
+    };
+    const addGiftLine = (name, gift, count) => {
+      const item = document.createElement('div');
+      item.className = 'room-gift-line';
+      item.innerHTML = '<b></b> 送出 <span></span>';
+      item.querySelector('b').textContent = name;
+      item.querySelector('span').textContent = `${gift}*${count}`;
+      addMessage(item);
+    };
+    const addComment = (name, text) => {
+      const item = document.createElement('article');
+      item.className = 'chat-item text-chat-item';
+      item.innerHTML = '<div class="chat-body"><div class="chat-meta"><b></b></div><p></p></div>';
+      item.querySelector('b').textContent = name;
+      item.querySelector('p').textContent = text;
+      addMessage(item);
+    };
+    newCountButton.onclick = resumeLatest;
+    const enterHistoryMode = () => {
+      if (messageList.scrollHeight <= messageList.clientHeight) return;
+      historyMode = true;
+      newCount = 100;
+      showNewCount();
+    };
+    messageList.addEventListener('wheel', (event) => {
+      if (event.deltaY < 0) enterHistoryMode();
+    });
+    messageList.addEventListener('touchmove', enterHistoryMode);
+    messageList.addEventListener('scroll', () => {
+      if (historyMode && messageList.scrollTop + messageList.clientHeight >= messageList.scrollHeight - 3) resumeLatest();
+    });
+    const commentForm = document.querySelector('#commentForm');
+    if (commentForm) commentForm.onsubmit = (event) => {
+      event.preventDefault();
+      const input = commentForm.querySelector('#comment');
+      const value = input.value.trim();
+      if (!value) return;
+      if (Date.now() - lastCommentAt < 2000) return window.Luma.toast('每 2 秒最多发送 1 条');
+      lastCommentAt = Date.now();
+      addComment('Andi', value);
+      input.value = '';
+      commentForm.querySelector('#send').disabled = true;
+      window.Luma.toast('评论已发送');
+    };
+    addGiftLine('Maya', '鲜花', 1);
+    sizeList();
+    messageList.scrollTop = 0;
+    window.Luma.roomFeed = {
+      addComment,
+      addGiftLine,
+      showLucky(amount) {
+        if (amount <= 0) return;
+        if (luckyQueue.length >= 10) {
+          const lowest = Math.min(...luckyQueue);
+          if (amount <= lowest) return;
+          luckyQueue.splice(luckyQueue.indexOf(lowest), 1);
+        }
+        luckyQueue.push(amount);
+        playLucky();
+      },
+      demoBurst(count) {
+        for (let index = 1; index <= count; index++) addComment(`观众${index}`, `今晚的直播很精彩 ${index}`);
+      },
+      demoHistory() {
+        this.demoBurst(12);
+        resumeLatest();
+        messageList.scrollTop = 0;
+        historyMode = true;
+        addComment('Dewi', '新消息已收到');
+      },
+      clear() {
+        clearTimeout(scrollTimer);
+        scrollTimer = null;
+        history.length = 0;
+        pending.length = 0;
+        messageList.replaceChildren();
+        roomNotice.remove();
+        window.Luma.roomGiftBanner?.clear();
+        document.querySelector('.lucky-notice')?.classList.add('state-hide');
+        luckyQueue.length = 0;
+        luckyShowing = false;
+        clearTimeout(luckyTimer);
+        newCount = 0;
+        showNewCount();
+        document.querySelector('.all-actions')?.classList.add('state-hide');
+        window.Luma.toast('已清屏');
+      }
+    };
+    function playLucky() {
+      if (luckyShowing || !luckyQueue.length) return;
+      luckyShowing = true;
+      let notice = document.querySelector('.lucky-notice');
+      if (!notice) {
+        notice = document.createElement('article');
+        notice.className = 'lucky-notice';
+        notice.innerHTML = '<i class="avatar">A</i><div><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">灯牌 3</span></div><p>获得金币 <strong></strong></p></div>';
+        document.querySelector('.quick button:first-child')?.after(notice);
+      }
+      notice.querySelector('strong').textContent = `x ${luckyQueue.shift()}`;
+      notice.classList.remove('state-hide');
+      notice.classList.add('show');
+      luckyTimer = setTimeout(() => {
+        notice.classList.add('state-hide');
+        luckyShowing = false;
+        playLucky();
+      }, 2000);
+    }
+    document.querySelector('.lucky-notice')?.classList.add('state-hide');
+    window.Luma.registerStates({
+      公屏演示: {
+        消息积压: () => window.Luma.roomFeed.demoBurst(12),
+        高峰跳转: () => window.Luma.roomFeed.demoBurst(31),
+        查看历史: () => window.Luma.roomFeed.demoHistory()
+      }
+    });
+    const clearScreen = document.querySelector('[data-clear-screen]');
+    if (clearScreen) clearScreen.onclick = window.Luma.roomFeed.clear;
   }
 
   if (location.pathname.endsWith('/live-room.html')) {
@@ -1212,8 +1450,103 @@ document.addEventListener('DOMContentLoaded', () => {
     giftFooter.querySelector('[data-send-gift]').onclick = () => {
       giftDrawer.classList.add('state-hide');
       window.Luma.toast(`已赠送 ${selectedGift[1]} x${giftQuantity}`);
+      if (currentTab !== 'lucky') {
+        window.Luma.roomFeed?.addGiftLine('Andi', selectedGift[1], giftQuantity);
+        window.Luma.roomGiftBanner?.add({
+          name: 'Andi', gift: selectedGift[1], icon: selectedGift[0],
+          count: giftQuantity, price: Number(String(selectedGift[2]).replaceAll('.', ''))
+        });
+      }
     };
     renderGiftTab('lucky');
+  }
+
+  const giftBanner = document.querySelector('.room .gift-feed');
+  if (giftBanner) {
+    const waiting = [];
+    const showing = [...giftBanner.querySelectorAll('.gift-message')].map((element, index) => ({
+      name: index ? 'Rani' : 'Maya', gift: index ? '星光' : '鲜花',
+      count: index ? 2 : 1, price: index ? 50 : 10, time: Date.now(), element
+    }));
+    let nextStart = Date.now() + 1000;
+    let pumpTimer;
+    const render = () => giftBanner.replaceChildren(...showing.map((item) => item.element));
+    const finish = (item) => {
+      const index = showing.indexOf(item);
+      if (index >= 0) showing.splice(index, 1);
+      render();
+      pump();
+    };
+    function pump() {
+      clearTimeout(pumpTimer);
+      if (!waiting.length) return;
+      pumpTimer = setTimeout(() => {
+        if (showing.length < 2) {
+          const item = waiting.shift();
+          showing.push(item);
+          render();
+          setTimeout(() => finish(item), 2000);
+        }
+        nextStart = Date.now() + 1000;
+        pump();
+      }, Math.max(0, nextStart - Date.now()));
+    }
+    showing.forEach((item) => setTimeout(() => finish(item), 2000));
+    const makeBanner = (item) => {
+      const element = document.createElement('article');
+      element.className = 'gift-message';
+      element.innerHTML = '<i class="avatar">A</i><div class="gift-copy"><div class="chat-meta"><b></b><span class="wealth">Lv.12</span><span class="lamp">灯牌 3</span></div><small></small></div><i class="gift-symbol"></i><b class="gift-count"></b>';
+      element.querySelector('.chat-meta b').textContent = item.name;
+      element.querySelector('small').textContent = `送出 ${item.gift}`;
+      element.querySelector('.gift-symbol').textContent = item.icon;
+      element.querySelector('.gift-count').textContent = `x ${item.count}`;
+      return element;
+    };
+    window.Luma.roomGiftBanner = {
+      add(gift) {
+        const now = Date.now();
+        const matching = [...showing, ...waiting].find((item) => item.name === gift.name && item.gift === gift.gift && now - item.time < 2000);
+        if (matching) {
+          matching.count += gift.count;
+          matching.time = now;
+          matching.element.querySelector('.gift-count').textContent = `x ${matching.count}`;
+          return;
+        }
+        const item = { ...gift, time: now, element: makeBanner(gift) };
+        if (location.pathname.endsWith('/live-room.html') && gift.name === 'Andi') {
+          if (showing.length >= 2) {
+            const lowest = showing.reduce((left, right) => left.price * left.count <= right.price * right.count ? left : right);
+            showing.splice(showing.indexOf(lowest), 1);
+          }
+          showing.push(item);
+          render();
+          setTimeout(() => finish(item), 2000);
+          return;
+        }
+        if (waiting.length >= 6) {
+          const lowest = waiting.reduce((left, right) => left.price * left.count <= right.price * right.count ? left : right);
+          if (item.price * item.count <= lowest.price * lowest.count) return;
+          waiting.splice(waiting.indexOf(lowest), 1);
+        }
+        waiting.push(item);
+        pump();
+      },
+      clear() {
+        waiting.length = 0;
+        showing.length = 0;
+        clearTimeout(pumpTimer);
+        giftBanner.replaceChildren();
+      },
+      demoBurst() {
+        for (let index = 0; index < 8; index++) this.add({ name: `观众${index}`, gift: '鲜花', icon: '✦', count: 1, price: index === 7 ? 520 : 10 });
+      }
+    };
+    window.Luma.registerStates({
+      礼物播报演示: {
+        礼物积压: () => window.Luma.roomGiftBanner.demoBurst(),
+        中奖播报: () => window.Luma.roomFeed?.showLucky(100)
+      }
+    });
   }
 
   if (['/live-room-host.html', '/live-room-host-password.html', '/live-room-cohost-active.html'].some((path) => location.pathname.endsWith(path))) {
@@ -1250,7 +1583,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .cohost-sheet.state-hide{display:none!important}
         .cohost-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cohost-sheet-head b{font-size:17px}.cohost-sheet-close{width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--g2);font:26px/1 inherit;cursor:pointer}
         .cohost-search{display:flex;align-items:center;height:42px;padding:0 12px;border-radius:8px;background:var(--g6);color:var(--g3)}.cohost-search span{margin-right:7px;font-size:16px}.cohost-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--g1);font:14px inherit}.cohost-search input::placeholder{color:var(--g4)}
-        .cohost-default-content{min-height:0;flex:1;overflow:auto}.cohost-section{margin-top:18px}.cohost-section h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px}.cohost-section h2 small{color:var(--g3);font-size:11px;font-weight:400}.cohost-search-results{position:absolute;top:120px;right:16px;bottom:20px;left:16px;z-index:2;margin:0;background:var(--g7);overflow:auto}.cohost-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 0;border-bottom:1px solid var(--g6)}.cohost-row:last-child{border-bottom:0}.cohost-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--g5);color:var(--g1);display:grid;place-items:center;font-size:13px;font-style:normal}.cohost-copy{min-width:0;flex:1}.cohost-copy b{display:block;overflow:hidden;font-size:14px;white-space:nowrap;text-overflow:ellipsis}.cohost-copy small{display:block;margin-top:3px;color:var(--g3);font-size:11px}.cohost-action{height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--g1);color:var(--g7);font:12px inherit;cursor:pointer}.cohost-action.secondary{background:var(--g6);color:var(--g2)}.cohost-action.icon{width:30px;padding:0;border-radius:50%;font:18px/1 inherit}.cohost-action.is-unavailable{background:var(--g5);color:var(--g4);cursor:not-allowed}.cohost-invite-actions{display:flex;gap:7px}.cohost-empty{margin:14px 0 0;color:var(--g3);font-size:13px;text-align:center}[data-host-pk].is-disabled{background:var(--g5);color:var(--g4);cursor:not-allowed}
+        .cohost-default-content{min-height:0;flex:1;overflow:auto}.cohost-section{margin-top:18px}.cohost-section h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px}.cohost-section h2 small{color:var(--g3);font-size:11px;font-weight:400}.cohost-search-results,.cohost-search-history{position:absolute;top:120px;right:16px;bottom:20px;left:16px;z-index:2;margin:0;background:var(--g7);overflow:auto}.cohost-history-head{display:flex;align-items:center;min-height:30px;margin-bottom:8px}.cohost-history-head h2{margin:0}.cohost-history-edit{width:30px;height:30px;margin-left:auto;padding:0;border:0;background:transparent;color:var(--g2);font:18px/1 inherit;cursor:pointer}.cohost-history-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}.cohost-history-row{display:inline-flex;align-items:center;max-width:100%;min-height:32px;border-radius:8px;background:var(--g6)}.cohost-history-keyword{min-width:0;max-width:100%;padding:7px 10px;border:0;background:transparent;color:var(--g2);font:13px inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.cohost-history-delete{width:28px;height:28px;flex:none;padding:0;border:0;background:transparent;color:var(--g3);font:18px/1 inherit;cursor:pointer}.cohost-history-actions{display:flex;gap:12px;margin-left:auto}.cohost-history-actions button{padding:0;border:0;background:transparent;color:var(--g2);font:13px inherit;cursor:pointer}.cohost-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 0;border-bottom:1px solid var(--g6)}.cohost-row:last-child{border-bottom:0}.cohost-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--g5);color:var(--g1);display:grid;place-items:center;font-size:13px;font-style:normal}.cohost-copy{min-width:0;flex:1}.cohost-copy b{display:block;overflow:hidden;font-size:14px;white-space:nowrap;text-overflow:ellipsis}.cohost-copy small{display:block;margin-top:3px;color:var(--g3);font-size:11px}.cohost-action{height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--g1);color:var(--g7);font:12px inherit;cursor:pointer}.cohost-action.secondary{background:var(--g6);color:var(--g2)}.cohost-action.icon{width:30px;padding:0;border-radius:50%;font:18px/1 inherit}.cohost-action.is-unavailable{background:var(--g5);color:var(--g4);cursor:not-allowed}.cohost-invite-actions{display:flex;gap:7px}.cohost-empty{width:100%;margin:14px 0 0;color:var(--g3);font-size:13px;text-align:center}[data-host-pk].is-disabled{background:var(--g5);color:var(--g4);cursor:not-allowed}
       `;
       document.head.append(cohostStyle);
       const cohostSheet = document.createElement('section');
@@ -1260,8 +1593,9 @@ document.addEventListener('DOMContentLoaded', () => {
       cohostSheet.setAttribute('aria-label', '连麦主播');
       cohostSheet.innerHTML = `
         <header class="cohost-sheet-head"><b>连麦主播</b><button type="button" class="cohost-sheet-close" data-close-cohost aria-label="关闭连麦主播">×</button></header>
-        <label class="cohost-search"><span>⌕</span><input type="search" data-cohost-search placeholder="搜索 ID、名字" aria-label="搜索 ID、名字"></label>
+        <label class="cohost-search"><span>⌕</span><input type="search" data-cohost-search placeholder="查询普通房中的主播" aria-label="查询普通房中的主播"></label>
         <section class="cohost-section cohost-search-results state-hide" data-cohost-search-results><div data-cohost-search-hosts></div></section>
+        <section class="cohost-section cohost-search-history state-hide" data-cohost-search-history><header class="cohost-history-head"><h2>搜索历史</h2><button type="button" class="cohost-history-edit" data-edit-cohost-history aria-label="编辑搜索历史" title="编辑">✎</button><span class="cohost-history-actions state-hide" data-cohost-history-actions><button type="button" data-clear-cohost-history>清空</button><button type="button" data-done-cohost-history>完成</button></span></header><div class="cohost-history-list" data-cohost-history-list></div></section>
         <div class="cohost-default-content"><section class="cohost-section" data-cohost-outgoing-section><h2>发出的请求</h2><div data-cohost-outgoing></div></section>
         <section class="cohost-section" data-cohost-invite-section><h2>收到的邀请</h2><div data-cohost-invites></div></section></div>
       `;
@@ -1279,15 +1613,49 @@ document.addEventListener('DOMContentLoaded', () => {
       let outgoingInvite = { name: 'Sinta', id: '69427158', avatar: 'S' };
       const searchResults = cohostSheet.querySelector('[data-cohost-search-results]');
       const searchHostList = cohostSheet.querySelector('[data-cohost-search-hosts]');
+      const searchHistoryPanel = cohostSheet.querySelector('[data-cohost-search-history]');
+      const searchHistoryList = cohostSheet.querySelector('[data-cohost-history-list]');
+      const searchHistoryActions = cohostSheet.querySelector('[data-cohost-history-actions]');
+      const historyKey = 'luma-cohost-search-history-v1';
+      let editingSearchHistory = false;
+      let searchHistory = ['Zara', 'Nadia', 'Lina', 'Ayu', 'Sinta', 'Putri', 'Fajar', '62389741', '88421109', '71249663'];
+      try {
+        const savedHistory = JSON.parse(localStorage.getItem(historyKey));
+        if (Array.isArray(savedHistory)) searchHistory = savedHistory.slice(0, 10);
+      } catch (_error) {}
       const outgoingSection = cohostSheet.querySelector('[data-cohost-outgoing-section]');
       const inviteSection = cohostSheet.querySelector('[data-cohost-invite-section]');
       const outgoingList = cohostSheet.querySelector('[data-cohost-outgoing]');
       const inviteList = cohostSheet.querySelector('[data-cohost-invites]');
+      const saveSearchHistory = () => {
+        try { localStorage.setItem(historyKey, JSON.stringify(searchHistory)); } catch (_error) {}
+      };
+      const rememberSearch = (keyword) => {
+        const value = keyword.trim();
+        if (!value) return;
+        searchHistory = [value, ...searchHistory.filter((item) => item !== value)].slice(0, 10);
+        saveSearchHistory();
+      };
+      const escapeSearchHistory = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+      const renderSearchHistory = () => {
+        searchHistoryList.innerHTML = searchHistory.length ? searchHistory.map((keyword, index) => `<div class="cohost-history-row"><button type="button" class="cohost-history-keyword" data-cohost-history-keyword="${index}">${escapeSearchHistory(keyword)}</button>${editingSearchHistory ? `<button type="button" class="cohost-history-delete" data-delete-cohost-history="${index}" aria-label="删除 ${escapeSearchHistory(keyword)}">×</button>` : ''}</div>`).join('') : '<p class="cohost-empty">暂无搜索历史</p>';
+        cohostSheet.querySelector('[data-edit-cohost-history]').classList.toggle('state-hide', editingSearchHistory);
+        searchHistoryActions.classList.toggle('state-hide', !editingSearchHistory);
+      };
+      const showSearchHistory = () => {
+        if (cohostSheet.querySelector('[data-cohost-search]').value.trim()) return;
+        renderSearchHistory();
+        searchResults.classList.add('state-hide');
+        outgoingSection.classList.add('state-hide');
+        inviteSection.classList.add('state-hide');
+        searchHistoryPanel.classList.remove('state-hide');
+      };
       const renderInvites = (keyword = '') => {
         const normalized = keyword.trim().toLowerCase();
         const items = incomingInvites.filter((host) => !normalized || host.name.toLowerCase().includes(normalized) || host.id.includes(normalized));
         const outgoingMatches = outgoingInvite && (!normalized || outgoingInvite.name.toLowerCase().includes(normalized) || outgoingInvite.id.includes(normalized));
         const matchedHosts = normalized ? searchableHosts.filter((host) => host.eligible && (host.name.toLowerCase().includes(normalized) || host.id.includes(normalized))) : [];
+        searchHistoryPanel.classList.add('state-hide');
         searchResults.classList.toggle('state-hide', !normalized);
         outgoingSection.classList.toggle('state-hide', Boolean(normalized));
         inviteSection.classList.toggle('state-hide', Boolean(normalized));
@@ -1303,10 +1671,36 @@ document.addEventListener('DOMContentLoaded', () => {
         pkButton.title = '密码房无法发起连麦';
         pkButton.onclick = () => window.Luma.toast('密码房无法发起连麦');
       } else {
-        pkButton.onclick = () => { renderInvites(); cohostSheet.querySelector('[data-cohost-search]').value = ''; cohostSheet.classList.remove('state-hide'); };
+        pkButton.onclick = () => { editingSearchHistory = false; renderInvites(); cohostSheet.querySelector('[data-cohost-search]').value = ''; cohostSheet.classList.remove('state-hide'); };
       }
       cohostSheet.querySelector('[data-close-cohost]').onclick = closeCohostSheet;
-      cohostSheet.querySelector('[data-cohost-search]').oninput = (event) => renderInvites(event.currentTarget.value);
+      const cohostSearchInput = cohostSheet.querySelector('[data-cohost-search]');
+      cohostSearchInput.onfocus = showSearchHistory;
+      cohostSearchInput.oninput = (event) => event.currentTarget.value.trim() ? renderInvites(event.currentTarget.value) : showSearchHistory();
+      cohostSearchInput.onkeydown = (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        rememberSearch(event.currentTarget.value);
+        renderInvites(event.currentTarget.value);
+      };
+      cohostSheet.querySelector('[data-edit-cohost-history]').onclick = () => { editingSearchHistory = true; renderSearchHistory(); };
+      searchHistoryList.onclick = (event) => {
+        const deleteButton = event.target.closest('[data-delete-cohost-history]');
+        if (deleteButton) {
+          searchHistory.splice(Number(deleteButton.dataset.deleteCohostHistory), 1);
+          saveSearchHistory();
+          renderSearchHistory();
+          return;
+        }
+        const keywordButton = event.target.closest('[data-cohost-history-keyword]');
+        if (!keywordButton || editingSearchHistory) return;
+        const keyword = searchHistory[Number(keywordButton.dataset.cohostHistoryKeyword)];
+        cohostSearchInput.value = keyword;
+        rememberSearch(keyword);
+        renderInvites(keyword);
+      };
+      cohostSheet.querySelector('[data-clear-cohost-history]').onclick = () => { searchHistory = []; saveSearchHistory(); renderSearchHistory(); };
+      cohostSheet.querySelector('[data-done-cohost-history]').onclick = () => { editingSearchHistory = false; renderSearchHistory(); };
       searchHostList.onclick = (event) => {
         const button = event.target.closest('[data-start-cohost]');
         if (!button) return;
@@ -1316,6 +1710,7 @@ document.addEventListener('DOMContentLoaded', () => {
           window.Luma.toast('已有发出请求，请先取消');
           return;
         }
+        rememberSearch(cohostSheet.querySelector('[data-cohost-search]').value);
         outgoingInvite = host;
         const searchInput = cohostSheet.querySelector('[data-cohost-search]');
         searchInput.value = '';
@@ -1503,8 +1898,7 @@ document.addEventListener('DOMContentLoaded', () => {
               return;
             }
             if (item.dataset.hostSetting === 'clear') {
-              cohostRoom.querySelector('#chat')?.querySelectorAll('.system,.gift-feed,.chat-item').forEach((message) => message.remove());
-              window.Luma.toast('已清屏');
+              window.Luma.roomFeed?.clear();
               return;
             }
             window.Luma.toast(`打开${item.querySelector('span').textContent}`);
@@ -1593,7 +1987,10 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         };
         hostProfileActions.querySelector('[data-host-profile-action="remove"]').onclick = () => openHostProfileConfirm('踢出直播间？', '确认后该用户本场不可再次进入。', () => window.Luma.toast('已踢出直播间'));
-        hostProfileActions.querySelector('[data-host-profile-action="block"]').onclick = () => openHostProfileConfirm('拉黑该用户？', '确认后解除所有关系并进入黑名单。包括粉丝团、好友、关注。', () => window.Luma.toast('已拉黑该用户'));
+        hostProfileActions.querySelector('[data-host-profile-action="block"]').onclick = () => openHostProfileConfirm('拉黑该用户？', '确认后解除双方关注及粉丝团关系；好友关系保留，但暂不能私信。', () => {
+          hostProfileSheet.classList.add('state-hide');
+          window.Luma.toast('已拉黑该用户，对方已退出直播间');
+        });
         hostProfileActions.querySelector('[data-host-profile-action="manager"]').onclick = (event) => {
           const button = event.currentTarget;
           const manager = button.classList.contains('active');
@@ -1697,100 +2094,115 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (['/live-room-host.html', '/live-room-cohost-active.html'].some((path) => location.pathname.endsWith(path))) {
-    window.addEventListener('load', () => {
-      const room = document.querySelector('.room');
-      const sheet = document.querySelector('#audienceSheet, #hostAudienceSheet');
-      if (!room || !sheet) return;
+  window.Luma.setupRoomManagers = (sheet, editable) => {
+    const room = sheet.closest('.room');
+    const nav = sheet.querySelector('.audience-tabs');
+    const viewer = sheet.querySelector('[data-audience-panel="viewers"]');
+    const close = nav?.querySelector('.audience-close');
+    if (!room || !nav || !viewer || !close) return;
+    sheet.querySelector('[data-audience-tab="contribution"]')?.remove();
+    sheet.querySelector('[data-audience-panel="contribution"]')?.remove();
+    nav.querySelector('[data-audience-tab="viewers"]')?.remove();
+    nav.querySelector('.audience-title')?.remove();
+    nav.querySelectorAll('[data-manager-tab]').forEach((node) => node.remove());
+    sheet.querySelectorAll('[data-manager-panel]').forEach((node) => node.remove());
 
-      const nav = sheet.querySelector('.audience-tabs');
-      const close = nav?.querySelector('.audience-close');
-      const viewerPanel = sheet.querySelector('[data-audience-panel="viewers"]');
-      if (!nav || !close || !viewerPanel) return;
+    const online = document.createElement('button');
+    online.type = 'button';
+    online.dataset.managerTab = 'online';
+    online.textContent = '在线观众';
+    online.className = 'active';
+    const tab = online.cloneNode(true);
+    tab.dataset.managerTab = 'managers';
+    tab.textContent = '房管';
+    tab.className = '';
+    nav.insertBefore(online, close);
+    nav.insertBefore(tab, close);
+    viewer.dataset.managerPanel = 'online';
+    viewer.classList.remove('state-hide');
 
-      sheet.querySelector('[data-audience-tab="contribution"]')?.remove();
-      sheet.querySelector('[data-audience-panel="contribution"]')?.remove();
-      nav.querySelector('[data-audience-tab="viewers"]')?.remove();
-      nav.querySelectorAll('[data-manager-tab]').forEach((node) => node.remove());
-      sheet.querySelectorAll('[data-manager-panel]').forEach((node) => node.remove());
-      nav.querySelector('.audience-title')?.remove();
-
-      const onlineTab = document.createElement('button');
-      onlineTab.type = 'button';
-      onlineTab.dataset.managerTab = 'online';
-      onlineTab.textContent = '在线观众';
-      onlineTab.className = 'active';
-
-      const managersTab = document.createElement('button');
-      managersTab.type = 'button';
-      managersTab.dataset.managerTab = 'managers';
-      managersTab.textContent = '房管';
-      nav.insertBefore(onlineTab, close);
-      nav.insertBefore(managersTab, close);
-
-      viewerPanel.dataset.managerPanel = 'online';
-      viewerPanel.classList.remove('state-hide');
-      const managersPanel = document.createElement('section');
-      managersPanel.className = 'audience-panel state-hide';
-      managersPanel.dataset.managerPanel = 'managers';
-      managersPanel.innerHTML = '<div class="manager-list"><article><i>A</i><b>Ari</b></article><article><i>D</i><b>Dewi</b></article><article><i>M</i><b>Maya</b></article></div>';
-      viewerPanel.after(managersPanel);
-
-      nav.querySelectorAll('[data-manager-tab]').forEach((tab) => {
-        tab.onclick = () => {
-          nav.querySelectorAll('[data-manager-tab]').forEach((item) => item.classList.toggle('active', item === tab));
-          sheet.querySelectorAll('[data-manager-panel]').forEach((panel) => panel.classList.toggle('state-hide', panel.dataset.managerPanel !== tab.dataset.managerTab));
-        };
-      });
-
-      managersPanel.querySelectorAll('.manager-list article').forEach((row) => {
-        const label = document.createElement('label');
-        const input = document.createElement('input');
-        const track = document.createElement('span');
-        input.type = 'checkbox';
-        input.checked = true;
-        input.dataset.managerToggle = '';
-        label.append(input, track);
-        row.append(label);
-      });
-
-      const confirm = document.createElement('section');
+    const panel = document.createElement('section');
+    panel.className = 'audience-panel state-hide room-managers';
+    panel.dataset.managerPanel = 'managers';
+    panel.innerHTML = `<div class="manager-toolbar"><span>房管人数 <b data-manager-count></b></span>${editable ? '<button type="button" data-add-manager>添加</button>' : ''}</div><div class="manager-list"></div>${editable ? '<div class="manager-search state-hide"><button type="button" data-back-managers aria-label="返回房管列表">‹</button><input type="search" aria-label="搜索粉丝" placeholder="粉丝名称/ID"><div class="manager-results"></div></div>' : ''}`;
+    viewer.after(panel);
+    const managers = window.LUMA_MOCK.hostCenter.managers.map((item) => ({ ...item }));
+    const candidates = window.LUMA_MOCK.hostCenter.managerCandidates;
+    const list = panel.querySelector('.manager-list');
+    const search = panel.querySelector('.manager-search');
+    const results = panel.querySelector('.manager-results');
+    const input = search?.querySelector('input');
+    const confirm = document.createElement('section');
+    if (editable) {
       confirm.className = 'manager-cancel-confirm state-hide';
       confirm.innerHTML = '<div><b></b><p></p><footer><button type="button" data-cancel-manager>取消</button><button type="button" data-confirm-manager>确认</button></footer></div>';
       room.append(confirm);
-
-      let pendingToggle = null;
-      const openConfirm = () => {
-        confirm.querySelector('b').textContent = '取消房管？';
-        confirm.querySelector('p').textContent = '取消后将失去房管权限。';
-        confirm.classList.remove('state-hide');
+    }
+    let pending = null;
+    let adding = false;
+    const showList = () => {
+      search?.classList.add('state-hide');
+      panel.querySelector('.manager-toolbar').classList.remove('state-hide');
+      list.classList.remove('state-hide');
+    };
+    const render = () => {
+      panel.querySelector('[data-manager-count]').textContent = `${managers.length}/3`;
+      list.innerHTML = managers.length ? managers.map((item) => `<article><i>${item.avatar}</i><span><b>${item.name}</b><small>ID：${item.id}</small></span>${editable ? `<button type="button" data-cancel-id="${item.id}">取消房管</button>` : ''}</article>`).join('') : '<p class="manager-empty">暂无房管</p>';
+    };
+    const renderResults = () => {
+      const term = input.value.trim().toLowerCase();
+      const matches = term ? candidates.filter((item) => item.isFollower && !managers.some((manager) => manager.id === item.id) && [item.name, item.id].some((value) => value.toLowerCase().includes(term))) : [];
+      results.innerHTML = matches.length ? matches.map((item) => `<article><i>${item.avatar}</i><span><b>${item.name}</b><small>ID：${item.id}</small></span><button type="button" data-add-id="${item.id}">设为房管</button></article>`).join('') : `<p class="manager-empty">${term ? '没有找到相关结果' : '输入粉丝名称或 ID'}</p>`;
+    };
+    render();
+    nav.querySelectorAll('[data-manager-tab]').forEach((button) => {
+      button.onclick = () => {
+        nav.querySelectorAll('[data-manager-tab]').forEach((item) => item.classList.toggle('active', item === button));
+        sheet.querySelectorAll('[data-manager-panel]').forEach((item) => item.classList.toggle('state-hide', item.dataset.managerPanel !== button.dataset.managerTab));
       };
-      managersPanel.querySelectorAll('[data-manager-toggle]').forEach((toggle) => {
-        toggle.onchange = () => {
-          if (toggle.checked) return;
-          toggle.checked = true;
-          pendingToggle = toggle;
-          openConfirm();
-        };
-      });
-      confirm.querySelector('[data-cancel-manager]').onclick = () => {
-        confirm.classList.add('state-hide');
-        pendingToggle = null;
-      };
-      confirm.querySelector('[data-confirm-manager]').onclick = () => {
-        if (pendingToggle) pendingToggle.checked = false;
-        confirm.classList.add('state-hide');
-        window.Luma.toast('已取消房管');
-        pendingToggle = null;
-      };
-
-      if (!document.querySelector('[data-host-audience-standard]')) {
-        const style = document.createElement('style');
-        style.dataset.hostAudienceStandard = '';
-        style.textContent = '.audience-tabs [data-manager-tab]{height:34px;padding:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--g4);font:14px inherit;cursor:pointer}.audience-tabs [data-manager-tab].active{border-color:var(--g1);color:var(--g1);font-weight:600}.manager-list article{min-height:58px;padding:8px 2px;border-bottom:1px solid var(--g6);display:flex;align-items:center;gap:10px}.manager-list article:last-child{border-bottom:0}.manager-list article>i{width:36px;height:36px;border:1px solid var(--g1);border-radius:50%;background:var(--g7);display:grid;place-items:center;font-size:12px;font-style:normal}.manager-list article>b{min-width:0;flex:1;font-size:14px}.manager-list label{position:relative;width:38px;height:22px}.manager-list label input{position:absolute;opacity:0}.manager-list label span{position:absolute;inset:0;border-radius:11px;background:var(--g5);cursor:pointer}.manager-list label span:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--g7);transition:transform .18s}.manager-list label input:checked+span{background:var(--g1)}.manager-list label input:checked+span:after{transform:translateX(16px)}.manager-cancel-confirm{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.28);display:grid;place-items:center}.manager-cancel-confirm.state-hide{display:none!important}.manager-cancel-confirm>div{width:276px;padding:20px 16px 16px;border-radius:8px;background:var(--g7);text-align:center}.manager-cancel-confirm b{display:block;font-size:17px}.manager-cancel-confirm p{margin:8px 0 18px;color:var(--g3);font-size:13px}.manager-cancel-confirm footer{display:flex;gap:10px}.manager-cancel-confirm footer button{flex:1;height:38px;border:0;border-radius:8px;font:14px inherit;cursor:pointer}.manager-cancel-confirm [data-cancel-manager]{background:var(--g6);color:var(--g2)}.manager-cancel-confirm [data-confirm-manager]{background:var(--g1);color:var(--g7)}';
-        document.head.append(style);
-      }
     });
+    if (!editable) return;
+    panel.querySelector('[data-add-manager]').onclick = () => {
+      if (managers.length >= 3) return window.Luma.toast('已达3人上限');
+      if (!candidates.some((item) => item.isFollower && !managers.some((manager) => manager.id === item.id))) return window.Luma.toast('暂无可添加用户');
+      list.classList.add('state-hide');
+      panel.querySelector('.manager-toolbar').classList.add('state-hide');
+      search.classList.remove('state-hide');
+      input.value = '';
+      renderResults();
+      input.focus();
+    };
+    search.querySelector('[data-back-managers]').onclick = showList;
+    input.oninput = renderResults;
+    panel.onclick = (event) => {
+      const cancelId = event.target.closest('[data-cancel-id]')?.dataset.cancelId;
+      const addId = event.target.closest('[data-add-id]')?.dataset.addId;
+      if (!cancelId && !addId) return;
+      pending = cancelId ? managers.find((item) => item.id === cancelId) : candidates.find((item) => item.id === addId);
+      adding = Boolean(addId);
+      confirm.querySelector('b').textContent = adding ? '设为房管？' : '取消房管？';
+      confirm.querySelector('p').textContent = adding ? `确认后 ${pending.name} 将获得长期房管权限。` : `取消 ${pending.name} 后将失去房管权限。`;
+      confirm.classList.remove('state-hide');
+    };
+    confirm.querySelector('[data-cancel-manager]').onclick = () => {
+      confirm.classList.add('state-hide');
+      pending = null;
+    };
+    confirm.querySelector('[data-confirm-manager]').onclick = () => {
+      if (!pending) return;
+      if (adding && managers.length >= 3) return window.Luma.toast('已达3人上限');
+      if (adding) managers.unshift({ ...pending });
+      else managers.splice(managers.findIndex((item) => item.id === pending.id), 1);
+      window.Luma.toast(adding ? `已添加 ${pending.name} 为房管` : `已取消 ${pending.name} 的房管`);
+      pending = null;
+      confirm.classList.add('state-hide');
+      showList();
+      render();
+    };
+  };
+
+  if (['/live-room-host.html', '/live-room-cohost-active.html'].some((path) => location.pathname.endsWith(path))) {
+    window.addEventListener('load', () => window.Luma.setupRoomManagers(document.querySelector('#audienceSheet, #hostAudienceSheet'), true));
   }
 
   const coinWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1818,18 +2230,6 @@ document.addEventListener('DOMContentLoaded', () => {
     icon.textContent = '◆';
     icon.setAttribute('aria-label', '钻石');
   });
-
-  const normalGiftFeed = document.querySelector('.gift-feed');
-  if (normalGiftFeed && document.title.includes('普通房')) {
-    const cycleNormalGiftFeed = () => {
-      normalGiftFeed.classList.remove('leaving');
-      setTimeout(() => {
-        normalGiftFeed.classList.add('leaving');
-        setTimeout(cycleNormalGiftFeed, 4000);
-      }, 5000);
-    };
-    cycleNormalGiftFeed();
-  }
 
   document.querySelectorAll('.lamp').forEach((lamp) => {
     const level = lamp.textContent.match(/\d+/)?.[0];

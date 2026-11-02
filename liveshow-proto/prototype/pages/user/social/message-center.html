@@ -95,6 +95,7 @@
         border: 1.5px solid var(--g1);
         border-radius: 12px;
       }
+      .count[hidden], .dot[hidden] { display: none; }
       a.conv {
         color: inherit;
         text-decoration: none;
@@ -106,55 +107,12 @@
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="top">
         <button class="active" data-pane="chat">
-          消息 <i class="count">5</i></button
-        ><button data-pane="fans">粉丝团 <i class="count">11</i></button
+          消息 <i class="count" id="chatCount"></i></button
+        ><button data-pane="fans">粉丝团 <i class="count" id="fanCount"></i></button
         ><button class="contact" onclick="Luma.toast('打开通讯录')">♙</button>
       </div>
-      <div id="chat">
-        <a class="conv" href="system-notifications.html"
-          ><i class="avatar">通</i>
-          <div class="body"><b>系统通知</b></div>
-          <time class="time">10:24</time></a
-        ><a class="conv" href="interaction-notifications.html"
-          ><i class="avatar">互</i>
-          <div class="body"><b>互动通知</b></div>
-          <time class="time">09:50<span class="dot">2</span></time></a
-        >
-        <div class="conv" onclick="Luma.toast('打开与 Sari 的会话')">
-          <i class="avatar">S</i>
-          <div class="body">
-            <b>Sari <span class="tag line">直播间私信</span></b>
-            <p>谢谢你的礼物，回复消息我们就是好友啦</p>
-          </div>
-          <time class="time">19:41<span class="dot">1</span></time>
-        </div>
-        <div class="conv" onclick="Luma.toast('打开与 Budi 的会话')">
-          <i class="avatar">B</i>
-          <div class="body">
-            <b>Budi</b>
-            <p>明天一起看 Maya 的专场吗？</p>
-          </div>
-          <time class="time">18:12</time>
-        </div>
-      </div>
-      <div id="fans" class="state-hide">
-        <div class="conv" onclick="Luma.toast('打开 Sari 的粉丝团')">
-          <i class="avatar group">团</i>
-          <div class="body">
-            <b>Sari 的粉丝团</b>
-            <p>群主：今晚 8 点专场，记得来！</p>
-          </div>
-          <time class="time">20:03<span class="dot">9</span></time>
-        </div>
-        <div class="conv" onclick="Luma.toast('打开 Maya 的粉丝团')">
-          <i class="avatar group">团</i>
-          <div class="body">
-            <b>Maya 的粉丝团</b>
-            <p>Rina: 上次的歌太好听了</p>
-          </div>
-          <time class="time">19:52<span class="dot">2</span></time>
-        </div>
-      </div>
+      <div id="chat"></div>
+      <div id="fans" class="state-hide"></div>
     </main>
     <nav class="tabbar">
       <a class="tab" href="../home/live-plaza.html">⌂<br />首页</a
@@ -164,6 +122,68 @@
     </nav>
     <div class="homebar"><i></i></div>
     <script>
+      const seen = Luma.messageSeen();
+      const badge = (count) => count ? `<span class="dot">${count}</span>` : "";
+      const clock = (time) => time.slice(-5);
+      let friendState = sessionStorage.getItem("luma-demo-friend-state") || "never";
+      function render() {
+        const system = [...LUMA_MOCK.systemNotifications].sort((a, b) => b.time.localeCompare(a.time));
+        const interactions = [...LUMA_MOCK.interactionNotifications.recipient].sort((a, b) => b.time.localeCompare(a.time));
+        const live = [...LUMA_MOCK.liveNotifications].sort((a, b) => b.time.localeCompare(a.time));
+        const categories = [
+          { key: "system", title: "系统通知", icon: "通", href: "system-notifications.html", items: system, preview: system[0].title },
+          { key: "interaction", title: "互动通知", icon: "互", href: "interaction-notifications.html", items: interactions, preview: `${interactions[0].name} ${interactions[0].message}` },
+          { key: "live", title: "开播提醒", icon: "播", href: "live-notifications.html", items: live, preview: `${live[0].name} 开播了 · ${live[0].title}` },
+        ];
+        const guild = LUMA_MOCK.guildNotifications.filter((item) => item.id && item.time)
+          .sort((a, b) => b.time.localeCompare(a.time));
+        if (guild.length) categories.push({
+          key: "guild", title: "公会通知", icon: "会",
+          href: `../host/host-guild-notifications.html?from=message-center&notice=${encodeURIComponent(guild[0].id)}`,
+          items: LUMA_MOCK.guildNotifications, preview: `公会通知：${guild[0].content}`,
+        });
+        let unread = 0;
+        chat.innerHTML = categories.map((item) => {
+          const count = seen.has(item.key) ? 0 : item.items.filter((notice) => notice.unread).length;
+          unread += count;
+          return `<a class="conv" href="${Luma.messageHref(item.href, item.key)}"><i class="avatar">${item.icon}</i><div class="body"><b>${item.title}</b><p>${item.preview}</p></div><time class="time">${clock(item.items[0].time)}${badge(count)}</time></a>`;
+        }).join("");
+        const params = new URLSearchParams(location.search);
+        const otherRows = categories.slice(1).map((item, index) => ({ node: chat.children[index + 1], time: item.items[0].time, key: item.key }));
+        const direct = LUMA_MOCK.directConversations;
+        for (const item of direct) {
+          if (item.key === "sari" && friendState === "deletedByMe") continue;
+          const summary = item.key === "sari" && friendState === "pending" ? "好友申请处理中，暂不能发送消息"
+            : item.key === "sari" && friendState === "deletedByOther" ? "好友关系已解除，暂不能发送消息"
+            : item.key === "sari" && friendState.startsWith("reconnected") ? "你们已重新成为好友"
+            : params.get(`last${item.name}`) || item.preview;
+          const count = seen.has(`dm-${item.key}`) ? 0 : item.unread;
+          unread += count;
+          chat.insertAdjacentHTML("beforeend", `<a class="conv" href="${Luma.messageHref(`direct-message.html?peer=${item.key}&from=message-center`, `dm-${item.key}`)}"><i class="avatar">${item.avatar}</i><div class="body"><b>${item.name}${item.label ? ` <span class="tag line">${item.label}</span>` : ""}</b><p></p></div><time class="time">${clock(params.get(`lastTime${item.name}`) || item.time)}${badge(count)}</time></a>`);
+          chat.lastElementChild.querySelector("p").textContent = summary;
+          otherRows.push({ node: chat.lastElementChild, time: params.get(`lastTime${item.name}`) || item.time, key: `dm-${item.key}` });
+        }
+        otherRows.sort((a, b) => b.time.localeCompare(a.time) || b.key.localeCompare(a.key));
+        chat.replaceChildren(chat.firstElementChild, ...otherRows.map((row) => row.node));
+        chatCount.textContent = unread;
+        chatCount.hidden = !unread;
+        let fanUnread = 0;
+        const fanGroups = LUMA_MOCK.fanGroupConversations.filter((item) =>
+          LUMA_MOCK.hostProfiles[item.key]?.name !== sessionStorage.getItem("luma-demo-left-club-name")).sort((a, b) =>
+          (params.get(`lastTimeFan${b.key === "sari" ? "Sari" : "Maya"}`) || b.time).localeCompare(params.get(`lastTimeFan${a.key === "sari" ? "Sari" : "Maya"}`) || a.time));
+        fans.innerHTML = fanGroups.map((item) => {
+          const count = seen.has(`fan-${item.key}`) ? 0 : item.unread;
+          fanUnread += count;
+          const suffix = item.key === "sari" ? "Sari" : "Maya";
+          return `<a class="conv" data-club="${item.key}" href="${Luma.messageHref(`fan-group-chat.html?club=${item.key}&from=message-center`, `fan-${item.key}`)}"><i class="avatar group">${item.avatar}</i><div class="body"><b>${item.name}</b><p></p></div><time class="time">${clock(params.get(`lastTimeFan${suffix}`) || item.time)}${badge(count)}</time></a>`;
+        }).join("");
+        fanGroups.forEach((item) => {
+          const suffix = item.key === "sari" ? "Sari" : "Maya";
+          fans.querySelector(`[data-club="${item.key}"] p`).textContent = params.get(`lastFan${suffix}`) || item.preview;
+        });
+        fanCount.textContent = fanUnread;
+        fanCount.hidden = !fanUnread;
+      }
       function pane(n) {
         document
           .querySelectorAll("[data-pane]")
@@ -171,13 +191,27 @@
         chat.classList.toggle("state-hide", n !== "chat");
         fans.classList.toggle("state-hide", n !== "fans");
       }
+      function setFriendState(state) {
+        sessionStorage.setItem("luma-demo-friend-state", state);
+        friendState = state;
+        render();
+      }
       document
         .querySelectorAll("[data-pane]")
         .forEach((x) => (x.onclick = () => pane(x.dataset.pane)));
       Luma.registerStates({
-        消息: () => pane("chat"),
-        粉丝团: () => pane("fans"),
+        消息: {
+          正常: () => { pane("chat"); setFriendState("never"); },
+          粉丝团: () => pane("fans"),
+          好友申请中: () => { pane("chat"); setFriendState("pending"); },
+          已删除好友: () => { pane("chat"); setFriendState("deletedByMe"); },
+          被删除好友: () => { pane("chat"); setFriendState("deletedByOther"); },
+          "重新成为好友-删除方": () => { pane("chat"); setFriendState("reconnectedByMe"); },
+          "重新成为好友-被删除方": () => { pane("chat"); setFriendState("reconnectedByOther"); },
+        },
       });
+      render();
+      pane(new URLSearchParams(location.search).get("pane") === "fans" ? "fans" : "chat");
     </script>
   </body>
 </html>

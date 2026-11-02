@@ -160,10 +160,21 @@
         background: var(--g7);
         color: var(--g3);
         font: 12px inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         cursor: pointer;
       }
+      .detail-filter svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       .detail-filter i {
-        margin-left: 4px;
         color: var(--g4);
         font-style: normal;
       }
@@ -224,6 +235,7 @@
         left: 0;
         right: 0;
         bottom: 0;
+        padding-bottom: 24px;
         background: var(--g7);
         border-radius: 12px 12px 0 0;
       }
@@ -249,69 +261,110 @@
       .picker-head b {
         font-size: 16px;
       }
-      .picker-wheels {
-        position: relative;
+      .picker-head button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .range-summary {
+        min-height: 48px;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        height: 168px;
-        overflow: hidden;
+        place-items: center;
+        color: var(--g4);
+        font-size: 12px;
       }
-      .picker-wheels:before,
-      .picker-wheels:after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        height: 60px;
-        z-index: 2;
-        pointer-events: none;
+      .calendar {
+        padding: 8px 16px 0;
       }
-      .picker-wheels:before {
-        top: 0;
-        background: linear-gradient(var(--g7), rgba(255, 255, 255, 0.78));
+      .calendar-nav {
+        display: grid;
+        grid-template-columns: 36px 1fr 36px;
+        align-items: center;
+        height: 42px;
       }
-      .picker-wheels:after {
-        bottom: 0;
-        background: linear-gradient(rgba(255, 255, 255, 0.78), var(--g7));
+      .calendar-nav b {
+        text-align: center;
+        font-size: 15px;
       }
-      .picker-selection {
-        position: absolute;
-        left: 16px;
-        right: 16px;
-        top: 60px;
-        height: 48px;
-        border-top: 1px solid var(--g6);
-        border-bottom: 1px solid var(--g6);
-        pointer-events: none;
-        z-index: 1;
-      }
-      .wheel {
-        height: 168px;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scroll-snap-type: y mandatory;
-        scrollbar-width: none;
-        padding: 60px 0;
-      }
-      .wheel::-webkit-scrollbar {
-        display: none;
-      }
-      .wheel button {
-        display: block;
-        width: 100%;
-        height: 48px;
+      .calendar-nav button {
+        width: 32px;
+        height: 32px;
         padding: 0;
         border: 0;
-        background: none;
-        color: var(--g4);
-        font: 16px inherit;
-        scroll-snap-align: center;
+        background: transparent;
+        color: var(--g2);
+        font: 24px/1 inherit;
         cursor: pointer;
       }
-      .wheel button.active {
-        color: var(--g1);
-        font-size: 18px;
-        font-weight: 500;
+      .calendar-nav button:disabled {
+        color: var(--g5);
+        cursor: default;
+      }
+      .calendar-week,
+      .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+      }
+      .calendar-week span {
+        color: var(--g4);
+        font-size: 11px;
+        line-height: 24px;
+        text-align: center;
+      }
+      .calendar-days button,
+      .calendar-days i {
+        height: 36px;
+        border: 0;
+        border-radius: 18px;
+        font: 13px inherit;
+        line-height: 36px;
+        text-align: center;
+      }
+      .calendar-days i {
+        visibility: hidden;
+      }
+      .calendar-days button {
+        background: transparent;
+        color: var(--g2);
+        cursor: pointer;
+      }
+      .calendar-days button:disabled {
+        color: var(--g5);
+        cursor: default;
+      }
+      .calendar-days button.in-range {
+        background: var(--g6);
+        border-radius: 0;
+      }
+      .calendar-days button.selected {
+        background: var(--g1);
+        color: var(--g7);
+        font-weight: 600;
+      }
+      .month-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 12px 0;
+      }
+      .month-grid button {
+        height: 44px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--g2);
+        font: 14px inherit;
+        cursor: pointer;
+      }
+      .month-grid button.in-range {
+        background: var(--g6);
+      }
+      .month-grid button.selected {
+        background: var(--g1);
+        color: var(--g7);
+      }
+      .month-grid button:disabled {
+        color: var(--g5);
+        cursor: default;
       }
     </style>
   </head>
@@ -319,7 +372,7 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="nav">
-        <button class="back" onclick="location.href='host-center.html'">
+        <button class="back" onclick="Luma.goBack('host-center.html')">
           ‹</button
         >直播数据
       </header>
@@ -352,7 +405,7 @@
         <div class="section-title">
           <h2 id="listTitle">每日明细</h2>
           <button class="detail-filter" id="detailFilter" type="button">
-            08/2026<i>⌄</i>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span id="filterText">10/8/2026~16/8/2026</span><i>⌄</i>
           </button>
         </div>
         <section class="list">
@@ -374,15 +427,14 @@
           class="picker-sheet"
           role="dialog"
           aria-modal="true"
-          aria-label="筛选每日明细"
+          aria-labelledby="pickerTitle"
         >
           <header class="picker-head">
-            <button type="button" id="pickerCancel">取消</button><b>选择日期</b
+            <button type="button" id="pickerCancel">取消</button><b id="pickerTitle">选择日期范围</b
             ><button type="button" id="pickerConfirm">确定</button>
           </header>
-          <div class="picker-wheels" id="pickerWheels">
-            <i class="picker-selection"></i>
-          </div>
+          <section class="calendar" id="pickerCalendar"></section>
+          <div class="range-summary" id="rangeSummary" aria-live="polite"></div>
         </section>
       </div>
     </main>
@@ -478,14 +530,14 @@
           ],
         },
         month: {
-          title: "08/2026",
+          title: "近6月",
           update: "2026-08-17",
           labels: ["3月", "4月", "5月", "6月", "7月", "8月"],
           listTitle: "每月明细",
           rows: [
-            ["8月", "+18.460", "36h30m", "8.462", "22 天"],
-            ["7月", "+15.820", "31h48m", "7.216", "23 天"],
-            ["6月", "+12.340", "28h12m", "5.904", "19 天"],
+            ["2026-08", "8月", "+18.460", "36h30m", "8.462", "22 天"],
+            ["2026-07", "7月", "+15.820", "31h48m", "7.216", "23 天"],
+            ["2026-06", "6月", "+12.340", "28h12m", "5.904", "19 天"],
           ],
           metrics: [
             {
@@ -539,61 +591,78 @@
         chartLabel = document.querySelector("#chartLabel"),
         list = document.querySelector("#list"),
         detailFilter = document.querySelector("#detailFilter"),
+        filterText = document.querySelector("#filterText"),
         pickerMask = document.querySelector("#pickerMask"),
-        pickerWheels = document.querySelector("#pickerWheels");
+        pickerCalendar = document.querySelector("#pickerCalendar");
       let currentMode = "day",
-        selectedDetailDate = "all";
-      const pickerColumns = [
-          ["2026", "2026年"],
-          ["08", "08月"],
-          [
-            "all",
-            "全部",
-            "13",
-            "13日",
-            "14",
-            "14日",
-            "15",
-            "15日",
-            "16",
-            "16日",
-          ],
-        ],
-        pickerState = ["2026", "08", "all"];
-      pickerWheels.insertAdjacentHTML(
-        "beforeend",
-        pickerColumns
-          .map((column, columnIndex) => {
-            const options = [];
-            for (let index = 0; index < column.length; index += 2)
-              options.push(
-                `<button type="button" data-value="${column[index]}">${column[index + 1]}</button>`,
-              );
-            return `<div class="wheel" data-wheel="${columnIndex}">${options.join("")}</div>`;
-          })
-          .join(""),
-      );
-      function updateWheel(wheel) {
-        const index = Math.max(
-          0,
-          Math.min(Math.round(wheel.scrollTop / 48), wheel.children.length - 1),
-        );
-        pickerState[wheel.dataset.wheel] = wheel.children[index].dataset.value;
-        [...wheel.children].forEach((button, buttonIndex) =>
-          button.classList.toggle("active", buttonIndex === index),
+        appliedRange = { start: "2026-08-10", end: "2026-08-16" },
+        draftRange = { ...appliedRange },
+        calendarMonth = { year: 2026, month: 7 },
+        appliedMonthRange = { start: "2026-03", end: "2026-08" },
+        draftMonthRange = { ...appliedMonthRange },
+        pickerYear = 2026;
+      const pad = (value) => String(value).padStart(2, "0");
+      const dateKey = (year, month, day) =>
+        `${year}-${pad(month + 1)}-${pad(day)}`;
+      const displayDay = (value) => {
+        const [year, month, day] = value.split("-").map(Number);
+        return `${day}/${month}/${year}`;
+      };
+      const displayMonth = (value) => `${value.slice(0, 4)}年${Number(value.slice(5))}月`;
+      function renderCalendar() {
+        const firstDay = new Date(Date.UTC(calendarMonth.year, calendarMonth.month, 1)).getUTCDay(),
+          daysInMonth = new Date(Date.UTC(calendarMonth.year, calendarMonth.month + 1, 0)).getUTCDate();
+        const blanks = Array.from({ length: firstDay }, () => "<i></i>").join("");
+        const days = Array.from({ length: daysInMonth }, (_, index) => {
+          const day = index + 1,
+            key = dateKey(calendarMonth.year, calendarMonth.month, day),
+            selected = key === draftRange.start || key === draftRange.end,
+            inRange = key > draftRange.start && key < draftRange.end;
+          return `<button type="button" data-date="${key}" class="${selected ? "selected" : inRange ? "in-range" : ""}" aria-pressed="${selected}" ${key > "2026-08-16" ? "disabled" : ""}>${day}</button>`;
+        }).join("");
+        pickerCalendar.innerHTML = `<div class="calendar-nav"><button type="button" id="previousMonth" aria-label="上个月">‹</button><b>${calendarMonth.month + 1}/${calendarMonth.year}</b><button type="button" id="nextMonth" aria-label="下个月" ${calendarMonth.year === 2026 && calendarMonth.month === 7 ? "disabled" : ""}>›</button></div><div class="calendar-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="calendar-days">${blanks}${days}</div>`;
+        document.querySelector("#rangeSummary").textContent = `${displayDay(draftRange.start)}~${draftRange.end ? displayDay(draftRange.end) : "请选择"}`;
+        document.querySelector("#pickerConfirm").disabled = !draftRange.end;
+        pickerCalendar.querySelector("#previousMonth").onclick = () => changeMonth(-1);
+        pickerCalendar.querySelector("#nextMonth").onclick = () => changeMonth(1);
+        pickerCalendar.querySelectorAll("[data-date]").forEach((button) =>
+          button.onclick = () => {
+            const value = button.dataset.date;
+            if (draftRange.end) draftRange = { start: value, end: "" };
+            else draftRange = value < draftRange.start
+              ? { start: value, end: draftRange.start }
+              : { start: draftRange.start, end: value };
+            renderCalendar();
+          },
         );
       }
-      document.querySelectorAll(".wheel").forEach((wheel) => {
-        updateWheel(wheel);
-        wheel.addEventListener("scroll", () => updateWheel(wheel));
-        wheel
-          .querySelectorAll("button")
-          .forEach(
-            (button, index) =>
-              (button.onclick = () =>
-                wheel.scrollTo({ top: index * 48, behavior: "smooth" })),
-          );
-      });
+      function changeMonth(offset) {
+        const date = new Date(Date.UTC(calendarMonth.year, calendarMonth.month + offset, 1));
+        calendarMonth = { year: date.getUTCFullYear(), month: date.getUTCMonth() };
+        renderCalendar();
+      }
+      function renderMonthPicker() {
+        pickerCalendar.innerHTML = `<div class="calendar-nav"><button type="button" id="previousYear" aria-label="上一年">‹</button><b>${pickerYear}年</b><button type="button" id="nextYear" aria-label="下一年" ${pickerYear === 2026 ? "disabled" : ""}>›</button></div><div class="month-grid">${Array.from({ length: 12 }, (_, index) => {
+          const key = `${pickerYear}-${pad(index + 1)}`,
+            selected = key === draftMonthRange.start || key === draftMonthRange.end,
+            inRange = key > draftMonthRange.start && key < draftMonthRange.end;
+          return `<button type="button" data-month="${key}" class="${selected ? "selected" : inRange ? "in-range" : ""}" aria-pressed="${selected}" ${key > "2026-08" ? "disabled" : ""}>${index + 1}月</button>`;
+        }).join("")}</div>`;
+        document.querySelector("#rangeSummary").textContent = `${displayMonth(draftMonthRange.start)}~${draftMonthRange.end ? displayMonth(draftMonthRange.end) : "请选择"}`;
+        document.querySelector("#pickerConfirm").disabled = !draftMonthRange.end;
+        pickerCalendar.querySelector("#previousYear").onclick = () => { pickerYear--; renderMonthPicker(); };
+        pickerCalendar.querySelector("#nextYear").onclick = () => { pickerYear++; renderMonthPicker(); };
+        pickerCalendar.querySelectorAll("[data-month]").forEach((button) =>
+          button.onclick = () => {
+            const value = button.dataset.month;
+            if (draftMonthRange.end) draftMonthRange = { start: value, end: "" };
+            else draftMonthRange = value < draftMonthRange.start
+              ? { start: value, end: draftMonthRange.start }
+              : { start: draftMonthRange.start, end: value };
+            renderMonthPicker();
+          },
+        );
+      }
       function renderTrend(key) {
         const data = datasets[currentMode],
           metric = data.metrics.find((item) => item.key === key),
@@ -641,23 +710,27 @@
       function renderList(data) {
         if (currentMode === "day") {
           const rows = data.rows.filter(
-            (row) =>
-              selectedDetailDate === "all" || row.date === selectedDetailDate,
+            (row) => row.date >= appliedRange.start && row.date <= appliedRange.end,
           );
-          list.innerHTML = rows
+          list.innerHTML = rows.length ? rows
             .map(
               (row) =>
                 `<tr onclick="location.href='live-records.html'"><td class="date">${row.date.slice(8) + "/" + row.date.slice(5, 7)}</td><td class="income">${row.income}</td><td>${row.duration}</td><td>${row.viewers}</td></tr>`,
             )
-            .join("");
-          detailFilter.innerHTML = `${selectedDetailDate === "all" ? "08/2026" : LUMA_FORMAT.date(selectedDetailDate)}<i>⌄</i>`;
-        } else
-          list.innerHTML = data.rows
+            .join("") : '<tr><td colspan="4" style="text-align:center;color:var(--g4);cursor:default">暂无数据</td></tr>';
+          filterText.textContent = `${displayDay(appliedRange.start)}~${displayDay(appliedRange.end)}`;
+        } else {
+          const rows = data.rows.filter((row) =>
+            row[0] >= appliedMonthRange.start && row[0] <= appliedMonthRange.end,
+          );
+          list.innerHTML = rows.length ? rows
             .map(
               (row) =>
-                `<tr onclick="Luma.toast('查看${row[0]}直播数据')"><td class="date">${row[0]}</td><td class="income">${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>`,
+                `<tr onclick="Luma.toast('查看${row[1]}直播数据')"><td class="date">${row[1]}</td><td class="income">${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td><td>${row[5]}</td></tr>`,
             )
-            .join("");
+            .join("") : '<tr><td colspan="5" style="text-align:center;color:var(--g4);cursor:default">暂无数据</td></tr>';
+          filterText.textContent = `${displayMonth(appliedMonthRange.start)}~${displayMonth(appliedMonthRange.end)}`;
+        }
       }
       function render(mode) {
         currentMode = mode;
@@ -667,7 +740,6 @@
         document.querySelector("#updateTime").textContent =
           `更新至 ${LUMA_FORMAT.date(data.update)}`;
         document.querySelector("#listTitle").textContent = data.listTitle;
-        detailFilter.classList.toggle("state-hide", mode !== "day");
         document.querySelector(".detail-table thead tr").innerHTML =
           mode === "day"
             ? "<th></th><th>收益（金币）</th><th>开播时长</th><th>观众人数</th>"
@@ -692,13 +764,32 @@
           );
         renderTrend("income");
       }
-      detailFilter.onclick = () => pickerMask.classList.remove("state-hide");
+      detailFilter.onclick = () => {
+        const isMonth = currentMode === "month";
+        document.querySelector("#pickerTitle").textContent = isMonth ? "选择月份范围" : "选择日期范围";
+        if (isMonth) {
+          draftMonthRange = { ...appliedMonthRange };
+          pickerYear = Number(draftMonthRange.start.slice(0, 4));
+          renderMonthPicker();
+        } else {
+          draftRange = { ...appliedRange };
+          const [year, month] = draftRange.start.split("-").map(Number);
+          calendarMonth = { year, month: month - 1 };
+          renderCalendar();
+        }
+        pickerMask.classList.remove("state-hide");
+      };
       document.querySelector("#pickerCancel").onclick = () =>
         pickerMask.classList.add("state-hide");
       document.querySelector("#pickerConfirm").onclick = () => {
-        selectedDetailDate =
-          pickerState[2] === "all" ? "all" : pickerState.join("-");
-        renderList(datasets.day);
+        if (currentMode === "month") {
+          if (!draftMonthRange.end) return;
+          appliedMonthRange = { ...draftMonthRange };
+        } else {
+          if (!draftRange.end) return;
+          appliedRange = { ...draftRange };
+        }
+        renderList(datasets[currentMode]);
         pickerMask.classList.add("state-hide");
       };
       pickerMask.onclick = (event) => {

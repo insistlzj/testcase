@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {verifyMainBasis} from '../../scripts/mainbasis.mjs';import {fingerprint,requirementBranchHash,sealCoverageBranches,reviewHash} from '../../scripts/requirement-traceability.mjs';import {currentPageEvidence} from './read-current-mainbasis-entry-evidence.mjs';
+const family='work/liveshow-full-261010-001',task=family+'/user',script=family+'/repair-current-applicant-timeline-roles.mjs',read=async p=>JSON.parse(await fs.readFile(p)),save=async(p,j)=>fs.writeFile(p,JSON.stringify(j,null,2)+'\n');await verifyMainBasis(process.cwd(),'liveshow-proto');const [c,cov,units]=await Promise.all(['independent-source-contracts.json','requirement-coverage.json','requirement-units.json'].map(n=>read(task+'/'+n))),changes=new Map();
+for(const [id,stage,field,result]of [
+ ['SC-0BC8CBD5E597AB','待平台审核','平台审核','申请J1平台审核节点显示“审核中”'],
+ ['SC-CBE8B389A542D3','待公会审核','直播权限','申请J1直播权限状态为未申请'],
+ ['SC-EDB19F575CE69A','待平台审核','公会审核','申请J1公会审核节点显示“已通过”'],
+ ['SC-48F957A1C45248','待平台审核','平台审核','申请J1平台审核节点显示“审核中”'],
+ ['SC-5EFC90B6CF72CC','平台已通过','成为主播','申请J1成为主播节点显示已完成'],
+ ['SC-C487B09A9B82E0','平台已通过','成为主播操作','申请J1成为主播节点不展示操作按钮'],
+]){const p=c.场景契约.find(p=>p.场景标识===id);assert(p&&!p.尚缺内容.length&&!p.申请人身份修正前契约);p.申请人身份修正前契约=structuredClone(p);const approved=stage==='平台已通过';Object.assign(p,{执行角色:approved?'已认证主播U1本人':'无主播身份的普通用户U1本人',场景:'验证申请人当前审核阶段的时间线字段',验证子项:stage+field+'节点',入口证据:currentPageEvidence(['profile.html','host-center-pending.html']),说明:'公会初审或平台终审待审核时尚未成为主播；只有平台终审通过后的观察角色为已认证主播。每条只查看当前阶段的一个时间线字段。',用例契约:{前置条件:['U1(ID1001)本人正常登录用户App，账号正常；G1(ID3001)启用，当前申请J1由U1向G1提交，资料有效；查询及审核状态同步正常，无并发申请、停用或注销',approved?'J1公会已通过并被平台终审通过，U1已成为G1主播；本人当前仍停留在本次J1已完成的申请时间线视图，尚未离开本视图':'J1当前状态为'+stage+'，U1尚未加入任何公会且尚无主播身份；'+(stage==='待平台审核'?'公会初审已经通过，平台尚未完成审核':'公会初审尚未完成，平台没有处理该单')],操作步骤:approved?['查看当前J1时间线的'+field+'节点']:['进入本人我的页面','点击本人主播中心入口查看申请J1时间线','查看申请J1的'+field+'节点'],预期结果:[result]}});changes.set(id,p);}
+const states=await read(family+'/reviewed-state-transitions.json');
+for(const p of changes.values())if(p.状态转换){
+ const t=states.状态转换.find(t=>t.关联场景?.includes(p.场景标识));assert(t&&t.观察端.includes('用户App'));for(const field of ['共同业务对象','来源状态','触发动作','执行角色','操作端','目标状态'])assert.equal(p.状态转换[field],t[field]);
+ const approval=t.操作端==='公会App',action=approval?'对G1的J1确认公会初审通过':'对G1的J1确认平台终审通过';
+ for(const e of t.证据)if(!p.来源.some(v=>fingerprint(v)===fingerprint(e)))p.来源.push(structuredClone(e));
+ p.用例契约.前置条件.push('外部配合：'+(approval?'具备G1入会审核权限的公会长C1在公会App':'具备主播终审权限的平台管理员P1在管理后台')+action+'，处置成功及J1状态同步完成后本条开始观察；同一J1未再次提交、驳回或被公会停用');
+ const position=p.来源.findIndex(e=>t.证据.some(v=>fingerprint(v)===fingerprint(e)));assert(position>=0);
+ Object.assign(p,{状态转换标识:t.状态转换标识,投影类型:'结果观察',投影依据:{说明:'本条执行账号只观察本人J1，真实审核由有权限的外部角色成功处置；不把静态准备状态冒充已执行联调。',触发业务对象:'U1(ID1001)向G1(ID3001)提交的J1'},外部配合:[{角色:approval?'公会长C1':'平台管理员P1',端:t.操作端,动作:action,时点:'J1原处'+t.来源状态+'时成功处置，用户端观察前完成同步',共同对象:'U1向G1提交的入会申请J1',证据:[position]}],用例类型:'业务流程',优先级:'P1',优先级依据:'有权限的外部角色成功完成初审或终审后，申请人观察J1审核状态及认证终态，验证跨端状态同步。'});
+}
+let touched=0;for(const row of cov.逐项){let changed=false;for(const b of row.分支基线||[]){const p=changes.get(b.源场景标识);if(!p)continue;b.申请人身份修正前基线??=structuredClone(b);Object.assign(b,{执行角色:p.执行角色,入口:p.入口,用例契约:structuredClone(p.用例契约)});for(const rr of row.结果基线)if(rr.分支标识.includes(b.标识))rr.结果说明=p.用例契约.预期结果[0];changed=true;}if(!changed)continue;touched++;row.状态='未覆盖';for(const b of row.分支){b.状态='未覆盖';delete b.用例编号;}row.分支基线复核={说明:'根据终审是否通过明确申请人或已认证主播身份，使用本人实际入口及确定J1状态，不按页面标题猜执行角色。',内容SHA256:requirementBranchHash(units.find(u=>u.标识===row.来源标识),row)};}
+assert(touched);sealCoverageBranches(units,cov);cov.语义复核={说明:'六条申请时间线角色及前提局部修正，其他需求和状态投影继续独立处理。',内容SHA256:reviewHash(cov)};await save(task+'/independent-source-contracts.json',c);await save(task+'/requirement-coverage.json',cov);for(const end of ['user','guild','admin']){const f=family+'/'+end+'/generation-input-manifest.json',m=await read(f);if(!m.输入文件.some(e=>e.路径===script))m.输入文件.push({路径:script,角色:'执行工具',内容类型:'当前申请时间线角色和阶段条件局部复核工具',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await save(f,m);}console.log(JSON.stringify({修正角色场景:changes.size,重新锁定来源:touched}));

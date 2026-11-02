@@ -30,6 +30,7 @@
           <button class="active" type="button" data-tab="reviewing">审核中</button
           ><button type="button" data-tab="approved">已通过</button
           ><button type="button" data-tab="rejected">已驳回</button>
+          <button type="button" data-tab="invalid">已失效</button>
         </nav>
         <section
           class="review-list"
@@ -45,6 +46,7 @@
         pending: "待审核",
         approved: "已通过",
         rejected: "已驳回",
+        invalid: "已失效",
       };
       try {
         const savedResults = JSON.parse(
@@ -55,7 +57,7 @@
         );
       } catch (error) {}
       const requestedTab = new URLSearchParams(location.search).get("tab");
-      const validTabs = ["reviewing", "approved", "rejected"];
+      const validTabs = ["reviewing", "approved", "rejected", "invalid"];
       let currentTab = validTabs.includes(requestedTab)
         ? requestedTab
         : requestedTab === "processed"
@@ -76,6 +78,8 @@
           `已通过 ${records.filter((item) => item.status === "approved").length}`;
         document.querySelector('[data-tab="rejected"]').textContent =
           `已驳回 ${records.filter((item) => item.status === "rejected").length}`;
+        document.querySelector('[data-tab="invalid"]').textContent =
+          `已失效 ${records.filter((item) => item.status === "invalid").length}`;
         reviewList.innerHTML = items.length
           ? items
               .map(

@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';
+import {loadPreparationInput} from './validate-preparation-input.mjs';
+import { buildExecutionScenarios } from './execution-scenarios.mjs';
 import path from 'node:path';
 import { extractSourceRules, discoverScenarios, hash, coverageReviews, verifyCoverageClaims, bindScenarioElements, historicalReferences } from './evidence-discovery.mjs';
 import { designScenario, sourceContract, mapCoverage } from './scenario-design.mjs';
@@ -13,6 +15,7 @@ export async function validateDiscovery(taskDir, root, { phase = 'final', workbo
   const manifest = await read('generation-input-manifest.json');
   const mainBasis = await validateMainBasisInput(root, manifest);
   if (mainBasis) throw new Error('此发现入口会重读原型；MainBasis 项目须使用只读两份文档的 Schema 1.0 生成与共用覆盖校验');
+  const preparation = await loadPreparationInput(root, manifest, taskDir);
   const problems = [];
   const entries = new Map(manifest.输入文件.map(i => [i.路径, i]));
   if (entries.size !== manifest.输入文件.length) problems.push('输入路径重复或角色冲突');
@@ -70,6 +73,12 @@ export async function validateDiscovery(taskDir, root, { phase = 'final', workbo
   const baseline = await read('discovery-baseline.json');
   if (baseline.历史输入.length || baseline.规则SHA256 !== hash(rules) || baseline.场景SHA256 !== hash(library)
     || (stateBaseline && baseline.状态转换SHA256 !== hash(stateBaseline))) problems.push('原始发现阶段未与历史比较隔离');
+  if (phase === 'pre-generate') {
+    for (const scene of library.场景.filter(s=>s.设计)) {
+      try{await preparation.checkCase(scene.设计,scene);}
+      catch(error){preparation.issues.set(scene.场景标识,error.message);}
+    }
+  }
   if (phase === 'final') {
     const candidate = await read('current-testcase-candidate.json');
     const final = await read(manifest.最终JSON || '用户App-直播模块-测试用例-260910-003.json');
@@ -94,6 +103,11 @@ export async function validateDiscovery(taskDir, root, { phase = 'final', workbo
         problems.push(`${c.用例编号}既无场景覆盖证明，也不是经当前来源复核的原有用例`);
       }
     }
+    for (const testcase of candidate.测试用例) {
+      const scene = library.场景.find(s => (testcase.备注 || []).some(n => n.startsWith('场景：') && n.slice(3).split('、').includes(s.场景标识)));
+      try { await preparation.checkCase(testcase,scene); }
+      catch(error){problems.push(`${testcase.用例编号}：${error.message}`);}
+    }
     const check = validateTestcaseRecords(candidate, await loadTestcaseLanguageRules());
     problems.push(...check.问题);
     const pending=library.场景.filter(s=>s.处理状态==='待确认');
@@ -114,9 +128,15 @@ export async function validateDiscovery(taskDir, root, { phase = 'final', workbo
     if (workbook) {
       const report = await read('delivery-verification.json');
       if (report.JSON一致性差异数 || report.工作簿SHA256 !== hash(await fs.readFile(workbook))) problems.push('Excel和已校验内容不一致');
+      if(report.工作簿结构版本 === '3.0') {
+        if(entries.get('scripts/execution-scenarios.mjs')?.角色!=='执行工具' || entries.get('scripts/execution-scenarios.mjs')?.['SHA-256']!==hash(await fs.readFile(path.join(root,'scripts/execution-scenarios.mjs')))) problems.push('执行场景实现未登记为当前执行工具');
+        const scenes=buildExecutionScenarios(candidate.测试用例), review=report.执行场景核对;
+        if(review?.差异数!==0 || !report.工作表?.执行场景 || review.验证点数!==candidate.测试用例.length || review.执行场景数!==scenes.length || review.归组SHA256!==hash(scenes)) problems.push('执行场景与当前验证点归组不一致');
+      }
     }
   }
   if (problems.length) throw new Error(problems.join('\n'));
-  return { 状态: '通过', 阶段: phase, 验证内容: '来源哈希、证据原文、规则与场景重演、必要条件/操作/断言、候选与最终一致性',
+  preparation.assertPriorityBatch();
+  return { 状态: '通过', 阶段: phase, 执行准备隔离:[...preparation.issues].map(([场景标识,原因])=>({场景标识,原因})), 验证内容: '来源哈希、证据原文、规则与场景重演、必要条件/操作/断言、候选与最终一致性',
     覆盖边界: '不代表全部条款已完成建模，不代表产品测试执行通过' };
 }

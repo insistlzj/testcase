@@ -111,6 +111,20 @@
         color: var(--g3);
         font-size: 11px;
       }
+      .stats a {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        color: var(--g3);
+        font-size: 11px;
+        text-decoration: none;
+      }
+      .stats a + a, .stats a + span {
+        border-left: 1px solid var(--g6);
+      }
       .stats span + span {
         border-left: 1px solid var(--g6);
       }
@@ -336,8 +350,8 @@
         <p class="profile-description" id="description"></p>
       </section>
       <section class="stats" aria-label="用户数据">
-        <span><small>粉丝</small><b id="followers"></b></span
-        ><span><small>关注</small><b id="following"></b></span
+        <a id="followersLink" href="follower-list.html?user=budi"><small>粉丝</small><b id="followers"></b></a
+        ><a id="followingLink" href="follower-list.html?user=budi&amp;type=following"><small>关注</small><b id="following"></b></a
         ><span><small>送出</small><b id="sent"></b></span>
       </section>
       <section class="section">
@@ -361,7 +375,7 @@
     >
       <div class="confirm-card">
         <b>删除好友？</b>
-        <p>删除后将不再是好友。</p>
+        <p>解除好友后双方不能发送消息，你的会话和历史聊天记录将删除。</p>
         <div class="confirm-actions">
           <button type="button" data-cancel-delete>取消</button
           ><button type="button" data-confirm-delete>确认删除</button>
@@ -377,7 +391,7 @@
     >
       <div class="confirm-card">
         <b id="blockConfirmTitle">确认拉黑 Andi？</b>
-        <p>拉黑后将解除双方关注、好友和粉丝团关系，并删除会话和聊天记录。</p>
+        <p>拉黑后将解除双方关注及粉丝团关系；好友关系保留，但暂不能私信。</p>
         <div class="confirm-actions">
           <button type="button" data-cancel-block>取消</button
           ><button type="button" data-confirm-block>确认拉黑</button>
@@ -402,9 +416,13 @@
           location.href = previousPage;
           return;
         }
-        history.back();
+        if (history.length > 2) history.back();
+        else location.href = "../home/live-plaza.html";
       }
       const userProfile = window.LUMA_MOCK.userProfile;
+      const userKey = "budi";
+      document.querySelector("#followersLink").href = `follower-list.html?user=${encodeURIComponent(userKey)}`;
+      document.querySelector("#followingLink").href = `follower-list.html?user=${encodeURIComponent(userKey)}&type=following`;
       const avatarEl = document.querySelector("#avatar"),
         nameEl = document.querySelector("#name"),
         idEl = document.querySelector("#id"),
@@ -435,18 +453,25 @@
       const profileActionButtons = document.querySelectorAll(
         ".profile-actions button",
       );
+      let relationshipState = "nonfriend";
+      let isBlacklisted = false;
       const setRelationshipState = (relationship) => {
-        const isBlacklisted = relationship === "blacklist";
-        const isFriend = relationship === "friend";
+        if (relationship === "blacklist") isBlacklisted = true;
+        else {
+          relationshipState = relationship;
+          isBlacklisted = false;
+        }
+        const isFriend = relationshipState === "friend" || relationshipState === "reconnected";
+        const isPending = relationshipState === "pending";
         profileActionButtons.forEach((button) =>
           button.classList.toggle("state-hide", isBlacklisted),
         );
         blacklistNotice.classList.toggle("state-hide", !isBlacklisted);
         addFriendButton.classList.toggle(
           "state-hide",
-          isBlacklisted || isFriend,
+          isBlacklisted || isFriend || isPending,
         );
-        deleteFriendButton.classList.toggle("state-hide", !isFriend);
+        deleteFriendButton.classList.toggle("state-hide", isBlacklisted || !isFriend);
         if (isBlacklisted) {
           moreSheet.classList.add("state-hide");
           deleteConfirm.classList.add("state-hide");
@@ -460,29 +485,52 @@
           ? "已关注"
           : "关注";
       };
-      setFollowState(Boolean(userProfile.isFollowed));
-      setRelationshipState(
-        userProfile.isBlacklisted
-          ? "blacklist"
-          : userProfile.isFriend
-            ? "friend"
-            : "nonfriend",
-      );
+      setFollowState(Boolean(userProfile.isFollowed && !userProfile.isBlacklisted));
+      const demoBlocked = sessionStorage.getItem("luma-demo-blocked-name") === userProfile.name;
+      const demoUnblocked = sessionStorage.getItem("luma-demo-last-unblocked-name") === userProfile.name;
+      const demoFriendState = demoBlocked
+        ? sessionStorage.getItem("luma-demo-friend-before-block")
+        : demoUnblocked ? sessionStorage.getItem("luma-demo-friend-state") : null;
+      const demoRelationship = {
+        friend: "friend", deletedByMe: "deletedByMe", deletedByOther: "deletedByOther",
+      }[demoFriendState];
+      setRelationshipState(demoRelationship || (userProfile.isFriend ? "friend" : "nonfriend"));
+      if (userProfile.isBlacklisted || demoBlocked) setRelationshipState("blacklist");
       followButton.onclick = () => {
         const isFollowed = !followButton.classList.contains("is-following");
         setFollowState(isFollowed);
         Luma.toast(isFollowed ? `已关注 ${userProfile.name}` : "已取消关注");
       };
-      addFriendButton.onclick = () => Luma.toast("已发送好友申请");
-      document.querySelector("[data-message]").onclick = () =>
-        (location.href = "direct-message.html");
+      addFriendButton.onclick = () => {
+        setRelationshipState("pending");
+        sessionStorage.setItem("luma-demo-friend-state", "pending");
+        Luma.toast("已发送好友申请");
+      };
+      document.querySelector("[data-message]").onclick = () => {
+        const state = {
+          nonfriend: "never",
+          friend: "friend",
+          pending: "pending",
+          deletedByMe: "deletedByMe",
+          deletedByOther: "deletedByOther",
+          reconnected: "reconnectedByMe",
+          blacklist: "blocked",
+        }[relationshipState];
+        sessionStorage.setItem("luma-demo-friend-state", state);
+        location.href = "direct-message.html";
+      };
       document.querySelector("[data-more]").onclick = () =>
         moreSheet.classList.remove("state-hide");
       document.querySelector("[data-close-more]").onclick = () =>
         moreSheet.classList.add("state-hide");
       document.querySelector("[data-report]").onclick = () => {
         moreSheet.classList.add("state-hide");
-        Luma.toast("已提交举报");
+        const query = new URLSearchParams({
+          name: userProfile.name,
+          id: userProfile.id,
+          return: "../social/user-home.html",
+        });
+        location.href = "../live/live-room-user-report.html?" + query;
       };
       deleteFriendButton.onclick = () => {
         moreSheet.classList.add("state-hide");
@@ -492,7 +540,8 @@
         deleteConfirm.classList.add("state-hide");
       document.querySelector("[data-confirm-delete]").onclick = () => {
         deleteConfirm.classList.add("state-hide");
-        setRelationshipState("nonfriend");
+        sessionStorage.setItem("luma-demo-friend-state", "deletedByMe");
+        setRelationshipState("deletedByMe");
         Luma.toast("已删除好友");
       };
       document.querySelector("[data-block]").onclick = () => {
@@ -505,13 +554,24 @@
         blockConfirm.classList.add("state-hide");
       document.querySelector("[data-confirm-block]").onclick = () => {
         setFollowState(false);
+        const previousState = {
+          friend: "friend", reconnected: "friend", deletedByMe: "deletedByMe", deletedByOther: "deletedByOther",
+        }[relationshipState] || "never";
+        sessionStorage.setItem("luma-demo-friend-before-block", previousState);
+        sessionStorage.setItem("luma-demo-friend-state", "blocked");
+        sessionStorage.setItem("luma-demo-blocked-name", userProfile.name);
+        sessionStorage.removeItem("luma-demo-last-unblocked-name");
         setRelationshipState("blacklist");
         Luma.toast(`已拉黑 ${userProfile.name}`);
       };
       Luma.registerStates({
         好友关系: {
-          非好友: () => setRelationshipState("nonfriend"),
+          从未成为好友: () => setRelationshipState("nonfriend"),
           好友: () => setRelationshipState("friend"),
+          好友申请中: () => setRelationshipState("pending"),
+          已删除好友: () => setRelationshipState("deletedByMe"),
+          被删除好友: () => setRelationshipState("deletedByOther"),
+          重新成为好友: () => setRelationshipState("reconnected"),
           黑名单: () => setRelationshipState("blacklist"),
         },
       });

@@ -34,10 +34,6 @@
               >主播列表</a
             ><a class="admin-nav-sub" href="../host/admin-live-management.html"
               >直播场次</a
-            ><a
-              class="admin-nav-sub"
-              href="../host/admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="admin-content-audit.html"
               >内容审核</a
             ><a class="admin-nav-sub active" href="admin-report-handling.html"
@@ -118,9 +114,6 @@
                   待处理</button
                 ><button class="admin-list-tab" data-status-tab="resolved">
                   已处理
-                </button
-                ><button class="admin-list-tab" data-status-tab="invalid">
-                  已作废
                 </button>
               </div>
               <span id="resultCount"></span>
@@ -167,12 +160,10 @@
         statusText = {
           pending: "待处理",
           resolved: "已处理",
-          invalid: "已作废",
         },
         statusClass = {
           pending: "pending",
           resolved: "success",
-          invalid: "offline",
         };
       let visible = data,
         activeStatus = "pending";
@@ -239,19 +230,6 @@
         );
         return session && session.status === "live" ? "直播中" : "已结束";
       }
-      function syncInvalidStatuses() {
-        data.forEach((item) => {
-          if (item.status !== "pending" || liveStatus(item) === "直播中") return;
-          const session = window.LUMA_ADMIN_MOCK.liveSessions.find(
-            (entry) => entry.sessionId === item.targetId,
-          );
-          item.status = "invalid";
-          item.result = "--";
-          item.invalidReason = "直播场次已结束，工单自动作废";
-          item.invalidatedAt = session && session.endedAt !== "-" ? session.endedAt : "--";
-          item.record = null;
-        });
-      }
       function syncStatusTabs() {
         document
           .querySelectorAll("[data-status-tab]")
@@ -263,7 +241,6 @@
           );
       }
       function filter() {
-        syncInvalidStatuses();
         const target = targetKey.value.trim().toLowerCase(),
           kind = reportType.value,
           start = startDate.value,
@@ -319,11 +296,6 @@
         },
         已处理举报: () => {
           activeStatus = "resolved";
-          syncStatusTabs();
-          filter();
-        },
-        已作废举报: () => {
-          activeStatus = "invalid";
           syncStatusTabs();
           filter();
         },

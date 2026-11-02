@@ -95,19 +95,26 @@
                   </div>
                 </div>
                 <div class="admin-form-row">
+                  <label for="pushPort">推送端口</label
+                  ><select class="admin-select" id="pushPort" required>
+                    <option value="user">用户端</option>
+                    <option value="guild">公会端</option>
+                  </select>
+                </div>
+                <div class="admin-form-row">
                   <label for="pushAudience">目标用户</label
                   ><select class="admin-select" id="pushAudience" required>
                     <option value="all">全部用户</option>
                     <option value="guild:G100021">
-                      公会用户（Aurora Agency）
+                      公会主播（Aurora Agency）
                     </option>
                     <option value="guild:G100018">
-                      公会用户（Star House）
+                      公会主播（Star House）
                     </option>
                     <option value="guild:G100014">
-                      公会用户（Blue Ocean）
+                      公会主播（Blue Ocean）
                     </option>
-                    <option value="guild:G100009">公会用户（Moonlight）</option>
+                    <option value="guild:G100009">公会主播（Moonlight）</option>
                   </select>
                 </div>
                 <div class="admin-form-row full admin-form-row-top">
@@ -151,12 +158,13 @@
           id: nextId(),
           title: "",
           titles: { zh: "", en: "", id: "", ms: "" },
+          port: "user",
           audience: "all",
           guildName: "",
           content: "",
           contents: { zh: "", en: "", id: "", ms: "" },
           sendAt: "",
-          status: "scheduled",
+          status: "",
           sentCount: 0,
           readCount: 0,
           operator: "-",
@@ -174,10 +182,18 @@
         );
       }
       function audienceLabel(entry) {
+        if (entry.port === "guild") return "全部公会账号";
         return entry.audience === "all"
           ? "全部用户"
-          : `公会用户（${entry.guildName}）`;
+          : `公会主播（${entry.guildName}）`;
       }
+      const userAudienceOptions = pushAudience.innerHTML;
+      function syncAudience() {
+        pushAudience.innerHTML = pushPort.value === "guild"
+          ? '<option value="guild-accounts">全部公会账号</option>'
+          : userAudienceOptions;
+      }
+      pushPort.onchange = syncAudience;
       function readonlyRow(label, value) {
         return `<div class="admin-form-row"><label>${label}</label><div class="admin-readonly-value">${value || "-"}</div></div>`;
       }
@@ -191,8 +207,8 @@
         };
       }
       function render() {
-        const locked = item.status === "sent",
-          title = isNew ? "新建推送" : locked ? "查看推送" : "编辑推送";
+        const locked = !isNew,
+          title = isNew ? "新建推送" : "查看推送";
         pageName.textContent = title;
         formTitle.textContent = title;
         pushIdText.textContent = item.id;
@@ -207,6 +223,7 @@
             readonlyRow("推送标题（英语）", titles.en) +
             readonlyRow("推送标题（印尼语）", titles.id) +
             readonlyRow("推送标题（马来语）", titles.ms) +
+            readonlyRow("推送端口", item.port === "guild" ? "公会端" : "用户端") +
             readonlyRow("目标用户", audienceLabel(item)) +
             readonlyRow("推送内容（中文）", contents.zh) +
             readonlyRow("推送内容（英语）", contents.en) +
@@ -221,6 +238,8 @@
         pushTitleEn.value = titles.en;
         pushTitleId.value = titles.id;
         pushTitleMs.value = titles.ms;
+        pushPort.value = item.port || "user";
+        syncAudience();
         pushAudience.value = item.audience;
         pushContentZh.value = contents.zh;
         pushContentEn.value = contents.en;
@@ -247,6 +266,7 @@
         Object.assign(item, {
           title: titles.zh,
           titles,
+          port: pushPort.value,
           audience: pushAudience.value,
           guildName: guildName(pushAudience.value),
           content: contents.zh,
@@ -262,7 +282,7 @@
           history.replaceState(
             null,
             "",
-            `admin-push-detail.html?id=${item.id}&edit=1`,
+            `admin-push-detail.html?id=${item.id}`,
           );
         }
         render();
@@ -277,7 +297,7 @@
         },
         "*",
       );
-      Luma.registerStates({ 编辑推送: render });
+      Luma.registerStates({ 推送详情: render });
     </script>
   </body>
 </html>

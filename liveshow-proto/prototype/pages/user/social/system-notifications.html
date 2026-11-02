@@ -38,18 +38,6 @@
         align-items: center;
         gap: 10px;
       }
-      .notice-icon {
-        width: 34px;
-        height: 34px;
-        flex: none;
-        display: grid;
-        place-items: center;
-        border-radius: 8px;
-        background: var(--g6);
-        color: var(--g2);
-        font-size: 15px;
-        font-style: normal;
-      }
       .notice-head b {
         min-width: 0;
         flex: 1;
@@ -62,7 +50,7 @@
       }
       .notice p {
         margin: 11px 0 0;
-        color: var(--g2);
+        color: var(--g4);
         font-size: 13px;
         line-height: 1.55;
       }
@@ -75,13 +63,14 @@
         border-radius: 50%;
         background: var(--primary);
       }
+      a.notice { display: block; color: inherit; text-decoration: none; }
     </style>
   </head>
   <body>
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="nav">
-        <a href="message-center.html" aria-label="返回">‹</a>系统通知
+        <a id="backLink" href="message-center.html" aria-label="返回">‹</a>系统通知
       </header>
       <section
         class="notice-list"
@@ -92,12 +81,18 @@
     <div class="homebar"><i></i></div>
     <script>
       const noticeList = document.querySelector("#noticeList");
-      const notices = window.LUMA_MOCK.systemNotifications;
+      Luma.markMessageRead("system");
+      backLink.href = Luma.messageHref("message-center.html");
       function render() {
-        noticeList.innerHTML = notices
+        noticeList.innerHTML = [...window.LUMA_MOCK.systemNotifications]
+          .sort((a, b) => b.time.localeCompare(a.time))
           .map(
-            (item) =>
-              `<article class="notice"><div class="notice-head"><i class="notice-icon">${item.icon}</i><b>${item.title}</b><time>${LUMA_FORMAT.dateTime(item.time)}</time></div><p>${item.content}</p>${item.unread ? '<i class="notice-unread" aria-label="未读"></i>' : ""}</article>`,
+            (item) => {
+              const content = `<div class="notice-head"><b>${item.title}</b><time>${LUMA_FORMAT.dateTime(item.time)}</time></div><p>${item.content}</p>`;
+              return item.target
+                ? `<a class="notice" href="${Luma.messageHref(`${item.target}${item.target.includes('?') ? '&' : '?'}from=notifications`)}">${content}</a>`
+                : `<article class="notice">${content}</article>`;
+            },
           )
           .join("");
       }

@@ -33,8 +33,6 @@
 | [直播记录-28](pages/guild/data/guild-host-data.html) | 补齐筛选、房型、时间及单场指标，明确去重与件数。 |
 | [直播场次详情-29](pages/guild/data/guild-live-gift-detail.html) | 拆分场次、送礼列表和详情，删除不存在的用户等级字段。 |
 | [违规记录-30](pages/guild/data/guild-all-violations.html) | 拆分筛选和违规明细，区分举报时间与发生时间。 |
-| [主播分成记录-31](pages/guild/data/guild-share-ledger.html) | 拆分筛选与记录，明确 USD 单位。 |
-| [公会分成记录-32](pages/guild/data/guild-share-income.html) | 明确公会分成金额为 USD，与金币收益区分。 |
 | [选择主播（多选）-33](pages/guild/data/guild-violation-host-select.html) | 补齐主播资料、搜索结果人数和选中标记。 |
 
 ## 待确认口径

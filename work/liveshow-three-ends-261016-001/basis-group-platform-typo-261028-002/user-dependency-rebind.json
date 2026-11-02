@@ -1,0 +1,52 @@
+{
+  "原因": "仅用户Q-0018确认删除平台限制原型误写；不重置批次、计时或全量分支，不读取历史用例；源设计仍从当前两份MainBasis输入生成。",
+  "旧MainBasisSHA256": "c4010327c223782dca06a306de10c88b3669d92a019a6b19c1373dd1ebda719c",
+  "新MainBasisSHA256": "213817ddce6b8c08cc796006bbe7853e42590585ff149266815453760fc01e67",
+  "受影响来源": [
+    {
+      "旧来源": {
+        "标识": "f1ed4585dd7c40a9e5e7137fe32a8ada7080fb311cee03e32e4391b76bef1a37",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-self-message-entry-261028-001/context-checkpoint.json"
+      },
+      "新来源": {
+        "标识": "e599c20fcc2779be8c0756938092884fe882dcbcc61415210ef6ed86d024c723",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-group-platform-typo-261028-002/context-checkpoint.json"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "ba52c6d00410285c2f99f7a0cbfab160c451002ddebeff731bbebe40dec2ac85",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 1402,
+        "原文": "| 发言状态 | 按有效团籍、单人禁言、全员禁言和平台限制计算。 |"
+      },
+      "新来源": {
+        "标识": "4a3949254f5b9330ee3914507e94782d763b11bec0f35c256afadd4bfcea2a10",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 1402,
+        "原文": "| 发言状态 | 按有效团籍、单人禁言和全员禁言计算；“平台限制”为原型误写，已删除该项（2026-10-28 用户确认Q-0018）。 |"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "c7a3368a9b3195e58ca826dc0b8746ec88e7cc47395fec82ef11bce3042e24ae",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 1436,
+        "原文": "2. 群内发言按有效团籍、单人禁言、全员禁言和平台限制计算。"
+      },
+      "新来源": {
+        "标识": "f8eb573ea7a0db5fca482cb84e8f1120c6d7364d4ab50e0467ad279e86d515e6",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 1436,
+        "原文": "2. 群内发言按有效团籍、单人禁言和全员禁言计算；“平台限制”为原型误写，已删除该项（2026-10-28 用户确认Q-0018）。"
+      }
+    }
+  ],
+  "未变化分支数": 7951,
+  "源场景提取": "从新MainBasis重新读取当前用户批注段，不由候选反填",
+  "其他两端": "未修改，原版本保留；将来续办须按新基线核对"
+}

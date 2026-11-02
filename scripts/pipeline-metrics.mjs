@@ -74,14 +74,16 @@ export async function startTask(taskDir, startedAt = now()) {
 
 function openStage(item) { return !item.结束时间 && item.状态 !== '不适用'; }
 function stageCounts(counts) {
-  const allowed = new Set(['输入数量', '输出数量', '复用数量', '原因', '状态']);
-  check(Object.keys(counts).every(key => allowed.has(key)), '计时字段只能是数量、原因或状态，不能覆盖时间及尝试编号');
+  const allowed = new Set(['输入数量', '输出数量', '复用数量', '问题数量', '原因', '状态', '中断类型', '中断依据', '影响范围', '已尝试替代', '恢复条件']);
+  check(Object.keys(counts).every(key => allowed.has(key)), '计时字段只能是数量、原因、状态或中断依据，不能覆盖时间及尝试编号');
   for (const key of ['输入数量', '输出数量', '复用数量']) if (counts[key] !== undefined) check(Number.isInteger(counts[key]) && counts[key] >= 0, key + '须为非负整数');
+  if (counts.问题数量 !== undefined) check(Number.isInteger(counts.问题数量) && counts.问题数量 >= 0, '问题数量须为非负整数');
 }
 
 export async function startStage(taskDir, stageName, counts = {}) {
   check(nonempty(stageName), '阶段名称不能为空'); stageCounts(counts);
   check(counts.状态 === undefined, '开始阶段不能指定完成状态');
+  check(!['中断类型','中断依据','影响范围','已尝试替代','恢复条件'].some(key => key in counts), '开始阶段不能填写中断记录');
   return updateMetrics(taskDir, metrics => {
     check(metrics.任务?.状态 !== '已结束', '已结束任务不能追加阶段');
     const previous = metrics.阶段.filter(item => item.阶段名称 === stageName);
@@ -98,6 +100,11 @@ export async function finishStage(taskDir, stageName, counts = {}) {
   stageCounts(counts);
   check(['已完成', '失败', '中断'].includes(counts.状态 || '已完成'), '阶段结束状态无效');
   if (['失败', '中断'].includes(counts.状态)) check(nonempty(counts.原因), '失败或中断必须记录原因');
+  if (counts.状态 === '中断') {
+    check(['用户暂停','外部阻塞','恢复历史中断'].includes(counts.中断类型), '中断须明确类型：用户暂停、外部阻塞或恢复历史中断；生成未完成应继续处理');
+    for (const key of ['中断依据','影响范围','恢复条件']) check(nonempty(counts[key]), `中断缺少${key}`);
+    if (counts.中断类型 === '外部阻塞') check(nonempty(counts.已尝试替代), '外部阻塞必须记录已尝试替代，以及为何不能继续其他内容');
+  } else check(!['中断类型','中断依据','影响范围','已尝试替代','恢复条件'].some(key => key in counts), '非中断状态不能填写中断记录');
   return updateMetrics(taskDir, metrics => {
     const stage = metrics.阶段.findLast(item => item.阶段名称 === stageName && openStage(item));
     check(stage, '阶段尚未开始或已结束：' + stageName);
@@ -176,6 +183,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       : command === 'start' ? await startStage(directory, stage, parseCounts(values))
       : command === 'finish' ? await finishStage(directory, stage, parseCounts(values))
       : (() => { throw new Error('用法：pipeline-metrics.mjs <task-start|task-finish|status|start|finish|skip> <任务目录> [阶段或请求时间] [字段=值或原因]'); })();
+    if (command === 'finish') {
+      const {resolveTaskBatch, inspectBatchNextAction} = await import('./validate-testcase-delivery.mjs');
+      try {
+        const {file} = await resolveTaskBatch(directory, process.cwd());
+        result.执行衔接 = await inspectBatchNextAction(file);
+      } catch (error) {
+        // A timer may also belong to a non-MainBasis task. Never turn diagnostic failure into completion.
+        result.执行衔接 = {允许结束任务:false, 后续动作:'核对当前任务范围和剩余工作', 说明:error.message};
+      }
+    }
     process.stdout.write(JSON.stringify(result, null, 2) + '\n');
   } catch (error) { process.stderr.write(error.message + '\n'); process.exitCode = 1; }
   })();

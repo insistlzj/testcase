@@ -1,0 +1,38 @@
+{
+  "原因": "仅用户Q-0014明确的终审通过通知跳转例外；不重置批次、计时或全量分支，不读取历史用例；源设计仍从当前两份MainBasis输入生成。",
+  "旧MainBasisSHA256": "23fd1db417e4010469862caac0fe1cd70e541ad35ee76d791968600f776f46a4",
+  "新MainBasisSHA256": "034f0c45de53d2abdb577db9542512182cd3987c69b7c15b926c8913590b85a2",
+  "受影响来源": [
+    {
+      "旧来源": {
+        "标识": "763c0139b85e1dcbd0d479bf1b9d88237b5ea020743945b89b6edfede6dcb401",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-ban-login-priority-261028-001/context-checkpoint.json"
+      },
+      "新来源": {
+        "标识": "d7cb85acc96553819a3b31877655f30a7081965ea482dc9f52a3e2469a278afa",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-approved-notice-route-261028-001/context-checkpoint.json"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "796e7f7026fcc0414eefd3648ef64f65a4cf737d942bbc594cb63948649af261",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 917,
+        "原文": "1. 系统推送示例和举报人结果只读不跳转；入退会通知进入对应公会申请记录，主播警告直播中进入本场直播间，关播和关闭权限进入主播中心。通知不作为身份或权限的最终判断。"
+      },
+      "新来源": {
+        "标识": "c8b757cde49ed85cdde1c362d21369e28e3492efd1288a4fe2e6f1b227d67c9e",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 917,
+        "原文": "1. 系统推送示例和举报人结果只读不跳转；入退会通知进入对应公会申请记录（入会申请平台审核通过除外，该通知进入对应公会详情），主播警告直播中进入本场直播间，关播和关闭权限进入主播中心。通知不作为身份或权限的最终判断。（2026-10-28 用户确认Q-0014，明确入会终审通过通知的跳转例外。）"
+      }
+    }
+  ],
+  "未变化分支数": 7952,
+  "源场景提取": "从新MainBasis重新读取当前用户批注段，不由候选反填",
+  "其他两端": "未修改，原版本保留；将来续办须按新基线核对"
+}

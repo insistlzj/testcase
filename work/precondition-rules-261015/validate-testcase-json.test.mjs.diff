@@ -1,0 +1,18 @@
+--- scripts/validate-testcase-json.test.mjs before
++++ scripts/validate-testcase-json.test.mjs after
+@@ -171,3 +171,15 @@
+   b.预期结果=['昵称保存为“ Nadia ”'];
+   assert.ok(validateTestcaseRecords({测试用例:[a,b],需求待确认:[]},rules).问题.some(issue=>issue.includes('预期结果冲突')));
+ });
++
++
++test('计算原始值可放测试数据备注，来源编号不能冒充计算样本', async () => {
++  const language = await loadTestcaseLanguageRules();
++  const item = {...validCase, 用例描述:'验证收益记录的汇总金额', 验证用例子项:'两笔收益相加',
++    前置条件:['主播已登录并有收益记录查看权限'], 操作步骤:['查看收益汇总'],
++    预期结果:['收益合计结果=30金币'], 备注:['规则：BR-TEST-001','测试数据：所选范围只有两笔成功收益，分别为10金币和20金币']};
++  assert.equal(validateTestcaseRecords({测试用例:[item],需求待确认:[]},language).状态,'通过');
++  for (const notes of [['规则：BR-TEST-001','来源：说明第10节、第20行'], ['规则：BR-TEST-001','测试数据：见公共数据']]) {
++    assert(validateTestcaseRecords({测试用例:[{...item,备注:notes}],需求待确认:[]},language).问题.some(s=>s.includes('缺少具体测试数据')));
++  }
++});

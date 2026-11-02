@@ -98,7 +98,8 @@
         background: var(--g7);
         color: var(--g1);
       }
-      .step.rejected .dot {
+      .step.rejected .dot,
+      .step.invalid .dot {
         background: var(--danger);
         color: var(--g7);
       }
@@ -371,6 +372,15 @@
             ["成为主播", "", "status", ""],
           ],
         },
+        guildInvalid: {
+          notice: "申请公会已停用，本次申请已失效。请重新选择公会申请。",
+          steps: [
+            ["申请加入", window.LUMA_MOCK.guildMemberships.pending.guild, "done", ""],
+            ["公会审核", "申请公会已停用", "action invalid", "重新申请", "2026-08-10 11:20"],
+            ["平台审核", "", "status", ""],
+            ["成为主播", "", "status", ""],
+          ],
+        },
         permissionPending: {
           notice: "公会审核已通过，平台正在审核主播认证资料。",
           steps: [
@@ -386,6 +396,15 @@
             ["申请加入", window.LUMA_MOCK.guildMemberships.joined.guild, "done", ""],
             ["公会审核", "", "done", "", window.LUMA_MOCK.guildMemberships.joined.joinedAt],
             ["平台审核", "", "action rejected", "重新申请", "2026-07-15 11:20"],
+            ["成为主播", "", "status", ""],
+          ],
+        },
+        platformInvalid: {
+          notice: "申请公会已停用，本次申请已失效。请重新选择公会申请。",
+          steps: [
+            ["申请加入", window.LUMA_MOCK.guildMemberships.joined.guild, "done", ""],
+            ["公会审核", "", "done", "", window.LUMA_MOCK.guildMemberships.joined.joinedAt],
+            ["平台审核", "申请公会已停用", "action invalid", "重新申请", "2026-08-04 10:30"],
             ["成为主播", "", "status", ""],
           ],
         },
@@ -411,7 +430,7 @@
         documentType: "KTP",
       };
       function applicationDetails() {
-        const membership = current === "guildPending"
+        const membership = ["guildPending", "guildInvalid"].includes(current)
           ? window.LUMA_MOCK.guildMemberships.pending
           : current === "guildRejected"
             ? window.LUMA_MOCK.guildMemberships.rejected
@@ -427,13 +446,13 @@
         steps.innerHTML = state.steps
           .map(
             (item, index) =>
-              `<article class="step ${item[2]}"><i class="dot">${item[2].includes("done") ? "✓" : item[2].includes("rejected") ? "!" : index + 1}</i><div class="step-copy"><b>${item[0]}</b>${item[1] ? `<span>${item[1]}</span>` : ""}${item[4] ? `<time class="review-time">${item[2].includes("rejected") ? "驳回时间" : "通过时间"} ${LUMA_FORMAT.dateTime(item[4])}</time>` : ""}${index === 0 && current !== "guild" ? applicationDetails() : ""}</div>${item[2].includes("action") ? `<button class="step-action" type="button" data-action="${index}">${item[3]}</button>` : item[3] ? `<em class="step-status">${item[3]}</em>` : ""}</article>`,
+              `<article class="step ${item[2]}"><i class="dot">${item[2].includes("done") ? "✓" : item[2].includes("rejected") || item[2].includes("invalid") ? "!" : index + 1}</i><div class="step-copy"><b>${item[0]}</b>${item[1] ? `<span>${item[1]}</span>` : ""}${item[4] ? `<time class="review-time">${item[2].includes("invalid") ? "失效时间" : item[2].includes("rejected") ? "驳回时间" : "通过时间"} ${LUMA_FORMAT.dateTime(item[4])}</time>` : ""}${index === 0 && current !== "guild" ? applicationDetails() : ""}</div>${item[2].includes("action") ? `<button class="step-action" type="button" data-action="${index}">${item[3]}</button>` : item[3] ? `<em class="step-status">${item[3]}</em>` : ""}</article>`,
           )
           .join("");
         steps.querySelectorAll("[data-action]").forEach(
           (button) =>
             (button.onclick = () => {
-              if (current === "guild" || current === "guildRejected")
+              if (["guild", "guildRejected", "guildInvalid", "platformInvalid"].includes(current))
                 location.href = "../guild/guild-management.html";
               else if (current === "platformRejected")
                 Luma.toast("进入认证资料修改");
@@ -487,9 +506,11 @@
           公会审核中: () => render("guildPending"),
           公会通过: () => render("permissionPending"),
           公会驳回: () => render("guildRejected"),
+          公会已失效: () => render("guildInvalid"),
           平台审核中: () => render("permissionPending"),
           平台通过: () => render("host"),
           平台驳回: () => render("platformRejected"),
+          平台已失效: () => render("platformInvalid"),
           成为主播: () => render("host"),
         },
       });

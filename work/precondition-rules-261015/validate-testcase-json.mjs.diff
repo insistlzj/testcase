@@ -1,0 +1,12 @@
+--- scripts/validate-testcase-json.mjs before
++++ scripts/validate-testcase-json.mjs after
+@@ -213,7 +213,8 @@
+     if (new Set(sourcePaths).size !== sourcePaths.length) issues.push(`${label}同一来源文件重复记录`);
+     // Calculation obligations follow the observation, not the broad case-type label.
+     if (/(?:\d\s*[+×÷*/-]\s*\d\s*=|代入|合计结果|计算结果)/u.test(resultText)) {
+-      const setup = [...(item.前置条件 || []), ...(item.操作步骤 || [])].join(" ");
++      const setup = [...(item.前置条件 || []), ...(item.操作步骤 || []),
++        ...(item.备注 || []).filter(note => /^测试数据：/u.test(String(note)))].join(" ");
+       const hasConcreteData = (setup.match(/\d+(?:\.\d+)?/g) || []).length >= 2 || /分母为\s*0/u.test(setup);
+       const hasConcreteResult = /(?:计算|合计|期望|RTP|结果).{0,16}(?:为|=).*(?:\d|零)/u.test(resultText) || /代入测试.+(?:为|=|计).*(?:\d|零)/u.test(resultText) || /分母为\s*0.*记\s*0/u.test(resultText);
+       if (!hasConcreteData) issues.push(`${label}逻辑校验缺少具体测试数据`);

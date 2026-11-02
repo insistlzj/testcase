@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {verifyMainBasis} from '../../scripts/mainbasis.mjs';
+import {fingerprint,requirementBranchHash,sealCoverageBranches} from '../../scripts/requirement-traceability.mjs';
+const family='work/liveshow-full-261010-001',task=`${family}/admin`,script=`${family}/link-settlement-error-copy-obligation.mjs`,read=async p=>JSON.parse(await fs.readFile(p)),save=async(p,v)=>fs.writeFile(p,JSON.stringify(v,null,2)+'\n');
+await verifyMainBasis(process.cwd(),'liveshow-proto');
+const [rules,c,v,u,m]=await Promise.all(['source-rule-extraction.json','independent-source-contracts.json','requirement-coverage.json','requirement-units.json','generation-input-manifest.json'].map(n=>read(`${task}/${n}`))),rid='BR-DBCA22A8D48923',r=rules.规则.find(r=>r.规则标识===rid),p=c.场景契约.find(p=>p.验证子项==='分成失败错误文本可完整复制'&&!p.尚缺内容.length),records=[];
+assert.equal(r.条款,'校验失败 -> 在弹窗内显示“上传失败，存在 N 个主播ID无法查询”和可复制的纯文本错误数据');assert(p&&p.规则标识.includes('BR-19618A185259F7'));assert(p.用例契约.操作步骤.includes('复制选中的错误数据文本'));
+if(!p.规则标识.includes(rid))p.规则标识.push(rid);for(const e of r.来源)if(!p.来源.some(x=>fingerprint(x)===fingerprint(e)))p.来源.push(e);
+for(const e of r.来源){const unit=u.find(u=>!u.风险&&u.行===Number(e.位置.split(':').at(-1))),row=v.逐项.find(x=>x.来源标识===unit.标识),id=`RB-${fingerprint([unit.标识,rid,p.场景标识,'settlement-copy']).slice(0,16).toUpperCase()}`;if(row.分支基线?.some(b=>b.标识===id))continue;const fragment=r.条款;
+ row.分支基线??=[];row.结果基线??=[];row.分支基线.push({标识:id,来源片段:fragment,执行角色:p.执行角色,目标端:p.目标端,入口:p.入口,用例契约:p.用例契约,尚缺内容:[],源场景标识:p.场景标识,源规则标识:rid});row.分支.push({标识:id,来源片段:fragment,状态:'未覆盖',说明:'失败反馈中的可复制义务关联到本次错误文本实际复制验证'});row.结果基线.push({标识:`RR-${fingerprint(id).slice(0,16).toUpperCase()}`,来源片段:fragment,结果说明:p.用例契约.预期结果[0],分支标识:[id]});row.状态='未覆盖';for(const b of row.分支){b.状态='未覆盖';delete b.用例编号;}row.分支基线复核={说明:'错误文本字段和失败交互中的可复制要求逐原文核对，原占位分支仍保留等待复核',内容SHA256:requirementBranchHash(unit,row)};records.push({源规则:rid,场景:p.场景标识,原文:r.条款,分支:id});
+}
+sealCoverageBranches(u,v);await save(`${task}/independent-source-contracts.json`,c);await save(`${task}/requirement-coverage.json`,v);const report=`${task}/settlement-error-copy-obligation-links.json`,prior=await read(report).catch(()=>({关联:[]}));await save(report,{关联:[...prior.关联,...records]});for(const [path,role]of[[script,'执行工具'],[report,'本次派生产物']])if(!m.输入文件.some(e=>e.路径===path))m.输入文件.push({路径:path,角色:role,内容类型:'当前分成上传错误文本复制义务关联',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await save(`${task}/generation-input-manifest.json`,m);console.log(JSON.stringify({新增复制义务关联:records.length}));

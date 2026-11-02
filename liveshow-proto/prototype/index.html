@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Luma Live · 产品原型</title>
-  <script src="assets/annotation-review-changes.js?v=20260914-start-live-v2"></script>
+  <script src="assets/annotation-review-changes.js?v=20260922-wallet-v2"></script>
   <script src="assets/annotations.js?v=20260909-p014-application-notes-v2"></script>
-  <script src="annotations/user.js?v=20260914-start-live-v2"></script>
+  <script src="annotations/user.js?v=20261013-main-rules"></script>
   <script>window.USER_PROTO_ANNOTATIONS = window.PROTO_ANNOTATIONS;</script>
-  <script src="annotations/guild.js?v=20260911-field-review-v1"></script>
+  <script src="annotations/guild.js?v=20261013-main-rules"></script>
   <script>window.GUILD_PROTO_ANNOTATIONS = window.PROTO_ANNOTATIONS;</script>
-  <script src="annotations/admin.js?v=20260912-level-thresholds-v1"></script>
+  <script src="annotations/admin.js?v=20261013-main-rules"></script>
   <style>
-    :root{--g1:#333333;--g2:#555555;--g3:#7F7F7F;--g4:#AAAAAA;--g5:#D7D7D7;--g6:#F2F2F2;--g7:#FFFFFF;--success:#2E8B57;--danger:#B42318}
+    :root{--g1:#333333;--g2:#555555;--g3:#7F7F7F;--g4:#AAAAAA;--g5:#D7D7D7;--g6:#F2F2F2;--g7:#FFFFFF;--success:#2E8B57;--success-soft:#DFF7E6;--success-ink:#166534;--danger:#B42318}
     *{box-sizing:border-box}
     body{margin:0;background:var(--g6);color:var(--g1);font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:hidden}
     .bar{height:52px;padding:0 16px;background:var(--g7);border-bottom:1px solid var(--g5);display:flex;align-items:center;gap:12px}
@@ -31,12 +31,12 @@
     aside{background:var(--g7);border-right:1px solid var(--g5);padding:14px;overflow:auto}
     .tree-label{color:var(--g4);font-size:12px;margin:10px 0 6px}
     .tree button{display:block;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:6px;color:var(--g2);font:14px inherit;cursor:pointer}
-    .tree button.active{background:var(--g6);color:var(--g1);font-weight:600}
+    .tree button.active{background:var(--success-soft);color:var(--success-ink);font-weight:600}
     .tree button.tree-primary{font-weight:600;color:var(--g1)}
     .tree button.tree-primary:disabled{color:var(--g3);cursor:default}
     .tree .review-group{padding-left:14px;margin-left:10px;border-left:1px solid var(--g6)}
     .tree button.review-view{padding:7px 10px;color:var(--g3);font-size:12px}
-    .tree button.review-view.active{background:var(--g6);color:var(--g1);font-weight:600}
+    .tree button.review-view.active{background:var(--success-soft);color:var(--success-ink);font-weight:600}
     .stage{min-width:0;overflow:auto;display:grid;place-items:center;padding:20px}
     .frame-wrap{position:relative;flex:none}
     iframe{position:absolute;left:0;top:0;border:1px solid var(--g5);background:var(--g6);transform-origin:top left}
@@ -112,6 +112,7 @@
       { file: 'invite-friends.html', title: '邀请好友', type: 'mobile' },
       { file: 'message-center.html', title: '消息', type: 'mobile' },
       { file: 'system-notifications.html', title: '系统通知', type: 'mobile' },
+      { file: 'live-notifications.html', title: '开播提醒', type: 'mobile' },
       { file: 'profile.html', title: '我的', type: 'mobile' },
       { file: 'customer-service.html', title: '联系客服', type: 'mobile' },
       { file: 'my-following.html', title: '我的关注', type: 'mobile' },
@@ -145,6 +146,8 @@
       { file: 'fan-contribution-ranking.html', title: '贡献榜', type: 'mobile' },
       { file: 'host-center.html', title: '主播中心', type: 'mobile' },
       { file: 'moderator-management.html', title: '房管管理', type: 'mobile' },
+      { file: 'moderator-search.html', title: '搜索', type: 'mobile' },
+      { file: 'moderator-search-results.html', title: '搜索结果', type: 'mobile' },
       { file: 'host-guild-notifications.html', title: '公会通知', type: 'mobile' },
       { file: 'host-center-pending.html', title: '申请成为主播', type: 'mobile' },
       { file: 'start-live-settings.html', title: '开播设置', type: 'mobile' },
@@ -153,11 +156,14 @@
       { file: 'fan-club-settings.html', title: '粉丝团设置', type: 'mobile' },
       { file: 'live-data.html', title: '直播数据', type: 'mobile' },
       { file: 'live-records.html', title: '直播记录', type: 'mobile' },
-      { file: 'income-sharing.html', title: '分成记录', type: 'mobile' },
+      { file: 'live-session-detail.html', title: '直播场次详情', type: 'mobile' },
       { file: 'recharge.html', title: '余额充值', type: 'mobile' },
       { file: 'balance-detail.html', title: '余额明细', type: 'mobile' },
       { file: 'order-income-detail.html', title: '充值订单详情', type: 'mobile' },
       { file: 'order-expense-detail.html', title: '支出订单详情', type: 'mobile' },
+      { file: 'reward-detail.html', title: '奖励详情', type: 'mobile' },
+      { file: 'ticket-order-detail.html', title: '门票订单详情', type: 'mobile' },
+      { file: 'prop-order-detail.html', title: '道具订单详情', type: 'mobile' },
       { file: 'auth-login-register.html', title: '登录与注册', type: 'mobile' },
       { file: 'auth-profile-completion.html', title: '资料补全', type: 'mobile' },
       { file: 'auth-phone-login.html', title: '手机号登录', type: 'mobile' },
@@ -197,8 +203,6 @@
       { file: 'guild-all-violations.html', title: '违规记录', type: 'mobile' },
       { file: 'guild-income.html', title: '公会业绩', type: 'mobile' },
       { file: 'guild-income-day-detail.html', title: '每日', type: 'mobile' },
-      { file: 'guild-share-ledger.html', title: '主播分成记录', type: 'mobile' },
-      { file: 'guild-share-income.html', title: '公会分成记录', type: 'mobile' },
       { file: 'guild-violation-host-select.html', title: '选择主播（多选）', type: 'mobile' },
       { file: 'guild-host-detail.html', title: '主播主页', type: 'mobile' },
       { file: 'guild-join-review-detail.html', title: '入会申请详情', type: 'mobile' },
@@ -209,7 +213,7 @@
       { title: '主播管理', pageFiles: ['guild-join-review.html', 'guild-join-review-detail.html', 'guild-leave-review.html', 'guild-leave-review-detail.html', 'guild-member-list.html', 'guild-host-list.html', 'guild-host-summary.html', 'guild-host-detail.html'] },
       { title: '运营工具', pageFiles: ['guild-messages.html', 'guild-message-compose.html', 'guild-host-select.html', 'guild-message-detail.html', 'guild-operation-accounts.html', 'guild-operation-account-compose.html', 'guild-operation-account-detail.html', 'guild-operation-gift-records.html', 'guild-operation-account-select.html'] },
       { title: '公会管理', pageFiles: ['guild-profile.html', 'guild-settings.html', 'guild-password.html'] },
-      { title: '数据与收益', pageFiles: ['guild-income.html', 'guild-income-day-detail.html', 'guild-host-data.html', 'guild-live-gift-detail.html', 'guild-all-violations.html', 'guild-share-ledger.html', 'guild-share-income.html', 'guild-violation-host-select.html'] }
+      { title: '数据与收益', pageFiles: ['guild-income.html', 'guild-income-day-detail.html', 'guild-host-data.html', 'guild-live-gift-detail.html', 'guild-all-violations.html', 'guild-violation-host-select.html'] }
     ];
     const adminPages = [
       { file: 'admin-dashboard.html', title: '工作台', type: 'desktop' },
@@ -221,9 +225,6 @@
       { file: 'admin-host-review-detail.html', title: '审核详情', type: 'desktop' },
       { file: 'admin-live-management.html', title: '直播场次', type: 'desktop' },
       { file: 'admin-live-detail.html', title: '直播详情', type: 'desktop' },
-      { file: 'admin-inspection-schedule.html', title: '巡房排班', type: 'desktop' },
-      { file: 'admin-inspection-schedule-create.html', title: '新建排班', type: 'desktop' },
-      { file: 'admin-inspection-schedule-detail.html', title: '排班详情', type: 'desktop' },
       { file: 'admin-content-audit.html', title: '内容审核', type: 'desktop' },
       { file: 'admin-content-audit-detail.html', title: '内容审核详情', type: 'desktop' },
       { file: 'admin-account-violation.html', title: '账号违规', type: 'desktop' },
@@ -258,7 +259,7 @@
       { file: 'admin-placement-config.html', title: '展位配置', type: 'desktop' },
         { file: 'admin-placement-detail.html', title: '展示素材编辑', type: 'desktop' },
       { file: 'admin-push-management.html', title: '推送管理', type: 'desktop' },
-      { file: 'admin-push-detail.html', title: '推送编辑', type: 'desktop' },
+      { file: 'admin-push-detail.html', title: '推送详情', type: 'desktop' },
       { file: 'admin-recharge-package.html', title: '充值套餐', type: 'desktop' },
       { file: 'admin-recharge-package-detail.html', title: '充值套餐编辑', type: 'desktop' },
       { file: 'admin-task-config.html', title: '任务配置', type: 'desktop' },
@@ -302,7 +303,7 @@
     const adminPageGroups = [
       { title: '工作台', pageFiles: ['admin-dashboard.html'], allFiles: ['admin-dashboard.html'] },
       { title: '用户管理', pageFiles: ['admin-user-list.html'], allFiles: ['admin-user-list.html', 'admin-user-detail.html'] },
-      { title: '主播管理', pageFiles: ['admin-host-review.html', 'admin-host-list.html', 'admin-live-management.html', 'admin-inspection-schedule.html', 'admin-content-audit.html'], allFiles: ['admin-host-review.html', 'admin-host-review-detail.html', 'admin-host-list.html', 'admin-host-detail.html', 'admin-live-management.html', 'admin-live-detail.html', 'admin-inspection-schedule.html', 'admin-inspection-schedule-create.html', 'admin-inspection-schedule-detail.html', 'admin-content-audit.html', 'admin-content-audit-detail.html'] },
+      { title: '主播管理', pageFiles: ['admin-host-review.html', 'admin-host-list.html', 'admin-live-management.html', 'admin-content-audit.html'], allFiles: ['admin-host-review.html', 'admin-host-review-detail.html', 'admin-host-list.html', 'admin-host-detail.html', 'admin-live-management.html', 'admin-live-detail.html', 'admin-content-audit.html', 'admin-content-audit-detail.html'] },
       { title: '举报处理', pageFiles: ['admin-account-violation.html', 'admin-report-handling.html', 'admin-violation-types.html'], allFiles: ['admin-account-violation.html', 'admin-report-handling.html', 'admin-report-detail.html', 'admin-violation-types.html', 'admin-violation-type-detail.html'] },
       { title: '公会管理', pageFiles: ['admin-guild-list.html'], allFiles: ['admin-guild-list.html', 'admin-guild-detail.html'] },
       { title: '礼物道具', pageFiles: ['admin-gift-list.html', 'admin-custom-gift.html', 'admin-lucky-gift-config.html', 'admin-prop-list.html', 'admin-gift-send-count-rules.html'], allFiles: ['admin-gift-list.html', 'admin-gift-detail.html', 'admin-custom-gift.html', 'admin-lucky-gift-config.html', 'admin-lucky-gift-detail.html', 'admin-prop-list.html', 'admin-prop-detail.html', 'admin-gift-send-count-rules.html', 'admin-gift-send-count-rule-detail.html'] },
@@ -341,8 +342,6 @@
       'admin-host-detail.html': 'admin-host-list.html',
       'admin-host-review-detail.html': 'admin-host-review.html',
       'admin-live-detail.html': 'admin-live-management.html',
-      'admin-inspection-schedule-create.html': 'admin-inspection-schedule.html',
-      'admin-inspection-schedule-detail.html': 'admin-inspection-schedule.html',
       'admin-content-audit-detail.html': 'admin-content-audit.html',
       'admin-operation-account-detail.html': 'admin-operation-accounts.html',
       'admin-system-account-detail.html': 'admin-system-account.html',
@@ -372,11 +371,11 @@
     const baseUserPageOrder = [
       'live-plaza.html', 'host-ranking.html', 'contribution-ranking.html', 'search.html', 'search-results.html', 'live-room.html', 'live-room-report.html', 'live-room-user-report.html', 'live-room-host.html', 'live-room-host-password.html', 'live-room-cohost-active.html', 'live-end-viewer.html', 'live-end-host.html',
       'welfare-center.html', 'invite-friends.html', 'message-center.html', 'direct-message.html', 'fan-group-chat.html', 'group-manage-member.html',
-      'group-manage-owner.html', 'profile.html', 'customer-service.html', 'my-following.html', 'my-decoration.html', 'my-fan-clubs.html', 'fan-contribution-ranking.html', 'host-center.html', 'moderator-management.html', 'host-guild-notifications.html', 'host-center-pending.html',
-      'start-live-settings.html', 'fan-list.html', 'fan-club.html', 'fan-club-settings.html', 'live-data.html', 'live-records.html', 'income-sharing.html',
+      'group-manage-owner.html', 'profile.html', 'customer-service.html', 'my-following.html', 'my-decoration.html', 'my-fan-clubs.html', 'fan-contribution-ranking.html', 'host-center.html', 'moderator-management.html', 'moderator-search.html', 'moderator-search-results.html', 'host-guild-notifications.html', 'host-center-pending.html',
+      'start-live-settings.html', 'fan-list.html', 'fan-club.html', 'fan-club-settings.html', 'live-data.html', 'live-records.html',
       'recharge.html', 'balance-detail.html', 'order-income-detail.html', 'order-expense-detail.html', 'chat-settings.html',
       'user-home.html', 'host-home.html', 'host-gift-gallery.html', 'friend-list.html', 'interaction-notifications.html', 'blacklist-management.html', 'guild-management.html', 'guild-application-form.html',
-      'guild-application-records.html', 'guild-detail.html', 'guild-leave-application.html', 'system-notifications.html'
+      'guild-application-records.html', 'guild-detail.html', 'guild-leave-application.html', 'system-notifications.html', 'live-notifications.html', 'live-session-detail.html'
     ];
     const userPageOrder = ['auth-login-register.html', 'auth-profile-completion.html', 'auth-phone-login.html', 'auth-country-select.html', 'auth-email-login.html', ...baseUserPageOrder.slice(0, 12), 'profile-edit.html', 'settings.html', 'account-password-set.html', 'account-password-change.html', 'account-password-reset.html', ...baseUserPageOrder.slice(12)].flatMap((file) => file === 'welfare-center.html' ? [file, 'all-tasks.html'] : file === 'friend-list.html' ? [file, 'follower-list.html'] : [file]);
     const userPageCodes = {
@@ -415,7 +414,10 @@
       ,'host-center-pending.html': 'P014-1'
       ,'fan-list.html': 'P014-2'
       ,'host-center.html': 'P027'
+      ,'live-session-detail.html': 'P034-2'
       ,'moderator-management.html': 'P027-1'
+      ,'moderator-search.html': 'P027-1-1'
+      ,'moderator-search-results.html': 'P027-1-2'
       ,'host-guild-notifications.html': 'P027-2'
       ,'fan-club.html': 'P026'
       ,'fan-club-settings.html': 'P026-1'
@@ -449,6 +451,7 @@
   "live-end-host.html": "user/live/live-end-host.html",
   "message-center.html": "user/social/message-center.html",
   "system-notifications.html": "user/social/system-notifications.html",
+  "live-notifications.html": "user/social/live-notifications.html",
   "direct-message.html": "user/social/direct-message.html",
   "fan-group-chat.html": "user/social/fan-group-chat.html",
   "group-manage-member.html": "user/social/group-manage-member.html",
@@ -479,6 +482,8 @@
   "guild-leave-application.html": "user/guild/guild-leave-application.html",
   "host-center.html": "user/host/host-center.html",
   "moderator-management.html": "user/host/moderator-management.html",
+  "moderator-search.html": "user/host/moderator-search.html",
+  "moderator-search-results.html": "user/host/moderator-search-results.html",
   "host-guild-notifications.html": "user/host/host-guild-notifications.html",
   "host-center-pending.html": "user/host/host-center-pending.html",
   "start-live-settings.html": "user/host/start-live-settings.html",
@@ -487,11 +492,14 @@
   "fan-club-settings.html": "user/host/fan-club-settings.html",
   "live-data.html": "user/host/live-data.html",
   "live-records.html": "user/host/live-records.html",
-  "income-sharing.html": "user/host/income-sharing.html",
+  "live-session-detail.html": "user/host/live-session-detail.html",
   "recharge.html": "user/wallet/recharge.html",
   "balance-detail.html": "user/wallet/balance-detail.html",
   "order-income-detail.html": "user/wallet/order-income-detail.html",
   "order-expense-detail.html": "user/wallet/order-expense-detail.html",
+  "reward-detail.html": "user/wallet/reward-detail.html",
+  "ticket-order-detail.html": "user/wallet/ticket-order-detail.html",
+  "prop-order-detail.html": "user/wallet/prop-order-detail.html",
   "guild-home.html": "guild/home/guild-home.html",
   "guild-notifications.html": "guild/home/guild-notifications.html",
   "guild-notification-detail.html": "guild/home/guild-notification-detail.html",
@@ -517,8 +525,6 @@
   "guild-switch.html": "guild/auth/guild-switch.html",
   "guild-income.html": "guild/data/guild-income.html",
   "guild-income-day-detail.html": "guild/data/guild-income-day-detail.html",
-  "guild-share-ledger.html": "guild/data/guild-share-ledger.html",
-  "guild-share-income.html": "guild/data/guild-share-income.html",
   "guild-host-detail.html": "guild/people/guild-host-detail.html",
   "guild-host-summary.html": "guild/data/guild-host-summary.html",
   "guild-host-data.html": "guild/data/guild-host-data.html",
@@ -534,9 +540,6 @@
   "admin-host-review-detail.html": "admin/host/admin-host-review-detail.html",
   "admin-live-management.html": "admin/host/admin-live-management.html",
   "admin-live-detail.html": "admin/host/admin-live-detail.html",
-  "admin-inspection-schedule.html": "admin/host/admin-inspection-schedule.html",
-  "admin-inspection-schedule-create.html": "admin/host/admin-inspection-schedule-create.html",
-  "admin-inspection-schedule-detail.html": "admin/host/admin-inspection-schedule-detail.html",
   "admin-guild-list.html": "admin/guild/admin-guild-list.html",
   "admin-guild-detail.html": "admin/guild/admin-guild-detail.html",
   "admin-gift-list.html": "admin/gifts/admin-gift-list.html",
@@ -642,6 +645,7 @@
     const panelScopedStateFiles = new Set(['live-room.html', 'live-room-host.html', 'live-room-host-password.html', 'live-room-cohost-active.html']);
     const liveReviewViews = {
       'live-room.html': [
+        { id: 'cohost-active', title: '视图-连麦中', selectors: ['[data-cohost-toggle]'] },
         { id: 'gift', file: 'views/live-room/gift.html', title: '视图-礼物', selectors: ['#gift'] },
         { id: 'gift:recharge', file: 'views/live-room/gift-recharge.html', title: '视图-充值', selectors: ['#gift', '[data-recharge]'] },
         { id: 'fan-club:not-joined', file: 'views/live-room/fan-club-not-joined.html', title: '视图-粉丝团-未加入', state: { group: '粉丝团状态', name: '未加入' }, selectors: ['.fan-club-entry'] },
@@ -675,6 +679,7 @@
         { id: 'contribution:rank', file: 'views/live-room/contribution-rank.html', title: '视图-本场贡献-贡献榜', selectors: ['.quick button:first-child', '[data-session-tab="contribution"]'] },
         { id: 'contribution:gifts', file: 'views/live-room/contribution-gifts.html', title: '视图-本场贡献-收到礼物', selectors: ['.quick button:first-child', '[data-session-tab="gifts"]'] },
         { id: 'more-actions', file: 'views/live-room/more-actions.html', title: '视图-更多功能（用户）', selectors: ['.more-actions'] },
+        { id: 'share-recipient', file: 'views/live-room/share-recipient.html', title: '视图-转发直播间', selectors: ['.more-actions', '[data-share-room]'] },
         {
           id: 'host-profile',
           file: 'views/live-room/host-profile.html',
@@ -708,6 +713,8 @@
           ]
         },
         { id: 'cohost-invite-notice', file: 'views/live-room-host/cohost-invite-notice.html', title: '视图-收到连麦邀请', state: { group: '连麦邀请提示', name: '收到连麦邀请' } },
+        { id: 'moderation-warning', title: '视图-警告', state: { group: '举报处置通知', name: '警告' }, selectors: ['#moderationNotice'] },
+        { id: 'moderation-force-close', title: '视图-强制关播', previewFile: 'live-end-host.html', previewQuery: '?moderation=force-close', selectors: ['#moderationNotice'] },
         { id: 'share-recipient', file: 'views/live-room-host/share-recipient.html', title: '视图-选择分享对象', selectors: ['#moreActions', '[data-host-setting="share"]'] },
         { id: 'more-actions', file: 'views/live-room-host/more-actions.html', title: '视图-更多功能', selectors: ['#moreActions'] },
         { id: 'end-confirm', file: 'views/live-room-host/end-confirm.html', title: '视图-结束直播确认', selectors: ['#exit'] }
@@ -725,7 +732,8 @@
     const guildReviewViews = {
       'guild-join-review.html': [
         { id: 'rejected', title: '视图-入会申请-已驳回', selectors: ['[data-tab="rejected"]'] },
-        { id: 'approved', title: '视图-入会申请-已通过', selectors: ['[data-tab="approved"]'] }
+        { id: 'approved', title: '视图-入会申请-已通过', selectors: ['[data-tab="approved"]'] },
+        { id: 'invalid', title: '视图-入会申请-已失效', selectors: ['[data-tab="invalid"]'] }
       ],
       'guild-join-review-detail.html': [
         { id: 'approve-confirm', title: '视图-提交平台终审确认', selectors: ['[data-result="approved"]'] },
@@ -733,7 +741,8 @@
         { id: 'material', title: '视图-认证材料预览', selectors: ['[data-material]'] }
       ],
       'guild-leave-review.html': [
-        { id: 'processed', title: '视图-退会申请-已处理', selectors: ['[data-tab="processed"]'] }
+        { id: 'processed', title: '视图-退会申请-已处理', selectors: ['[data-tab="processed"]'] },
+        { id: 'invalid', title: '视图-退会申请-已失效', selectors: ['[data-tab="invalid"]'] }
       ],
       'guild-leave-review-detail.html': [
         { id: 'reject-reason', title: '视图-驳回原因', selectors: ['[data-result="rejected"]'] }
@@ -797,8 +806,10 @@
         { id: 'state:页面状态:入会申请中', title: '视图-入会申请中', state: { group: '页面状态', name: '入会申请中' } },
         { id: 'state:页面状态:已加入', title: '视图-已加入', state: { group: '页面状态', name: '已加入' } },
         { id: 'state:页面状态:入会已驳回', title: '视图-入会已驳回', state: { group: '页面状态', name: '入会已驳回' } },
+        { id: 'state:页面状态:入会已失效', title: '视图-入会已失效', state: { group: '页面状态', name: '入会已失效' } },
         { id: 'state:页面状态:退会申请中', title: '视图-退会申请中', state: { group: '页面状态', name: '退会申请中' } },
         { id: 'state:页面状态:退会已驳回', title: '视图-退会已驳回', state: { group: '页面状态', name: '退会已驳回' } },
+        { id: 'state:页面状态:退会已失效', title: '视图-退会已失效', state: { group: '页面状态', name: '退会已失效' } },
         { id: 'state:页面状态:已退出', title: '视图-已退出', state: { group: '页面状态', name: '已退出' } }
       ],
       'fan-group-chat.html': [
@@ -808,9 +819,15 @@
         { id: 'state:直播房间:直播中', title: '视图-直播房间-直播中', state: { group: '直播房间', name: '直播中' } }
       ],
       'direct-message.html': [
-        { id: 'state:消息发送:正常', title: '视图-正常', state: { group: '消息发送', name: '正常' } },
-        { id: 'state:消息发送:发送失败', title: '视图-发送失败', state: { group: '消息发送', name: '发送失败' } },
-        { id: 'state:消息发送:拉黑关系', title: '视图-拉黑关系', state: { group: '消息发送', name: '拉黑关系' } }
+        { id: 'state:关系状态:从未成为好友', title: '视图-从未成为好友', state: { group: '关系状态', name: '从未成为好友' } },
+        { id: 'state:关系状态:好友', title: '视图-好友', state: { group: '关系状态', name: '好友' } },
+        { id: 'state:关系状态:好友申请中', title: '视图-好友申请中', state: { group: '关系状态', name: '好友申请中' } },
+        { id: 'state:关系状态:已删除好友', title: '视图-已删除好友', state: { group: '关系状态', name: '已删除好友' } },
+        { id: 'state:关系状态:被删除好友', title: '视图-被删除好友', state: { group: '关系状态', name: '被删除好友' } },
+        { id: 'state:关系状态:重新成为好友-删除方', title: '视图-重新成为好友-删除方', state: { group: '关系状态', name: '重新成为好友-删除方' } },
+        { id: 'state:关系状态:重新成为好友-被删除方', title: '视图-重新成为好友-被删除方', state: { group: '关系状态', name: '重新成为好友-被删除方' } },
+        { id: 'state:关系状态:拉黑关系', title: '视图-拉黑关系', state: { group: '关系状态', name: '拉黑关系' } },
+        { id: 'state:发送结果:发送失败', title: '视图-发送失败', state: { group: '发送结果', name: '发送失败' } }
       ],
       'host-center.html': [
         { id: 'state:直播权限:直播权限关闭', title: '视图-直播权限关闭', state: { group: '直播权限', name: '直播权限关闭' } },
@@ -820,8 +837,10 @@
       'host-center-pending.html': [
         { id: 'state:开通状态:公会审核中', title: '视图-公会审核中', state: { group: '开通状态', name: '公会审核中' } },
         { id: 'state:开通状态:公会驳回', title: '视图-公会驳回', state: { group: '开通状态', name: '公会驳回' } },
+        { id: 'state:开通状态:公会已失效', title: '视图-公会已失效', state: { group: '开通状态', name: '公会已失效' } },
         { id: 'state:开通状态:直播权限审核中', title: '视图-直播权限审核中', state: { group: '开通状态', name: '直播权限审核中' } },
-        { id: 'state:开通状态:平台驳回', title: '视图-平台驳回', state: { group: '开通状态', name: '平台驳回' } }
+        { id: 'state:开通状态:平台驳回', title: '视图-平台驳回', state: { group: '开通状态', name: '平台驳回' } },
+        { id: 'state:开通状态:平台已失效', title: '视图-平台已失效', state: { group: '开通状态', name: '平台已失效' } }
       ],
       'auth-login-register.html': [
         { id: 'deletion-cooling', file: 'views/auth-login-register/deletion-cooling.html', title: '视图-注销冷静期', state: { group: '登录结果', name: '注销冷静期' } }
@@ -840,20 +859,38 @@
         { id: 'state:页面状态:已领取', file: 'views/welfare-center/claimed.html', title: '视图-充值福利-已领取', state: { group: '页面状态', name: '已领取' } }
       ],
       'invite-friends.html': [
-        { id: 'state:页面状态:邀请好友选项', file: 'views/invite-friends/share-options.html', title: '视图-邀请好友-选项', state: { group: '页面状态', name: '邀请好友选项' } }
+        { id: 'state:页面状态:邀请好友选项', file: 'views/invite-friends/share-options.html', title: '视图-邀请好友-选项', state: { group: '页面状态', name: '邀请好友选项' } },
+        { id: 'state:页面状态:邀请海报', file: 'views/invite-friends/poster-preview.html', title: '视图-邀请海报', state: { group: '页面状态', name: '邀请海报' } }
       ],
       'message-center.html': [
-        { id: 'state:消息:粉丝团', file: 'views/message-center/fan-group.html', title: '视图-粉丝团群聊', state: { group: '消息', name: '粉丝团' } }
+        { id: 'state:消息:粉丝团', file: 'views/message-center/fan-group.html', title: '视图-粉丝团群聊', state: { group: '消息', name: '粉丝团' } },
+        { id: 'state:消息:好友申请中', title: '视图-好友申请中', state: { group: '消息', name: '好友申请中' } },
+        { id: 'state:消息:已删除好友', title: '视图-已删除好友', state: { group: '消息', name: '已删除好友' } },
+        { id: 'state:消息:被删除好友', title: '视图-被删除好友', state: { group: '消息', name: '被删除好友' } },
+        { id: 'state:消息:重新成为好友-删除方', title: '视图-重新成为好友-删除方', state: { group: '消息', name: '重新成为好友-删除方' } },
+        { id: 'state:消息:重新成为好友-被删除方', title: '视图-重新成为好友-被删除方', state: { group: '消息', name: '重新成为好友-被删除方' } }
       ],
       'fan-club.html': [
         { id: 'state:粉丝团管理:单人禁言确认', file: 'views/fan-club/member-mute-confirm.html', title: '视图-单人禁言确认', state: { group: '粉丝团管理', name: '单人禁言确认' } }
       ],
       'user-home.html': [
+        { id: 'state:好友关系:从未成为好友', title: '视图-从未成为好友', state: { group: '好友关系', name: '从未成为好友' } },
         { id: 'state:好友关系:好友', file: 'views/user-home/friend.html', title: '视图-好友', state: { group: '好友关系', name: '好友' } },
+        { id: 'state:好友关系:好友申请中', title: '视图-好友申请中', state: { group: '好友关系', name: '好友申请中' } },
+        { id: 'state:好友关系:已删除好友', title: '视图-已删除好友', state: { group: '好友关系', name: '已删除好友' } },
+        { id: 'state:好友关系:被删除好友', title: '视图-被删除好友', state: { group: '好友关系', name: '被删除好友' } },
+        { id: 'state:好友关系:重新成为好友', title: '视图-重新成为好友', state: { group: '好友关系', name: '重新成为好友' } },
         { id: 'user-home:block-confirm', file: 'views/user-home/block-confirm.html', title: '视图-拉黑确认', selectors: ['[data-more]', '[data-block]'] },
         { id: 'state:好友关系:黑名单', file: 'views/user-home/blocked.html', title: '视图-拉黑', state: { group: '好友关系', name: '黑名单' } }
       ],
       'host-home.html': [
+        { id: 'state:好友关系:从未成为好友', title: '视图-从未成为好友', state: { group: '好友关系', name: '从未成为好友' } },
+        { id: 'state:好友关系:好友', title: '视图-好友', state: { group: '好友关系', name: '好友' } },
+        { id: 'state:好友关系:好友申请中', title: '视图-好友申请中', state: { group: '好友关系', name: '好友申请中' } },
+        { id: 'state:好友关系:已删除好友', title: '视图-已删除好友', state: { group: '好友关系', name: '已删除好友' } },
+        { id: 'state:好友关系:被删除好友', title: '视图-被删除好友', state: { group: '好友关系', name: '被删除好友' } },
+        { id: 'state:好友关系:重新成为好友', title: '视图-重新成为好友', state: { group: '好友关系', name: '重新成为好友' } },
+        { id: 'state:好友关系:黑名单', title: '视图-拉黑', state: { group: '好友关系', name: '黑名单' } },
         { id: 'host-home:block-confirm', file: 'views/host-home/block-confirm.html', title: '视图-拉黑确认', selectors: ['[data-more]', '[data-block]'] }
       ],
       'chat-settings.html': [
@@ -942,15 +979,17 @@
       const selectedFile = treeFile(page.file);
       let selectedButton = null;
       tree.querySelectorAll('[data-file]').forEach((button) => {
-        const selected = button.dataset.file === selectedFile;
+        const selected = button.dataset.file === selectedFile && (!button.dataset.url || button.dataset.url === currentUrl);
         button.classList.toggle('active', selected);
         button.setAttribute('aria-current', selected ? 'page' : 'false');
         if (selected) selectedButton = button;
       });
       if (!selectedButton) return;
+      const path = [];
       for (let parent = selectedButton.parentElement; parent && parent !== tree; parent = parent.parentElement) {
-        if (parent.style.display === 'none') parent.previousElementSibling?.click();
+        if (parent.dataset.folderKey) path.unshift(parent);
       }
+      path.forEach((children) => setFolder(children.previousElementSibling, children, true));
       selectedButton.scrollIntoView({ block: 'nearest' });
     }
 
@@ -1038,9 +1077,29 @@
       return typeof value === 'boolean' ? value : fallback;
     }
 
-    function rememberFolder(key, expanded) {
-      viewerPreferences.folders[key] = expanded;
+    function setFolder(folder, children, expanded) {
+      if (expanded) {
+        for (const sibling of children.parentElement.children) {
+          if (sibling !== children && sibling.dataset.folderKey && sibling.style.display !== 'none') {
+            setFolder(sibling.previousElementSibling, sibling, false);
+          }
+        }
+      } else {
+        children.querySelectorAll('[data-folder-key]').forEach((branch) => {
+          if (branch.style.display !== 'none') setFolder(branch.previousElementSibling, branch, false);
+        });
+      }
+      children.style.display = expanded ? 'block' : 'none';
+      folder.textContent = `${expanded ? '▾' : '▸'}  ${folder.dataset.folderLabel}`;
+      viewerPreferences.folders[children.dataset.folderKey] = expanded;
       saveViewerPreferences();
+    }
+
+    function bindFolder(folder, children, key, label) {
+      folder.dataset.folderLabel = label;
+      children.dataset.folderKey = key;
+      folder.onclick = () => setFolder(folder, children, children.style.display === 'none');
+      folder.textContent = `${children.style.display === 'none' ? '▸' : '▾'}  ${label}`;
     }
 
     function noteForm() {
@@ -1238,6 +1297,16 @@
 
     function openReviewView(page, view) {
       pendingReviewView = { ...view, pageFile: page.file };
+      if (view.previewFile) {
+        const previewPage = pages.find((item) => item.file === view.previewFile);
+        if (previewPage) {
+          currentUrl = pageUrl(previewPage, view.previewQuery || '');
+          frame.src = currentUrl;
+          openPage.href = currentUrl;
+          rememberPage(currentUrl);
+          return;
+        }
+      }
       load(page, pageUrl(page), false, view.file);
     }
 
@@ -1246,9 +1315,13 @@
       button.type = 'button';
       button.className = 'review-view';
       button.dataset.reviewId = `${page.file}:${view.id || `view:${view.title}`}`;
-      button.textContent = view.title;
+      button.textContent = reviewDisplayTitle(view.title);
       button.onclick = () => openReviewView(page, view);
       box.append(button);
+    }
+
+    function reviewDisplayTitle(title) {
+      return String(title).replace(/^视图[-：]\s*/, '');
     }
 
     function addReviewBranch(box, page, view) {
@@ -1330,7 +1403,7 @@
           subTitle.type = 'button';
           subTitle.className = 'tree-primary';
           subTitle.disabled = true;
-          subTitle.textContent = view.title;
+          subTitle.textContent = reviewDisplayTitle(view.title);
           subGroup.append(subTitle);
           view.children.forEach((child) => addReviewButton(subGroup, page, child));
           group.append(subGroup);
@@ -1378,13 +1451,14 @@
       "host-guild-notifications.html",
       "host-home.html",
       "host-ranking.html",
-      "income-sharing.html",
       "interaction-notifications.html",
+      "live-notifications.html",
       "invite-friends.html",
       "live-data.html",
       "live-end-viewer.html",
       "live-plaza.html",
       "live-records.html",
+      "live-session-detail.html",
       "message-center.html",
       "moderator-management.html",
       "my-decoration.html",
@@ -1405,7 +1479,7 @@
       "welfare-center.html"
 ]);
     // 2026-09-11 公会 APP 批注校对。
-    ["guild-switch.html","guild-home.html","guild-notifications.html","guild-notification-detail.html","guild-join-review.html","guild-leave-review.html","guild-join-review-detail.html","guild-leave-review-detail.html","guild-member-list.html","guild-host-list.html","guild-host-summary.html","guild-host-detail.html","guild-messages.html","guild-message-compose.html","guild-host-select.html","guild-message-detail.html","guild-operation-accounts.html","guild-operation-account-compose.html","guild-operation-account-detail.html","guild-operation-gift-records.html","guild-operation-account-select.html","guild-settings.html","guild-host-data.html","guild-live-gift-detail.html","guild-all-violations.html","guild-income.html","guild-income-day-detail.html","guild-share-ledger.html","guild-share-income.html","guild-violation-host-select.html"].forEach(file => updatedReviewPages.add(file));
+    ["guild-switch.html","guild-home.html","guild-notifications.html","guild-notification-detail.html","guild-join-review.html","guild-leave-review.html","guild-join-review-detail.html","guild-leave-review-detail.html","guild-member-list.html","guild-host-list.html","guild-host-summary.html","guild-host-detail.html","guild-messages.html","guild-message-compose.html","guild-host-select.html","guild-message-detail.html","guild-operation-accounts.html","guild-operation-account-compose.html","guild-operation-account-detail.html","guild-operation-gift-records.html","guild-operation-account-select.html","guild-settings.html","guild-host-data.html","guild-live-gift-detail.html","guild-all-violations.html","guild-income.html","guild-income-day-detail.html","guild-violation-host-select.html"].forEach(file => updatedReviewPages.add(file));
     const treePageTitle = (page) => `${updatedReviewPages.has(page.file) ? "🟢 " : ""}${page.title}`;
 
     function addFolder(label, folderPages, expanded) {
@@ -1414,8 +1488,7 @@
       children.style.paddingLeft = '14px';
       children.style.display = folderExpanded(label, expanded) ? 'block' : 'none';
       folder.style.cssText = 'font-weight:600;color:var(--g1);padding-left:10px';
-      const updateLabel = () => { folder.textContent = `${children.style.display === 'none' ? '▸' : '▾'}  ${label}`; };
-      folder.onclick = () => { children.style.display = children.style.display === 'none' ? 'block' : 'none'; rememberFolder(label, children.style.display !== 'none'); updateLabel(); };
+      bindFolder(folder, children, label, label);
       folderPages.forEach((page) => {
         const button = document.createElement('button');
         button.dataset.file = page.file;
@@ -1423,7 +1496,6 @@
         button.onclick = () => load(page);
         children.appendChild(button);
       });
-      updateLabel();
       tree.append(folder, children);
     }
 
@@ -1433,26 +1505,26 @@
       children.style.paddingLeft = '14px';
       children.style.display = folderExpanded('用户 APP', expanded) ? 'block' : 'none';
       folder.className = 'tree-primary';
-      const updateFolder = () => { folder.textContent = (children.style.display === 'none' ? '▸' : '▾') + '  用户 APP'; };
-      folder.onclick = () => { children.style.display = children.style.display === 'none' ? 'block' : 'none'; rememberFolder('用户 APP', children.style.display !== 'none'); updateFolder(); };
+      bindFolder(folder, children, '用户 APP', '用户 APP');
       const groups = [
         ['系统入口', ['auth-login-register.html', 'auth-profile-completion.html', 'auth-phone-login.html', 'auth-country-select.html', 'auth-email-login.html']],
         ['首页与福利', ['live-plaza.html', 'host-ranking.html', 'contribution-ranking.html', 'search.html', 'search-results.html', 'welfare-center.html', 'all-tasks.html', 'invite-friends.html']],
         ['直播', ['live-room.html', 'live-room-user-report.html', 'live-room-host.html', 'live-room-host-password.html', 'live-room-cohost-active.html', 'live-end-viewer.html', 'live-end-host.html']],
-        ['消息与社交', ['message-center.html', 'system-notifications.html', 'direct-message.html', 'fan-group-chat.html', 'group-manage-member.html', 'group-manage-owner.html', 'chat-settings.html', 'friend-list.html', 'follower-list.html', 'interaction-notifications.html', 'user-home.html', 'host-home.html', 'live-room-report.html', 'host-gift-gallery.html']],
+        ['消息与社交', ['message-center.html', 'system-notifications.html', 'live-notifications.html', 'direct-message.html', 'fan-group-chat.html', 'group-manage-member.html', 'group-manage-owner.html', 'chat-settings.html', 'friend-list.html', 'follower-list.html', 'interaction-notifications.html', 'user-home.html', 'host-home.html', 'live-room-report.html', 'host-gift-gallery.html']],
         ['我的', ['profile.html', 'profile-edit.html', 'customer-service.html', 'my-following.html', 'my-decoration.html', 'settings.html', 'account-password-set.html', 'account-password-change.html', 'account-password-reset.html', 'blacklist-management.html', 'my-fan-clubs.html', 'fan-contribution-ranking.html', 'host-center-pending.html']],
         ['公会关系', ['guild-management.html', 'guild-application-form.html', 'guild-application-records.html', 'guild-detail.html', 'guild-leave-application.html']],
-        ['主播中心', ['host-center.html', 'moderator-management.html', 'host-guild-notifications.html', 'start-live-settings.html', 'fan-list.html', 'fan-club.html', 'fan-club-settings.html', 'live-data.html', 'live-records.html', 'income-sharing.html']],
-        ['钱包与账单', ['recharge.html', 'balance-detail.html', 'order-income-detail.html', 'order-expense-detail.html']]
+        ['主播中心', ['host-center.html', 'moderator-management.html', 'host-guild-notifications.html', 'start-live-settings.html', 'fan-list.html', 'fan-club.html', 'fan-club-settings.html', 'live-data.html', 'live-records.html', 'live-session-detail.html']],
+        ['钱包与账单', ['recharge.html', 'balance-detail.html']]
       ];
-      const appendPage = (box, file) => {
+      const appendPage = (box, file, child = false) => {
         const page = userPages.find((item) => item.file === file);
         if (!page) return;
         const button = document.createElement('button');
         button.dataset.file = page.file;
         const index = baseUserPageOrder.filter((file) => file !== 'live-room-report.html').indexOf(page.file);
         const code = userPageCodes[page.file] || ('P' + String(index + 1 - (index > 10 ? 1 : 0)).padStart(3, '0'));
-        button.textContent = treePageTitle(page) + ' · ' + code;
+        button.textContent = child ? page.title : treePageTitle(page) + ' · ' + code;
+        if (child) button.className = 'review-view';
         button.onclick = () => load(page);
         box.appendChild(button);
         if (reviewFiles.has(file)) {
@@ -1461,6 +1533,39 @@
           reviewTreeTargets.set(file, review);
           renderReviewTree(file);
           box.appendChild(review);
+        }
+        if (file === 'moderator-management.html') {
+          const subpages = document.createElement('div');
+          subpages.className = 'review-group';
+          ['moderator-search.html', 'moderator-search-results.html'].forEach((subpage) => appendPage(subpages, subpage, true));
+          box.appendChild(subpages);
+        }
+        if (file === 'balance-detail.html') {
+          const subpages = document.createElement('div');
+          subpages.className = 'review-group';
+          [
+            ['赠送普通礼物', 'order-expense-detail.html', '?type=regularGift'],
+            ['购买门票', 'ticket-order-detail.html'],
+            ['充值退款', 'order-income-detail.html', '?type=rechargeRefund'],
+            ['赠送幸运礼物', 'order-expense-detail.html', '?type=luckyGift'],
+            ['赠送定制礼物', 'order-expense-detail.html', '?type=customGift'],
+            ['购买道具', 'prop-order-detail.html'],
+            ['金币充值', 'order-income-detail.html'],
+            ['幸运礼物返奖', 'order-expense-detail.html', '?type=luckyReward'],
+            ['任务奖励', 'reward-detail.html'],
+            ['邀请奖励', 'reward-detail.html', '?type=inviteReward']
+          ].forEach(([label, detailFile, query = '']) => {
+            const detailPage = userPages.find((item) => item.file === detailFile);
+            const detailUrl = pageUrl(detailPage, query);
+            const detailButton = document.createElement('button');
+            detailButton.className = 'review-view';
+            detailButton.dataset.file = detailFile;
+            detailButton.dataset.url = detailUrl;
+            detailButton.textContent = label;
+            detailButton.onclick = () => load(detailPage, detailUrl);
+            subpages.appendChild(detailButton);
+          });
+          box.appendChild(subpages);
         }
       };
       groups.forEach(([label, files]) => {
@@ -1471,14 +1576,11 @@
         groupChildren.style.borderLeft = '1px solid var(--g6)';
         groupChildren.style.marginLeft = '10px';
         groupChildren.style.display = folderExpanded(groupKey, label === '首页与福利') ? 'block' : 'none';
-        const updateGroup = () => { groupButton.textContent = (groupChildren.style.display === 'none' ? '▸' : '▾') + '  ' + label; };
         groupButton.className = 'tree-primary';
-        groupButton.onclick = () => { groupChildren.style.display = groupChildren.style.display === 'none' ? 'block' : 'none'; rememberFolder(groupKey, groupChildren.style.display !== 'none'); updateGroup(); };
+        bindFolder(groupButton, groupChildren, groupKey, label);
         files.forEach((file) => appendPage(groupChildren, file));
-        updateGroup();
         children.append(groupButton, groupChildren);
       });
-      updateFolder();
       tree.append(folder, children);
     }
 
@@ -1488,8 +1590,7 @@
       children.style.paddingLeft = '14px';
       children.style.display = (expanded || folderExpanded('管理后台', false)) ? 'block' : 'none';
       folder.className = 'tree-primary';
-      const updateFolder = () => { folder.textContent = `${children.style.display === 'none' ? '▸' : '▾'}  管理后台`; };
-      folder.onclick = () => { children.style.display = children.style.display === 'none' ? 'block' : 'none'; rememberFolder('管理后台', children.style.display !== 'none'); updateFolder(); };
+      bindFolder(folder, children, '管理后台', '管理后台');
       adminPageGroups.forEach((group) => {
         const groupButton = document.createElement('button');
         const groupChildren = document.createElement('div');
@@ -1499,8 +1600,7 @@
         const groupKey = `管理后台/${group.title}`;
         groupChildren.style.display = (groupExpanded || folderExpanded(groupKey, false)) ? 'block' : 'none';
         if (group.pageFiles.length) {
-          const updateGroup = () => { groupButton.textContent = `${groupChildren.style.display === 'none' ? '▸' : '▾'}  ${group.title}`; };
-          groupButton.onclick = () => { groupChildren.style.display = groupChildren.style.display === 'none' ? 'block' : 'none'; rememberFolder(groupKey, groupChildren.style.display !== 'none'); updateGroup(); };
+          bindFolder(groupButton, groupChildren, groupKey, group.title);
           group.pageFiles.forEach((file) => {
             const page = adminPages.find((item) => item.file === file);
             const button = document.createElement('button');
@@ -1516,14 +1616,12 @@
               renderReviewTree(file);
             }
           });
-          updateGroup();
         } else {
           groupButton.textContent = group.title;
           groupButton.disabled = true;
         }
         children.append(groupButton, groupChildren);
       });
-      updateFolder();
       tree.append(folder, children);
     }
 
@@ -1533,8 +1631,7 @@
       children.style.paddingLeft = '14px';
       children.style.display = (expanded || folderExpanded('公会 APP', false)) ? 'block' : 'none';
       folder.className = 'tree-primary';
-      const updateFolder = () => { folder.textContent = `${children.style.display === 'none' ? '▸' : '▾'}  公会 APP`; };
-      folder.onclick = () => { children.style.display = children.style.display === 'none' ? 'block' : 'none'; rememberFolder('公会 APP', children.style.display !== 'none'); updateFolder(); };
+      bindFolder(folder, children, '公会 APP', '公会 APP');
       const guildTreeFiles = guildPageGroups.flatMap((group) => group.pageFiles);
       const appendPage = (box, page) => {
         if (!page) return;
@@ -1559,13 +1656,10 @@
         groupButton.className = 'tree-primary';
         groupChildren.style.paddingLeft = '14px';
         groupChildren.style.display = (groupExpanded || folderExpanded(groupKey, false)) ? 'block' : 'none';
-        const updateGroup = () => { groupButton.textContent = `${groupChildren.style.display === 'none' ? '▸' : '▾'}  ${group.title}`; };
-        groupButton.onclick = () => { groupChildren.style.display = groupChildren.style.display === 'none' ? 'block' : 'none'; rememberFolder(groupKey, groupChildren.style.display !== 'none'); updateGroup(); };
+        bindFolder(groupButton, groupChildren, groupKey, group.title);
         group.pageFiles.forEach((file) => appendPage(groupChildren, guildPages.find((page) => page.file === file)));
-        updateGroup();
         children.append(groupButton, groupChildren);
       });
-      updateFolder();
       tree.append(folder, children);
     }
 

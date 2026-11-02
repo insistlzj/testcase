@@ -87,34 +87,30 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="nav">
-        <a href="recharge.html" aria-label="返回">‹</a>余额明细
+        <a href="recharge.html" aria-label="返回" onclick="Luma.goBack('recharge.html'); return false">‹</a>余额明细
       </div>
       <section id="records"></section>
     </main>
     <div class="homebar"><i></i></div>
     <script>
-      const icons = {
-        recharge: "↑",
-        rechargeRefund: "↩",
-        gift: "◇",
-        giftRefund: "↩",
-        ticket: "◉",
-      };
-      const labels = {
-        recharge: "充值",
-        rechargeRefund: "充值退款",
-        gift: "礼物打赏",
-        giftRefund: "礼物退款",
-        ticket: "购买门票",
-      };
+      const icons = { recharge: "↑", taskReward: "★", inviteReward: "＋", luckyReward: "✦", regularGift: "◇", customGift: "♢", luckyGift: "✹", ticket: "◉", prop: "◆", rechargeRefund: "↩" };
+      const labels = { recharge: "金币充值", taskReward: "任务奖励", inviteReward: "邀请奖励", luckyReward: "幸运礼物返奖", regularGift: "赠送普通礼物", customGift: "赠送定制礼物", luckyGift: "赠送幸运礼物", ticket: "购买门票", prop: "购买道具", rechargeRefund: "充值退款" };
       const orderPages = {
         recharge: "order-income-detail.html",
-        rechargeRefund: "order-expense-detail.html",
-        gift: "order-expense-detail.html",
-        giftRefund: "order-expense-detail.html",
-        ticket: "order-expense-detail.html",
+        taskReward: "reward-detail.html",
+        inviteReward: "reward-detail.html?type=inviteReward",
+        luckyReward: "order-expense-detail.html?type=luckyReward",
+        regularGift: "order-expense-detail.html?type=regularGift",
+        customGift: "order-expense-detail.html?type=customGift",
+        luckyGift: "order-expense-detail.html?type=luckyGift",
+        ticket: "ticket-order-detail.html",
+        prop: "prop-order-detail.html",
+        rechargeRefund: "order-income-detail.html?type=rechargeRefund",
       };
-      records.innerHTML = window.LUMA_MOCK.balanceRecords
+      records.innerHTML = [...window.LUMA_MOCK.balanceRecords].sort((a, b) => {
+        const direction = Number(a.amount.startsWith("+") ) - Number(b.amount.startsWith("+"));
+        return direction || `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`);
+      })
         .map(
           (item) =>
             `<article class="record" onclick="location.href='${orderPages[item.type]}'"><i class="record-icon">${icons[item.type]}</i><div class="record-copy"><b>${labels[item.type]}</b></div><div class="amount ${item.amount.startsWith("+") ? "in" : "out"}"><i class="diamond-icon" aria-hidden="true"></i>${item.amount}<small>${LUMA_FORMAT.dateTime(`${item.date} ${item.time}`)}</small></div></article>`,

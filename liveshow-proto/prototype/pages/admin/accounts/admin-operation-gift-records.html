@@ -17,7 +17,7 @@
           <section class="admin-panel admin-filter">
             <div class="admin-filter-grid">
               <div class="admin-field"><label for="guildFilter">所属公会</label><select class="admin-select" id="guildFilter"><option value="">全部公会</option></select></div>
-              <div class="admin-field"><label for="accountFilter">运营账号</label><select class="admin-select" id="accountFilter"><option value="">全部账号</option></select></div>
+              <div class="admin-field"><label for="accountFilter">运营账号</label><input class="admin-input" id="accountFilter" type="search" placeholder="输入运营账号昵称或 ID" /></div>
               <div class="admin-field"><label>赠送时间</label><div class="admin-range admin-date-range"><input class="admin-input" id="startDate" type="date" value="2026-08-01" /><span>至</span><input class="admin-input" id="endDate" type="date" value="2026-08-29" /></div></div>
             </div>
             <div class="admin-filter-actions"><button class="admin-btn secondary" id="resetBtn" type="button">重置</button><button class="admin-btn" id="searchBtn" type="button">查询</button></div>
@@ -37,17 +37,14 @@
       const accountById = (id) => store.accounts.find((account) => account.id === id);
       let visible = [];
       guildFilter.innerHTML += store.guilds.map((guild) => `<option value="${guild.id}">${guild.name}</option>`).join("");
-      function renderAccountOptions() { const selected = accountFilter.value; const accounts = store.accounts.filter((account) => !guildFilter.value || account.guildId === guildFilter.value); accountFilter.innerHTML = '<option value="">全部账号</option>' + accounts.map((account) => `<option value="${account.id}">${account.name} · ${account.account}</option>`).join(""); if (accounts.some((account) => account.id === selected)) accountFilter.value = selected; }
       function render(items) { visible = items; resultCount.textContent = `共 ${items.length} 条`; pagination.classList.toggle("state-hide", !items.length); rows.innerHTML = items.length ? items.map((record) => { const account = accountById(record.accountId); return `<tr><td><b>${account.name}</b><br><span class="admin-muted">${account.account}</span></td><td>${record.giftName}</td><td>${LUMA_FORMAT.dateTime(record.occurredAt)}</td><td>${record.hostName}<br><span class="admin-muted">${record.hostId}</span></td><td class="admin-money">${fmt(record.unitPrice * record.quantity)}</td><td><button class="admin-action" data-detail="${record.id}">详情</button></td></tr>`; }).join("") : '<tr><td colspan="6"><div class="admin-empty"><strong>未找到送礼记录</strong></div></td></tr>'; }
-      function filter() { render(store.giftRecords.filter((record) => { const account = accountById(record.accountId); return account && (!guildFilter.value || account.guildId === guildFilter.value) && (!accountFilter.value || record.accountId === accountFilter.value) && (!startDate.value || record.occurredAt.slice(0, 10) >= startDate.value) && (!endDate.value || record.occurredAt.slice(0, 10) <= endDate.value); }).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))); }
+      function filter() { const keyword = accountFilter.value.trim().toLowerCase(); render(store.giftRecords.filter((record) => { const account = accountById(record.accountId); return account && (!guildFilter.value || account.guildId === guildFilter.value) && (!keyword || account.name.toLowerCase().includes(keyword) || account.id.toLowerCase().includes(keyword)) && (!startDate.value || record.occurredAt.slice(0, 10) >= startDate.value) && (!endDate.value || record.occurredAt.slice(0, 10) <= endDate.value); }).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))); }
       function openDetail(record) { const fields = [["赠送时间", LUMA_FORMAT.dateTime(record.occurredAt)], ["礼物名称", record.giftName], ["消费金币", fmt(record.unitPrice * record.quantity)], ["礼物单价", fmt(record.unitPrice)], ["礼物类型", record.giftType], ["赠送数量", fmt(record.quantity)], ["主播名称", record.hostName], ["主播ID", record.hostId]]; detailGrid.innerHTML = fields.map((field) => `<div class="admin-description-label">${field[0]}</div><div class="admin-description-value">${field[1]}</div>`).join(""); detailOverlay.classList.add("show"); }
-      guildFilter.onchange = () => { renderAccountOptions(); accountFilter.value = ""; };
       searchBtn.onclick = filter;
-      resetBtn.onclick = () => { guildFilter.value = ""; renderAccountOptions(); accountFilter.value = ""; startDate.value = "2026-08-01"; endDate.value = "2026-08-29"; filter(); };
+      resetBtn.onclick = () => { guildFilter.value = ""; accountFilter.value = ""; startDate.value = "2026-08-01"; endDate.value = "2026-08-29"; filter(); };
       rows.onclick = (event) => { const button = event.target.closest("[data-detail]"); if (button) openDetail(visible.find((record) => record.id === button.dataset.detail)); };
       document.addEventListener("click", (event) => { const close = event.target.closest("[data-close]"); if (close) document.getElementById(close.dataset.close).classList.remove("show"); if (event.target.classList.contains("admin-overlay")) event.target.classList.remove("show"); });
-      renderAccountOptions();
-      if (params.get("accountId")) { const account = accountById(params.get("accountId")); if (account) { guildFilter.value = account.guildId; renderAccountOptions(); accountFilter.value = account.id; } }
+      if (params.get("accountId")) { const account = accountById(params.get("accountId")); if (account) { guildFilter.value = account.guildId; accountFilter.value = account.id; } }
       filter();
       window.parent.postMessage({ type: "luma-page", file: "admin-operation-gift-records.html", query: location.search }, "*");
       Luma.registerStates({ "页面状态": { "默认": filter, "送礼详情": () => { if (visible[0]) openDetail(visible[0]); }, "空状态": () => render([]) } });

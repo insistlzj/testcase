@@ -1,0 +1,164 @@
+{
+  "状态": "本轮生成器和规则改进完成；未重生成业务交付",
+  "完成时间": "2026-10-15T07:29:24.129964+00:00",
+  "测试": {
+    "命令": "node --test scripts/*.test.mjs",
+    "通过": 111,
+    "失败": 0,
+    "日志": "all-tests.txt"
+  },
+  "规则日志": "RCL-0081",
+  "日志仅追加": true,
+  "变更文件": [
+    {
+      "路径": "AGENTS.md",
+      "修改前SHA256": "e38df36cf36f068d79840923e4b83bad9ad202f35f17d136693fa62796565726",
+      "修改后SHA256": "646a3696fa5bf45b3685071501c087ba0faf836ceec9b660ec604a3666cfd7b7"
+    },
+    {
+      "路径": "Cem Kaner.txt",
+      "修改前SHA256": "752924c5c9a02235fd527dc19dfc6c69642f345f5839f0381c0b4f10bd907c2a",
+      "修改后SHA256": "9bccc5dde2877578a5302938445e1d458eba654f343eac05349c7529624db24e"
+    },
+    {
+      "路径": "scripts/build-live-discovery.mjs",
+      "修改前SHA256": "d02b119270d78bf423da497ef9e639b5d27bc20023790c21008926f7a506af5c",
+      "修改后SHA256": "5e5694dd6367583f25c3116a303027e443f5bccf98e2421abf5de9212b3f93f5"
+    },
+    {
+      "路径": "scripts/evidence-discovery.test.mjs",
+      "修改前SHA256": "39c50471c34af739b9afc3cf6e4270272bafa03b09896b853d1bcf0f2e44029f",
+      "修改后SHA256": "68a5787694b5bb8b404378d9e28f04c2cad242a2189050b0d457ab95f6a226de"
+    },
+    {
+      "路径": "scripts/execution-preparation.mjs",
+      "修改前SHA256": "a0df66804b9ff42208b6541ec88ccb5b84265796d768dfc4ec608c2ee9e07f3c",
+      "修改后SHA256": "bf05e17d09b1b0408628de00faa182d3f12cd886cc23a612fc791e8dbec30aac"
+    },
+    {
+      "路径": "scripts/execution-preparation.test.mjs",
+      "修改前SHA256": "81296b1cdff47de2822782a7aefcd51010e78adcf49d02d3f014564796746aae",
+      "修改后SHA256": "56a720fdc3d5e4d8969b94fd3dc1efaae67a25c9638f6cbe94e97fbe47ddb49e"
+    },
+    {
+      "路径": "scripts/execution-scenarios.mjs",
+      "修改前SHA256": "38254c2f6770b4eb1a93f6b6716cb2f7e464ca340dec84c337c9d00e22e55349",
+      "修改后SHA256": "7fc0372ec5afea4f758d28281e1893661b7c99a41ab3ba6a2e9aae4e7b3c24ac"
+    },
+    {
+      "路径": "scripts/testcase-design.mjs",
+      "修改前SHA256": "467c1d19834837c669deda6b2d15d63a5c6a01c8a1e18f9c031e4393a8aa359d",
+      "修改后SHA256": "a8ea43610dd0c217f1e14e33e099558ad50809c915d8d91380ba765616e4411e"
+    },
+    {
+      "路径": "scripts/validate-discovery.mjs",
+      "修改前SHA256": "c210f2c4868b474bc34b0ecc0d57fb9ac69d6af424a2ef8d5952c42284f85e85",
+      "修改后SHA256": "bbd955febc4314b2c3ec65ca041a1dfa2ebd4c90ec85f1d85a676e7e60db7903"
+    },
+    {
+      "路径": "scripts/validate-generation-input.mjs",
+      "修改前SHA256": "0da1480169cbfbcf81b0490113f8c90e7d8024bb31c8d440508f2557ecc61ae4",
+      "修改后SHA256": "322ca9bbb1832b1807e20fc84ef4d283467729f6e7c2c59f18320a25213d6445"
+    },
+    {
+      "路径": "scripts/validate-generation-input.test.mjs",
+      "修改前SHA256": "0956dfdfecc41d779eac75923fc5b8c26140e4fd0d495bddfcbee3c08419f3b0",
+      "修改后SHA256": "b70dc32686e2699d88344d7fe566147641206e9b753605b59ead7bbe6d37a545"
+    },
+    {
+      "路径": "scripts/validate-testcase-json.mjs",
+      "修改前SHA256": "76c389ba563d4ecfa0008130d28fbae0ea826147ffa30f08bcb5e92ffe67ac59",
+      "修改后SHA256": "c9deaca94db6721ec7d87570bb730ed94ccc21c537bb37f26ca244be21f3b3ec"
+    },
+    {
+      "路径": "scripts/validate-testcase-json.test.mjs",
+      "修改前SHA256": "97de1fd89a9f9ba7ad1b3b76b374227ec2034cab6333e0f4f61dc9c0ddd10bbd",
+      "修改后SHA256": "fdfc97a0cf48136f32d073888956d9f970ffae374fed0e430bb1996a21fdc897"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/complete-operation-issue-gift-records-and-search.mjs",
+      "修改前SHA256": "aa7e64419a7e84acf33bca5cdadc8ba2294f94deb376bb8efc72ddf8805a8720",
+      "修改后SHA256": "7ab2866e26bc44732eee8f6d08bd031b3e95a12c50bf220742395803bb28e4a5"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/complete-user-live-record-current-fields-and-sums.mjs",
+      "修改前SHA256": "3924adf90a82ea5c03653bb81e6f2a2271bc1ccaf1859d397bc56fd872489000",
+      "修改后SHA256": "689a759f9d17436ad5c1c9a813ddf0e5d0ead6d6d017f828694679073e356dc1"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/current-record-preparation.mjs",
+      "修改前SHA256": "e2ff9d53f4df032596f3c4c0cb629e2399b018fbec7dbf13aca88d98879d10fb",
+      "修改后SHA256": "b1fb2acc3a970e17d5207f58be64d24f91e8cd7ad740a46ef2f3e8d60fb20e3f"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/render-locked-contracts.mjs",
+      "修改前SHA256": "38bfdab20619ca69a6ddf637db295374eab4d25ea73bd8d30d69bc96ac197e8c",
+      "修改后SHA256": "23053bcf70f1eddf3c8d23c1c6bbfb0e82726bc08e4d31185b73a17ef7132a7b"
+    },
+    {
+      "路径": "work/liveshow-full-261010-001/source-contract-publisher.mjs",
+      "修改前SHA256": "d8688f9c199c5f5716812f41c4b6d66ae10e11d7e24413619529adc909bd96f0",
+      "修改后SHA256": "2244f7d80fd5a29c0772249fc7da0f209d2c716610dadf7c09ea7b5c6f893b48"
+    },
+    {
+      "路径": "scripts/execution-inputs.mjs",
+      "修改前SHA256": null,
+      "修改后SHA256": "a52cac6e54c00a845f49c6e9337b6d11ea03ee02328b18f9feead09d4104875a"
+    },
+    {
+      "路径": "scripts/calculation.mjs",
+      "修改前SHA256": null,
+      "修改后SHA256": "3c8d97630d54bd513ce703f95790a0c43c2a8cc98a51d961a34059cc9da0955f"
+    },
+    {
+      "路径": "scripts/preparation-design.mjs",
+      "修改前SHA256": null,
+      "修改后SHA256": "ba7572edc8d566a31d439d61846dfd56ba2c3d0031d0779c18471adcb6be3666"
+    },
+    {
+      "路径": "scripts/validate-preparation-input.mjs",
+      "修改前SHA256": null,
+      "修改后SHA256": "600691e55b2402af334f5889a2118e4eab8841a6f515ed187d8d9bd62f5c0fec"
+    },
+    {
+      "路径": "scripts/generator-quality.test.mjs",
+      "修改前SHA256": null,
+      "修改后SHA256": "975f2b82b6c4e8aa0d368eed6414046edbaacd86e84a65db886b899cdf84b854"
+    },
+    {
+      "路径": "scripts/projects/luma-live/record-preparation.mjs",
+      "修改前SHA256": null,
+      "修改后SHA256": "817c590c7b816f85429a5bc6ce3e675bdbe840c2eae26a8c828fb4cfb53431e6"
+    }
+  ],
+  "现有业务产物核对": [
+    {
+      "端": "user",
+      "工作簿": "outputs/Luma Live-case/用户App-全部模块-261015-002.xlsx",
+      "历史检查哈希一致": true,
+      "工作簿早于本轮开始": true,
+      "业务JSON早于本轮开始": true,
+      "业务JSON当前SHA256": "3bdf10ca83cb8aa177c1f732b75d5e293fd4218111c1a845d2ee6c8c9361c3b2",
+      "业务JSON与历史检查哈希一致": true
+    },
+    {
+      "端": "guild",
+      "工作簿": "outputs/Luma Live-case/公会App-全部模块-261015-002.xlsx",
+      "历史检查哈希一致": true,
+      "工作簿早于本轮开始": true,
+      "业务JSON早于本轮开始": true,
+      "业务JSON当前SHA256": "03e1b0bf0f8900527eab19b0a79ce636711234bfb9408541079b1ed8966f15a9",
+      "业务JSON与历史检查哈希一致": true
+    },
+    {
+      "端": "admin",
+      "工作簿": "outputs/Luma Live-case/管理后台-全部模块-261015-002.xlsx",
+      "历史检查哈希一致": true,
+      "工作簿早于本轮开始": true,
+      "业务JSON早于本轮开始": true,
+      "业务JSON当前SHA256": "63a608cd9baa17ac4245a0be4dfd14add6fcfe918d4504ac66b3f8f644ad8241",
+      "业务JSON与历史检查哈希一致": true
+    }
+  ],
+  "说明": "三端业务JSON及Excel与先前交付记录哈希一致且修改时间早于本轮；本轮未重新给予旧交付新门禁通过结论。"
+}

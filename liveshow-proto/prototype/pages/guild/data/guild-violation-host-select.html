@@ -64,7 +64,7 @@
     <script>
       const hosts = window.LUMA_GUILD_DATA.hosts;
       const params = new URLSearchParams(location.search);
-      const pickerTarget = ["violations", "live", "share"].includes(
+      const pickerTarget = ["violations", "live"].includes(
         params.get("pickerTarget"),
       )
         ? params.get("pickerTarget")
@@ -79,11 +79,6 @@
           file: "guild-host-data.html",
           label: "直播记录",
           param: "hostIds",
-        },
-        share: {
-          file: "guild-share-ledger.html",
-          label: "主播分成",
-          param: "members",
         },
       }[pickerTarget];
       const requestedSelectionValue = params.get("selected") || "";

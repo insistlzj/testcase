@@ -195,7 +195,7 @@
         <button
           class="back"
           type="button"
-          onclick="location.href='guild-management.html'"
+          onclick="Luma.goBack('guild-management.html')"
         >
           ‹</button
         >申请加入公会
@@ -213,7 +213,7 @@
         </div>
         <div class="row">
           <label for="name">姓名 <i class="required">*</i></label
-          ><input id="name" autocomplete="name" placeholder="请输入真实姓名" />
+          ><input id="name" readonly placeholder="上传证件照片后自动识别" />
         </div>
         <div class="row">
           <label for="phone">电话 <i class="required">*</i></label
@@ -290,15 +290,19 @@
           uploadInputs.every((input) => input.files.length)
         );
       }
-      [nameInput, phoneInput].forEach((input) =>
-        input.addEventListener("input", validate),
-      );
+      phoneInput.addEventListener("input", validate);
+      function updateName() {
+        nameInput.value = documentPhotos.every((photo) => photo.files.length)
+          ? "Andi"
+          : "";
+        validate();
+      }
       uploadInputs.forEach((input) =>
         input.addEventListener("change", () => {
           input
             .closest(".upload")
             .classList.toggle("has-file", input.files.length > 0);
-          validate();
+          updateName();
         }),
       );
       document.querySelectorAll('[name="documentType"]').forEach((input) =>
@@ -310,7 +314,7 @@
           document.querySelectorAll("[data-document-label]").forEach((label) => {
             label.textContent = `上传 ${input.value} ${label.dataset.documentLabel}`;
           });
-          validate();
+          updateName();
         }),
       );
       submit.onclick = () => {

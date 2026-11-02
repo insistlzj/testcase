@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {refineContracts} from './refine-source-contracts.mjs';
+import {fingerprint} from '../../scripts/requirement-traceability.mjs';
+import {runGeneratorPreflight,assertGeneratorPreflightCurrent} from '../../scripts/generator-preflight.mjs';
+const check=await runGeneratorPreflight(process.cwd()),base='work/liveshow-regenerate-261015-001',d=base+'/guild',script=base+'/refine-guild-login-equivalence.mjs';
+const source=JSON.parse(await fs.readFile(d+'/independent-source-contracts.json')),pairs=new Map([['SC-9F852F6BF70A51','SC-8C197B5C5503BB'],['SC-55722EDEFE8D76','SC-BD11AB6E55D68F'],['SC-BA91DD451C27EA','SC-BD11AB6E55D68F']]);
+const review='逐条核对当前规则的等价类后统一登录准备：不存在账号的两条来源都从未登录状态正常提交同一不存在账号；已存在账号密码错误的三条来源均使用一个已启用、至少可管理一个启用公会且已独立记录实际账号的C1。Chief123与另一正常账号的不同正确密码不构成新的错误输入边界，均以格式合法的错误密码Wrong123!观察统一错误提示，因此保留全部SC和来源，只合并重复执行。账号停用、公会停用、真实密码边界和页面保持结果不因此合并。未测，未实际创建账号或登录。';
+console.log(await refineContracts('guild',p=>{const target=pairs.get(p.场景标识);if(!target)return;const q=source.场景契约.find(s=>s.场景标识===target);assert(q&&!q.尚缺内容.length);assert.deepEqual(p.用例契约.预期结果,q.用例契约.预期结果);p.等价类准备复核??={原契约:structuredClone(p.用例契约),合并准备来源:target,原因:review};p.用例契约=structuredClone(q.用例契约);p.执行角色=q.执行角色;p.目标端=q.目标端;p.入口=q.入口;p.页面=q.页面;p.优先级=q.优先级;p.优先级依据=q.优先级依据;if(p.字段设计复核)p.字段设计复核.绑定SHA256=fingerprint({来源:p.来源,用例契约:p.用例契约,场景:p.场景,验证子项:p.验证子项});return review;}));
+const mp=d+'/generation-input-manifest.json',m=JSON.parse(await fs.readFile(mp));if(!m.输入文件.some(e=>e.路径===script))m.输入文件.push({路径:script,角色:'执行工具',内容类型:'当前登录等价类的准备归一化与重复执行合并',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await fs.writeFile(mp,JSON.stringify(m,null,2)+'\n');await assertGeneratorPreflightCurrent(process.cwd(),check);

@@ -72,9 +72,6 @@
           <section class="admin-panel admin-profile-panel">
             <div class="admin-section-head">
               <h2>订单信息</h2>
-              <div class="admin-toolbar-actions">
-                <span class="admin-status" id="orderStatus"></span>
-              </div>
             </div>
             <div class="admin-profile-summary">
               <span class="admin-avatar" id="avatar"></span>
@@ -103,44 +100,21 @@
     <script>
       const params = new URLSearchParams(location.search),
         orders = window.LUMA_ADMIN_MOCK.consumptionOrders,
-        sourceOrder =
+        order =
           orders.find((item) => item.orderNo === params.get("id")) || orders[0],
-        order = {
-          ...sourceOrder,
-          refund: sourceOrder.refund ? { ...sourceOrder.refund } : null,
-        },
-        format = window.LUMA_ADMIN_FORMAT,
-        statusText = { paid: "已支付", refunded: "已退款" },
-        statusClass = { paid: "success", refunded: "banned" };
-      function displayStatus() {
-        return order.refund || order.status === "reversed"
-          ? "refunded"
-          : "paid";
-      }
+        format = window.LUMA_ADMIN_FORMAT;
       function renderOrder() {
-        const status = displayStatus();
         avatar.textContent = order.initials;
         Luma.setTip(userName, order.userName, "用户昵称");
         userId.innerHTML = Luma.id(order.userId, "用户ID");
-        orderStatus.className = `admin-status ${statusClass[status]}`;
-        orderStatus.textContent = statusText[status];
         orderInfo.innerHTML = /* HTML */ `<div class="admin-detail-item">
             <span>消费订单号</span><b>${order.orderNo}</b>
-          </div>
-          <div class="admin-detail-item">
-            <span>订单状态</span><b>${statusText[status]}</b>
           </div>
           <div class="admin-detail-item">
             <span>消费类型</span><b>${order.type}</b>
           </div>
           <div class="admin-detail-item">
             <span>消费金币</span><b>${format.coins(order.coins)}</b>
-          </div>
-          <div class="admin-detail-item">
-            <span>消耗本金</span><b>${format.coins(order.paidBaseCoins)}</b>
-          </div>
-          <div class="admin-detail-item">
-            <span>消耗赠金</span><b>${format.coins(order.paidBonusCoins)}</b>
           </div>
           <div class="admin-detail-item">
             <span>商品 ID</span><b>${order.itemId}</b>
@@ -165,22 +139,6 @@
         },
         "*",
       );
-      Luma.registerStates({
-        已支付: () => {
-          Object.assign(order, {
-            ...orders.find(
-              (item) => item.status === "completed" && !item.refund,
-            ),
-            refund: null,
-          });
-          renderOrder();
-        },
-        已退款: () => {
-          const refunded = orders.find((item) => item.refund);
-          Object.assign(order, { ...refunded, refund: { ...refunded.refund } });
-          renderOrder();
-        },
-      });
     </script>
   </body>
 </html>

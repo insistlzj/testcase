@@ -21,6 +21,7 @@
       .top .back {
         top: 12px;
         color: var(--g2);
+        z-index: 1;
       }
       .cover-label {
         position: absolute;
@@ -146,6 +147,20 @@
         gap: 5px;
         color: var(--g3);
         font-size: 11px;
+      }
+      .stats a {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        color: var(--g3);
+        font-size: 11px;
+        text-decoration: none;
+      }
+      .stats a + a, .stats a + span {
+        border-left: 1px solid var(--g6);
       }
       .stats span + span {
         border-left: 1px solid var(--g6);
@@ -334,11 +349,13 @@
         font: 14px inherit;
         cursor: pointer;
       }
-      .block-confirm-card [data-cancel-block] {
+      .block-confirm-card [data-cancel-block],
+      .block-confirm-card [data-cancel-delete] {
         background: var(--g6);
         color: var(--g2);
       }
-      .block-confirm-card [data-confirm-block] {
+      .block-confirm-card [data-confirm-block],
+      .block-confirm-card [data-confirm-delete] {
         background: var(--g1);
         color: var(--g7);
       }
@@ -549,13 +566,13 @@
         <p class="profile-description" id="description"></p>
       </section>
       <section class="stats" aria-label="主播数据">
-        <span><small>粉丝</small><b id="followers"></b></span
-        ><span><small>关注</small><b id="following"></b></span
+        <a id="followersLink" href="follower-list.html?host=sari"><small>粉丝</small><b id="followers"></b></a
+        ><a id="followingLink" href="follower-list.html?host=sari&amp;type=following"><small>关注</small><b id="following"></b></a
         ><span><small>观众</small><b id="viewers"></b></span
         ><span><small>送出</small><b id="sent"></b></span>
       </section>
       <section class="modules">
-        <a class="module" id="fanClubEntry" href="../fan-club/my-fan-clubs.html"
+        <a class="module" id="fanClubEntry" href="#fanClubSheet"
           ><i class="module-icon">♡</i
           ><span class="module-copy"><b id="fanClubName"></b></span
           ><i class="club-level" id="fanClubLevel"></i
@@ -585,9 +602,26 @@
       aria-modal="true"
     ></section>
     <section class="more-sheet state-hide" id="moreSheet" aria-label="更多操作">
-      <button type="button" data-report>举报</button
+      <button type="button" class="state-hide" data-delete-friend>删除好友</button
+      ><button type="button" data-report>举报</button
       ><button type="button" data-block>拉黑</button
       ><button type="button" data-close-more>取消</button>
+    </section>
+    <section
+      class="block-confirm state-hide"
+      id="deleteConfirm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="删除好友确认"
+    >
+      <div class="block-confirm-card">
+        <b>删除好友？</b>
+        <p>解除好友后双方不能发送消息，你的会话和历史聊天记录将删除。</p>
+        <div>
+          <button type="button" data-cancel-delete>取消</button
+          ><button type="button" data-confirm-delete>确认删除</button>
+        </div>
+      </div>
     </section>
     <section
       class="block-confirm state-hide"
@@ -598,7 +632,7 @@
     >
       <div class="block-confirm-card">
         <b id="blockConfirmTitle"></b>
-        <p>拉黑后将解除双方关注、好友和粉丝团关系，并删除会话和聊天记录。</p>
+        <p>拉黑后将解除双方关注及粉丝团关系；好友关系保留，但暂不能私信。</p>
         <div>
           <button type="button" data-cancel-block>取消</button
           ><button type="button" data-confirm-block>确认拉黑</button>
@@ -620,6 +654,8 @@
       const host =
         window.LUMA_MOCK.hostProfiles[hostKey] ||
         window.LUMA_MOCK.hostProfiles.sari;
+      document.querySelector("#followersLink").href = `follower-list.html?host=${encodeURIComponent(host.key)}`;
+      document.querySelector("#followingLink").href = `follower-list.html?host=${encodeURIComponent(host.key)}&type=following`;
       document.querySelector("#avatar").textContent = host.avatar;
       document.querySelector("#name").textContent = host.name;
       document.querySelector("#hostLevel").textContent = host.hostLevel;
@@ -643,13 +679,13 @@
           .join("");
       const fanClubEntry = document.querySelector("#fanClubEntry");
       const fanClubSheet = document.querySelector("#fanClubSheet");
-      let joinedFanClub = window.LUMA_MOCK.myFanClubs.some(
-        (club) => club.id === host.key,
-      );
+      let joinedFanClub = sessionStorage.getItem("luma-demo-joined-club-name") === host.name;
       const setFanClubState = (joined) => {
         joinedFanClub = joined;
         fanClubSheet.classList.add("state-hide");
-        fanClubEntry.href = `../fan-club/fan-contribution-ranking.html?host=${encodeURIComponent(host.key)}`;
+        fanClubEntry.href = joined
+          ? `fan-group-chat.html?club=${encodeURIComponent(host.key)}`
+          : "#fanClubSheet";
       };
       const renderFanClubSheet = () => {
         fanClubSheet.innerHTML = /* HTML */ `<button
@@ -695,12 +731,20 @@
         fanClubSheet.querySelector(".fan-club-sheet-close").onclick = () =>
           fanClubSheet.classList.add("state-hide");
         fanClubSheet.querySelector("[data-join-fan-club]").onclick = () => {
-          joinedFanClub = true;
-          fanClubSheet.classList.add("state-hide");
+          setFanClubState(true);
+          sessionStorage.setItem("luma-demo-joined-club-name", host.name);
+          if (sessionStorage.getItem("luma-demo-left-club-name") === host.name) {
+            sessionStorage.removeItem("luma-demo-left-club-name");
+          }
           Luma.toast(`已加入 ${host.fanClubName}`);
         };
       };
       fanClubEntry.onclick = (event) => {
+        if (isBlacklisted) {
+          event.preventDefault();
+          Luma.toast("拉黑期间不能加入粉丝团");
+          return;
+        }
         if (joinedFanClub) return;
         event.preventDefault();
         renderFanClubSheet();
@@ -711,13 +755,19 @@
       document.querySelector("#giftGalleryEntry").href =
         `host-gift-gallery.html?host=${encodeURIComponent(host.key)}`;
       document.querySelector("#rankingEntry").href =
-        `../fan-club/fan-contribution-ranking.html?host=${encodeURIComponent(host.key)}`;
+        Luma.messageHref(`../fan-club/fan-contribution-ranking.html?host=${encodeURIComponent(host.key)}&from=host-home`);
       const liveEntry = document.querySelector("#liveEntry");
       liveEntry.classList.toggle("state-hide", !host.live);
       liveEntry.onclick = () => {
+        if (isBlacklisted) return Luma.toast("拉黑期间不能进入直播间");
         location.href = `../live/live-room.html?host=${encodeURIComponent(host.key)}`;
       };
       document.querySelector("#back").onclick = () => {
+        const source = new URLSearchParams(location.search).get("from");
+        if (source === "interaction" || source === "live") {
+          location.href = Luma.messageHref(source === "interaction" ? "interaction-notifications.html" : "live-notifications.html");
+          return;
+        }
         const previousPage = document.referrer.includes("/pages/")
           ? document.referrer
           : "";
@@ -725,36 +775,61 @@
           location.href = previousPage;
           return;
         }
-        history.back();
+        if (history.length > 2) history.back();
+        else location.href = "../home/live-plaza.html";
       };
       const moreSheet = document.querySelector("#moreSheet");
       const followButton = document.querySelector("[data-follow]");
       const addFriendButton = document.querySelector("[data-add-friend]");
+      const deleteFriendButton = document.querySelector("[data-delete-friend]");
+      const deleteConfirm = document.querySelector("#deleteConfirm");
       const blacklistNotice = document.querySelector("#blacklistNotice");
       const blockConfirm = document.querySelector("#blockConfirm");
       const profileActionButtons = document.querySelectorAll(
         ".profile-actions button",
       );
+      let relationshipState = "nonfriend";
+      let isBlacklisted = false;
       const setRelationshipState = (relationship) => {
-        const isBlacklisted = relationship === "blacklist";
-        const isFriend = relationship === "friend";
+        if (relationship === "blacklist") isBlacklisted = true;
+        else {
+          relationshipState = relationship;
+          isBlacklisted = false;
+        }
+        const isFriend = relationshipState === "friend" || relationshipState === "reconnected";
+        const isPending = relationshipState === "pending";
         profileActionButtons.forEach((button) =>
           button.classList.toggle("state-hide", isBlacklisted),
         );
         blacklistNotice.classList.toggle("state-hide", !isBlacklisted);
         addFriendButton.classList.toggle(
           "state-hide",
-          isBlacklisted || isFriend,
+          isBlacklisted || isFriend || isPending,
         );
-        if (isBlacklisted) moreSheet.classList.add("state-hide");
+        deleteFriendButton.classList.toggle("state-hide", isBlacklisted || !isFriend);
+        if (isBlacklisted) {
+          followButton.classList.remove("is-following");
+          followButton.querySelector("b").textContent = "+";
+          followButton.querySelector("span").textContent = "关注";
+          setFanClubState(false);
+          if (sessionStorage.getItem("luma-demo-joined-club-name") === host.name) {
+            sessionStorage.removeItem("luma-demo-joined-club-name");
+          }
+          moreSheet.classList.add("state-hide");
+          deleteConfirm.classList.add("state-hide");
+          blockConfirm.classList.add("state-hide");
+        }
       };
-      setRelationshipState(
-        host.isBlacklisted
-          ? "blacklist"
-          : host.isFriend
-            ? "friend"
-            : "nonfriend",
-      );
+      const demoBlocked = sessionStorage.getItem("luma-demo-blocked-name") === host.name;
+      const demoUnblocked = sessionStorage.getItem("luma-demo-last-unblocked-name") === host.name;
+      const demoFriendState = demoBlocked
+        ? sessionStorage.getItem("luma-demo-friend-before-block")
+        : demoUnblocked ? sessionStorage.getItem("luma-demo-friend-state") : null;
+      const demoRelationship = {
+        friend: "friend", deletedByMe: "deletedByMe", deletedByOther: "deletedByOther",
+      }[demoFriendState];
+      setRelationshipState(demoRelationship || (host.isFriend ? "friend" : "nonfriend"));
+      if (host.isBlacklisted || demoBlocked) setRelationshipState("blacklist");
       followButton.onclick = () => {
         const followed = followButton.classList.toggle("is-following");
         followButton.querySelector("b").textContent = followed ? "✓" : "+";
@@ -762,8 +837,22 @@
           ? "已关注"
           : "关注";
       };
-      addFriendButton.onclick = () => Luma.toast("已发送好友申请");
+      addFriendButton.onclick = () => {
+        setRelationshipState("pending");
+        sessionStorage.setItem("luma-demo-friend-state", "pending");
+        Luma.toast("已发送好友申请");
+      };
       document.querySelector("[data-message]").onclick = () => {
+        const state = {
+          nonfriend: "never",
+          friend: "friend",
+          pending: "pending",
+          deletedByMe: "deletedByMe",
+          deletedByOther: "deletedByOther",
+          reconnected: "reconnectedByMe",
+          blacklist: "blocked",
+        }[relationshipState];
+        sessionStorage.setItem("luma-demo-friend-state", state);
         location.href = "direct-message.html";
       };
       document.querySelector("[data-more]").onclick = () =>
@@ -772,7 +861,24 @@
         moreSheet.classList.add("state-hide");
       document.querySelector("[data-report]").onclick = () => {
         moreSheet.classList.add("state-hide");
-        Luma.toast("已提交举报");
+        const query = new URLSearchParams({
+          name: host.name,
+          id: host.id,
+          return: `../social/host-home.html?host=${hostKey}`,
+        });
+        location.href = "../live/live-room-user-report.html?" + query;
+      };
+      deleteFriendButton.onclick = () => {
+        moreSheet.classList.add("state-hide");
+        deleteConfirm.classList.remove("state-hide");
+      };
+      document.querySelector("[data-cancel-delete]").onclick = () =>
+        deleteConfirm.classList.add("state-hide");
+      document.querySelector("[data-confirm-delete]").onclick = () => {
+        deleteConfirm.classList.add("state-hide");
+        sessionStorage.setItem("luma-demo-friend-state", "deletedByMe");
+        setRelationshipState("deletedByMe");
+        Luma.toast("已删除好友");
       };
       document.querySelector("[data-block]").onclick = () => {
         moreSheet.classList.add("state-hide");
@@ -782,17 +888,29 @@
       document.querySelector("[data-cancel-block]").onclick = () =>
         blockConfirm.classList.add("state-hide");
       document.querySelector("[data-confirm-block]").onclick = () => {
+        const previousState = {
+          friend: "friend", reconnected: "friend", deletedByMe: "deletedByMe", deletedByOther: "deletedByOther",
+        }[relationshipState] || "never";
+        sessionStorage.setItem("luma-demo-friend-before-block", previousState);
+        sessionStorage.setItem("luma-demo-friend-state", "blocked");
+        sessionStorage.setItem("luma-demo-blocked-name", host.name);
+        sessionStorage.setItem("luma-demo-left-club-name", host.name);
+        sessionStorage.removeItem("luma-demo-last-unblocked-name");
         setRelationshipState("blacklist");
         Luma.toast(`已拉黑 ${host.name}`);
       };
       Luma.registerStates({
         粉丝团状态: {
-          已加入: () => setFanClubState(true),
           未加入: () => setFanClubState(false),
+          已加入: () => setFanClubState(true),
         },
         好友关系: {
-          非好友: () => setRelationshipState("nonfriend"),
+          从未成为好友: () => setRelationshipState("nonfriend"),
           好友: () => setRelationshipState("friend"),
+          好友申请中: () => setRelationshipState("pending"),
+          已删除好友: () => setRelationshipState("deletedByMe"),
+          被删除好友: () => setRelationshipState("deletedByOther"),
+          重新成为好友: () => setRelationshipState("reconnected"),
           黑名单: () => setRelationshipState("blacklist"),
         },
       });

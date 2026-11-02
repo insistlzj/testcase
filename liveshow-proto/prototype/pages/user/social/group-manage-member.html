@@ -146,7 +146,7 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <div class="nav">
-        <a href="fan-group-chat.html" aria-label="返回">‹</a>群管理
+        <a id="backLink" href="fan-group-chat.html" aria-label="返回" onclick="Luma.goBack(this.href); return false">‹</a>群管理
       </div>
       <section class="notice">
         <b>群公告</b>
@@ -176,6 +176,9 @@
       </div>
     </section>
     <script>
+      const clubKey = new URLSearchParams(location.search).get("club") || "sari";
+      document.querySelector("#backLink").href = Luma.messageHref(`fan-group-chat.html?club=${encodeURIComponent(clubKey)}`);
+      if (clubKey !== "sari") document.querySelector(".notice p").textContent = `欢迎加入 ${LUMA_MOCK.hostProfiles[clubKey]?.fanClubName || "粉丝团"}，一起参与直播互动。`;
       const dnd = document.querySelector("#dnd"),
         exitGroup = document.querySelector("#exitGroup"),
         modal = document.querySelector("#modal"),

@@ -113,8 +113,8 @@
           minutes = value % 60;
         return `${hours ? `${hours}h ` : ""}${minutes}m`;
       };
-      const money = (value) =>
-        `<span class="statistics-recharge-money" style="color:${window.LUMA_ADMIN_TOKENS.success};font-weight:700">${F.money(value)}</span>`;
+      const money = (value, format = F.money) =>
+        `<span class="statistics-recharge-money" style="color:${window.LUMA_ADMIN_TOKENS.success};font-weight:700">${format(value)}</span>`;
       function render(items) {
         visible = items;
         pagination.classList.toggle("state-hide", !items.length);
@@ -130,7 +130,7 @@
                     <td>${F.integer(item.rechargeUsers)}</td>
                     <td>${F.integer(item.newRechargeUsers)}</td>
                     <td>${money(item.newRechargeAmount)}</td>
-                    <td>${money(item.newUserArpu)}</td>
+                    <td>${money(item.newRechargeUsers ? item.newRechargeAmount / item.newRechargeUsers : 0, R.formatArpu)}</td>
                     <td>${F.integer(item.liveHosts)}</td>
                     <td>${F.integer(item.effectiveHosts)}</td>
                     <td>${duration(item.medianLiveMinutes)}</td>

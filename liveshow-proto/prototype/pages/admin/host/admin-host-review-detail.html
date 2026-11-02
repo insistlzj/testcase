@@ -31,6 +31,17 @@
       .review-base-info .admin-detail-item b {
         min-width: 0;
       }
+      .admin-audit-help {
+        border: 1px solid var(--admin-border);
+        background: var(--admin-surface);
+        color: var(--admin-muted);
+      }
+      .admin-hover-tip.admin-audit-help::after {
+        border: 1px solid var(--admin-border);
+        background: var(--admin-surface);
+        color: var(--admin-ink);
+        box-shadow: var(--admin-shadow-sm);
+      }
     </style>
   </head>
   <body>
@@ -51,8 +62,6 @@
             ><a class="admin-nav-sub" href="admin-host-list.html">主播列表</a
             ><a class="admin-nav-sub" href="admin-live-management.html"
               >直播场次</a
-            ><a class="admin-nav-sub" href="admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="../content/admin-content-audit.html"
               >内容审核</a
             ><a
@@ -175,7 +184,14 @@
                 >
               </div>
               <div class="admin-form-row admin-audit-form-row">
-                <label for="permissionLock">公会管理权限</label
+                <label for="permissionLock">公会管理权限<span
+                    class="admin-hover-tip admin-info-icon admin-audit-help"
+                    tabindex="0"
+                    role="img"
+                    aria-label="开启后，公会可开启或关闭该主播的直播权限；直播权限关闭时不可开启。"
+                    data-admin-tip="开启后，公会可开启或关闭该主播的直播权限；直播权限关闭时不可开启。"
+                    >?</span
+                  ></label
                 ><label class="admin-switch-control"
                   ><span class="admin-switch"
                     ><input id="permissionLock" type="checkbox" checked /><span
@@ -218,6 +234,7 @@
         pending: "待审核",
         approved: "已通过",
         rejected: "已驳回",
+        invalid: "已失效",
       };
       const avatarEl = document.querySelector("#avatar"),
         nameEl = document.querySelector("#name"),
@@ -252,7 +269,7 @@
             : "";
         const button = document.querySelector("#auditBtn");
         if (button) button.onclick = openAudit;
-        baseInfoEl.innerHTML = `<div class="admin-detail-item"><span>申请单号</span><b>${review.applicationNo}</b></div><div class="admin-detail-item"><span>所属公会</span><b>${review.guild}</b></div><div class="admin-detail-item"><span>提交时间</span><b>${review.submittedAt}</b></div>`;
+        baseInfoEl.innerHTML = `<div class="admin-detail-item"><span>申请单号</span><b>${review.applicationNo}</b></div><div class="admin-detail-item"><span>所属公会</span><b>${review.guild}</b></div><div class="admin-detail-item"><span>提交时间</span><b>${review.submittedAt}</b></div>${review.status === "invalid" ? `<div class="admin-detail-item"><span>失效原因</span><b>${review.invalidReason}</b></div><div class="admin-detail-item"><span>失效时间</span><b>${review.invalidAt}</b></div>` : ""}`;
       }
       function renderTab(tab) {
         document
@@ -341,6 +358,8 @@
         approvePermissionsWrapEl.classList.toggle("state-hide", !approved);
         rejectReasonWrapEl.classList.toggle("state-hide", !rejected);
         rejectReasonEl.required = rejected;
+        if (!livePermissionEl.checked) permissionLockEl.checked = false;
+        permissionLockEl.disabled = !livePermissionEl.checked;
         livePermissionTextEl.textContent = livePermissionEl.checked
           ? "开启"
           : "关闭";
@@ -350,6 +369,7 @@
         if (!rejected) rejectReasonEl.value = "";
       }
       function openAudit() {
+        if (review.status !== "pending") return;
         auditFormEl.reset();
         auditApplicationNoEl.textContent = review.applicationNo;
         auditHostEl.textContent = `${review.name} / ${review.hostId}`;
@@ -381,6 +401,24 @@
       });
       auditFormEl.onsubmit = (event) => {
         event.preventDefault();
+        try {
+          const invalid = JSON.parse(sessionStorage.getItem("luma-admin-invalid-certifications-v1") || "{}")[review.applicationNo];
+          if (invalid) Object.assign(review, { status: "invalid", ...invalid });
+        } catch (error) {}
+        if (review.status === "invalid") {
+          auditOverlayEl.classList.remove("show");
+          renderBase();
+          return Luma.toast("申请公会已停用，审核申请已失效");
+        }
+        if (review.status !== "pending") return Luma.toast("申请已处理，不可重复审核");
+        const guild = window.LUMA_ADMIN_MOCK.guilds.find((item) => item.name === review.guild);
+        if (!guild) return Luma.toast("申请公会不存在，无法审核");
+        if (guild.status !== "enabled") {
+          window.LUMA_ADMIN_MOCK.invalidateGuildReviews(guild);
+          auditOverlayEl.classList.remove("show");
+          renderBase();
+          return Luma.toast("申请公会已停用，审核申请已失效");
+        }
         const value = document.querySelector(
             '[name="auditResult"]:checked',
           ).value,
@@ -399,7 +437,7 @@
                 ? "enabled"
                 : "disabled"
               : null,
-          locked: value === "approved" ? !permissionLockEl.checked : null,
+          locked: value === "approved" ? !livePermissionEl.checked || !permissionLockEl.checked : null,
           reason:
             value === "approved"
               ? "身份资料、证件类型与年龄校验均通过"
@@ -412,7 +450,7 @@
         renderTab("materials");
         Luma.toast(
           value === "approved"
-            ? "主播身份审核已通过，直播权限已开通"
+            ? `主播身份审核已通过，直播权限已${livePermissionEl.checked ? "开通" : "关闭"}`
             : "主播身份审核已驳回",
         );
       };
@@ -429,7 +467,7 @@
         },
         "*",
       );
-      Luma.registerStates({ 认证审核: openAudit });
+      Luma.registerStates({ 审核状态: { 待审核: () => { review.status = "pending"; renderBase(); }, 已失效: () => { review.status = "invalid"; review.invalidReason = "申请公会已停用"; review.invalidAt = "2026-09-22 10:00"; renderBase(); } } });
     </script>
   </body>
 </html>

@@ -47,8 +47,6 @@
               >主播列表</a
             ><a class="admin-nav-sub" href="admin-live-management.html"
               >直播场次</a
-            ><a class="admin-nav-sub" href="admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="../content/admin-content-audit.html"
               >内容审核</a
             ><a
@@ -194,7 +192,7 @@
         currentTab = "lives",
         pendingPermissionState = {
           live: access.platformPermission === "enabled",
-          guild: !access.locked,
+          guild: access.platformPermission === "enabled" && !access.locked,
         };
       function table(columns, items) {
         if (!items.length)
@@ -340,11 +338,12 @@
                 ><input
                   type="checkbox"
                   data-permission-toggle="guild"
-                  ${access.locked ? "" : "checked"}
+                  ${access.platformPermission === "enabled" && !access.locked ? "checked" : ""}
+                  ${access.platformPermission === "enabled" ? "" : "disabled"}
                   aria-label="公会管理权限" /><span
                   class="admin-switch-track"
                 ></span></label
-              ><span>${access.locked ? "关闭" : "开启"}</span>
+              ><span>${access.platformPermission === "enabled" && !access.locked ? "开启" : "关闭"}</span>
             </div>
           </div>`;
       }
@@ -385,7 +384,7 @@
           access.platformPermission = pendingPermissionState.live
             ? "enabled"
             : "disabled";
-          access.locked = !pendingPermissionState.guild;
+          access.locked = !pendingPermissionState.live || !pendingPermissionState.guild;
           access.reason = reason;
           access.changedAt = time;
           access.changes.unshift({
@@ -462,10 +461,11 @@
         if (permissionToggle) {
           pendingPermissionState = {
             live: access.platformPermission === "enabled",
-            guild: !access.locked,
+            guild: access.platformPermission === "enabled" && !access.locked,
           };
           pendingPermissionState[permissionToggle.dataset.permissionToggle] =
             permissionToggle.checked;
+          if (!pendingPermissionState.live) pendingPermissionState.guild = false;
           renderBase();
           openAction("permission");
           return;

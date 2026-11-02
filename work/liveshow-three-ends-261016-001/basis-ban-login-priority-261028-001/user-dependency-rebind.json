@@ -1,0 +1,52 @@
+{
+  "原因": "仅既定系统概要优先的两条登录文案修正；不重置批次、计时或全量分支，不读取历史用例；源设计仍从当前两份MainBasis输入生成。",
+  "旧MainBasisSHA256": "9faab3ce8596f2341799242a592de73cb094030d6ddf4db406666b04df5e0d01",
+  "新MainBasisSHA256": "23fd1db417e4010469862caac0fe1cd70e541ad35ee76d791968600f776f46a4",
+  "受影响来源": [
+    {
+      "旧来源": {
+        "标识": "52a44c8578b125091b6adab227218ad561e801d52955d47052bac0359a986ce9",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-history-rank-entry-261028-001/context-checkpoint.json"
+      },
+      "新来源": {
+        "标识": "763c0139b85e1dcbd0d479bf1b9d88237b5ea020743945b89b6edfede6dcb401",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-ban-login-priority-261028-001/context-checkpoint.json"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "c7390750224bd1245078c7385f9cda3ab3e9c34d2dcf76078ad657e0c2ee55b3",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 2394,
+        "原文": "4. 账号状态为封禁 -> 不建立登录会话，停留本页并 Toast 提示“账号已被封禁”；已有会话立即失效，旧用户会话中未成功的请求一律拒绝，已成功操作保留。"
+      },
+      "新来源": {
+        "标识": "1aa74b5672154988b7adc5347c5bd553f1ef48c7c5df40f1002597dd8021452a",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 2394,
+        "原文": "4. 账号状态为封禁 -> 不建立登录会话，停留本页并 Toast 提示“账号已封禁”；已有会话立即失效，旧用户会话中未成功的请求一律拒绝，已成功操作保留。（2026-10-28 按系统概要3.4.2优先；原批注“账号已被封禁”为较低优先级措辞，不采用。）"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "7f937851090853940ab2bf62bf90e1dbdb64d42a9cf1dc68f98f313cc014029b",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 2406,
+        "原文": "4. 授权成功但账号已封禁 -> 停留本页并 Toast 提示“账号已被封禁”。"
+      },
+      "新来源": {
+        "标识": "1ac85eedaf6b5a9e2ba8a2b0872d1191c8e9240a6c4e33e36ff3d84e8f849548",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 2406,
+        "原文": "4. 授权成功但账号已封禁 -> 停留本页并 Toast 提示“账号已封禁”。（2026-10-28 按系统概要3.4.2优先；原批注“账号已被封禁”为较低优先级措辞，不采用。）"
+      }
+    }
+  ],
+  "未变化分支数": 7951,
+  "源场景提取": "从新MainBasis重新读取当前用户批注段，不由候选反填",
+  "其他两端": "未修改，原版本保留；将来续办须按新基线核对"
+}

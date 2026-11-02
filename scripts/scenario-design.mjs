@@ -1,6 +1,15 @@
 import { hash, normalizeMeaning, verifyCaseContract } from './evidence-discovery.mjs';
 
 const normalizeField = s => s.replace(/当前主播粉丝团内的/u, '').replace(/本场累计|本场/u, '').replace(/数字部分/u, '').trim();
+export const annotationEvidence = source => source.证据类型 === 'MainBasis当前批注' || source.路径.includes('/prototype/annotations/');
+
+export function recordDesignAttempt(scene, renderer, testcase, reason = '设计待补全', missing = ['入口、数据及可观察结果映射']) {
+  const attempt = { 设计器: renderer, 状态: testcase ? '已设计' : '生成待复核', 原因: testcase ? '已形成设计，仍须独立需求分支和正式质量校验' : reason,
+    尚缺内容: testcase ? [] : missing };
+  scene.设计处理 = [...(scene.设计处理 || []).filter(item => item.设计器 !== renderer), attempt];
+  if (!testcase) { scene.生成状态 = '生成待复核'; delete scene.设计; }
+  return testcase;
+}
 export const groupSources = (sources,includeText=false) => {
   const groups = new Map();
   for (const s of sources) { if (!groups.has(s.路径)) groups.set(s.路径, new Set()); for(const position of (s.页面 || s.位置 || '').split('、'))groups.get(s.路径).add(position); }
@@ -28,14 +37,16 @@ function designDirectScenario(s,pages,ruleById) {
   if(page.state)pre.push(`当前${page.state.group}为${page.state.name}`);
   let steps=[...page.steps],result,description,point=rules[0]?.字段||page.name;
   if(s.场景类型==='状态转换') {
-    const trigger=p.trigger.trim();
+    const trigger=p.trigger.trim().replace(/^通知说明点击/u,'点击');
     // A summary may define the business rule, but only an App interaction can
     // establish the button used by this direct UI renderer.
-    if(!rules.some(r=>r.章节==='交互'&&r.来源.some(e=>e.路径.includes('/annotations/'))))return null;
+    if(!rules.some(r=>r.章节==='交互'&&r.来源.some(annotationEvidence)))return null;
     if(!/^(?:点击|选择|切换|关闭|取消|确认|退出|打开|输入|清空|恢复|返回|接受|拒绝|搜索|保存|提交|查看)/u.test(trigger))return null;
     if(/^(关闭|确认|取消|保存|返回)$/u.test(trigger)||/后|成功|失败|权限|普通用户|运营账号/u.test(trigger))return null;
-    if(/相应|上述|身份和入口|同步更新|继续累计|才可|^其|^该|二次确认后|重新计算|不请求系统|或|无来源时|后续登录|后才|校验通过后/u.test(String(s.结果)))return null;
+    if(/相应|上述|身份和入口|同步更新|继续累计|才可|^其|^该|二次确认后|重新计算|或|无来源时|后续登录|后才|校验通过后/u.test(String(s.结果)))return null;
     result=String(s.结果).replace(/^仅关闭说明$/u,'通知说明弹窗关闭').replace(/^模拟系统/u,'显示系统');
+    const noSystemRequest=/^不请求系统权限$/u.test(result);
+    if(noSystemRequest)result='系统通知授权请求未发起';
     if(/点击.*通知|点击暂不开启/u.test(trigger)) {pre=['用户首次登录成功','当前显示通知说明弹窗'];steps=[];}
     if(/^(切换热门|切换新人)$/u.test(trigger)&&/刷新当前直播列表/u.test(result)) {
       pre=['用户账号已登录','热门和新人列表均有直播数据'];
@@ -68,12 +79,12 @@ function designDirectScenario(s,pages,ruleById) {
       const navigation=/^(?:进入|打开|调起|直接打开|返回)(?!对应|该|同一)(.+(?:页|主页|直播间|弹窗|选择器|系统分享|密码房设置|本场贡献榜))$/u.test(result);
       const closure=/^(?:关闭(?:菜单|资料卡|该邀请)|通知说明弹窗关闭)$/u.test(result);
       const tab=/^(?:直播列表刷新为(?:热门|新人)数据|显示系统通知授权弹窗)$/u.test(result);
-      if(!navigation&&!closure&&!tab)return null;
+      if(!navigation&&!closure&&!tab&&!noSystemRequest)return null;
       if(/点击用户|赠送用户|点击主页|私信|点击场次|点击结果|点击编辑图标|选择功能|取消拉黑|取消房管|取消禁言|取消锁定|取消勾选|\/|^拒绝$/u.test(trigger))return null;
       if(/连麦/u.test(result)&&!/连麦/u.test(pre.join(' ')))return null;
       if(/点击暂不开启/u.test(trigger))pre=['用户首次登录成功','当前显示通知说明弹窗'];
       steps.push(trigger);
-      point=navigation?'目标页面':closure?'弹层关闭':'目标内容';
+      point=noSystemRequest?'系统授权请求':navigation?'目标页面':closure?'弹层关闭':'目标内容';
       description=`验证${trigger.replace(/^点击/u,'')}后${result}`;
     }
   } else if(s.场景类型==='字段展示') {
@@ -84,12 +95,14 @@ function designDirectScenario(s,pages,ruleById) {
       if(p.条件==='门票房')pre.push('本场门票价格为100金币');
       steps.push('查看该直播卡片');
       result=p.条件==='门票房'&&p.结果==='金币价格'?'该直播卡片显示门票价格100金币':p.原文;
+      point=p.条件==='门票房'&&p.结果==='金币价格'?'门票价格展示':p.条件==='密码房'?'密码准入提示':`${p.条件}准入标识`;
+      description=`验证${p.条件}直播卡片的${point}`;
     } else if(/^(普通用户|运营账号只?)$/u.test(p.条件)&&/余额/u.test(p.结果)) {
       s.角色=/运营/u.test(p.条件)?'运营账号':'观众';
       pre=[s.角色==='运营账号'?'运营账号所属公会虚拟金币余额为1000':'普通用户真实金币余额为1000'];
       steps.push('查看金币余额');result=`金币余额显示1000${s.角色==='运营账号'?'虚拟金币':'金币'}`;
     } else return null;
-    description=`验证${p.条件.replace(/只$/u,'')}的${p.字段}展示`;
+    description ||= `验证${p.条件.replace(/只$/u,'')}的${p.字段}展示`;
   } else if(s.场景类型==='数据筛选'&&/关注.*(?:正在直播|仍关注主播)|仍在线/u.test(p.范围)) {
     const isLive=/正在直播/u.test(p.范围),online=/仍在线/u.test(p.范围);
     pre.push(online?'本场观众只有A、B；A当前在线，B已离开当前直播间':isLive?'主播A已关注且正在直播；主播B已关注但未开播；主播C未关注且正在直播':'用户A仍关注当前主播；用户B已取消关注');
@@ -165,6 +178,13 @@ export function sourceContract(s, pages) {
 // These are operator renderers. Values, trigger alternatives and effects come
 // exclusively from the source model, never a list of pre-authored live cases.
 export function designScenario(s, pages, ruleById) {
+  delete s.设计;
+  delete s.覆盖契约;
+  const testcase = renderScenario(s, pages, ruleById);
+  return recordDesignAttempt(s, '场景设计', testcase);
+}
+
+function renderScenario(s, pages, ruleById) {
   let page = pages[s.页面[0]];
   if (/排序|排名/u.test(s.场景类型) && !/audience-viewers/u.test(s.页面[0])) {
     page = Object.entries(pages).find(([key, p]) => /contribution-rank/u.test(key) && p.role === s.角色)?.[1] || page;
@@ -184,6 +204,7 @@ export function designScenario(s, pages, ruleById) {
     point = `${current.字段}排序优先级`;
     result = `${/audience-viewers/u.test(s.页面[0]) ? '在线观众列表' : '本场贡献榜'}中用户A排在用户B之前`;
     if (/audience-viewers/u.test(s.页面[0])) steps.push(`切换至${/时长/u.test(keys[0].字段) ? '按停留时长' : '按贡献'}`);
+    steps.push(`查看${page.name}`);
   } else if (s.场景类型 === '排名截断同分') {
     const secondary = normalizeField(p.keys[1].字段);
     pre.push(`本场共${p.limit + 1}名贡献用户，前${p.limit - 1}名贡献均为1000`);
@@ -192,6 +213,7 @@ export function designScenario(s, pages, ruleById) {
     description = `验证第${p.limit}名同分时按后续条件入榜`;
     point = '入榜同分边界';
     result = `第${p.limit}名为用户A，用户B不在榜单内`;
+    steps.push(`查看${page.name}`);
   } else if (s.场景类型 === '等级缺失排序') {
     const field = normalizeField(p.field);
     pre.push(`用户A（ID 10）、B（ID 20）均在当前直播间，贡献均为100，${field}分别为缺失和${p.value}，其他等级均为1`);
@@ -199,6 +221,7 @@ export function designScenario(s, pages, ruleById) {
     point = `${field}缺省排序值`;
     result = `${/audience-viewers/u.test(s.页面[0]) ? '在线观众列表' : '本场贡献榜'}中用户A排在用户B之前`;
     if (/audience-viewers/u.test(s.页面[0])) steps.push('切换至按贡献');
+    steps.push(`查看${page.name}`);
   } else if (s.场景类型 === '输入范围' && p.单位 === '强度') {
     description = `验证${p.字段}可设置为${p.value}`; point = `${p.字段}范围端点`;
     steps.push('选择美颜项目', `拖动强度到${p.value}`); result = `当前项目强度显示${p.value}`;

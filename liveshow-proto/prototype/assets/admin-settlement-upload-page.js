@@ -76,7 +76,7 @@
         <form id="uploadForm"><div class="admin-modal-body">
           <div class="admin-form-grid settlement-upload-fields">${uploadFields}</div>
           <div class="admin-media-upload"><div class="settlement-upload-file-head"><h4>${uploadFileTitle}</h4><button class="admin-action" id="downloadTemplateBtn" type="button">下载模板</button></div><div class="admin-media-upload-preview-wrap"><button class="admin-media-upload-preview is-empty" id="uploadPreview" type="button">点击上传 XLSX、XLS 或 CSV</button></div><input class="admin-file-input" id="uploadFile" type="file" accept=".xlsx,.xls,.csv"></div>
-          ${type === 'host' ? '<section class="settlement-validation-error state-hide" id="uploadErrorResult" aria-live="polite"><div class="settlement-validation-head"><strong id="uploadErrorTitle"></strong><button class="admin-action" id="copyErrorsBtn" type="button">复制</button></div><pre class="settlement-validation-text" id="uploadErrorText"></pre></section>' : ''}
+          <section class="settlement-validation-error state-hide" id="uploadErrorResult" aria-live="polite"><div class="settlement-validation-head"><strong id="uploadErrorTitle"></strong><button class="admin-action" id="copyErrorsBtn" type="button">复制</button></div><pre class="settlement-validation-text" id="uploadErrorText"></pre></section>
         </div><div class="admin-modal-foot">${uploadLockNote}<button class="admin-btn secondary" type="button" data-close-upload>取消</button><button class="admin-btn" id="uploadSubmitBtn" type="submit">确认上传</button></div></form>
       </section></div>`;
 
@@ -90,7 +90,7 @@
     const uploadSubmitBtn = document.getElementById('uploadSubmitBtn');
     const uploadErrorResult = document.getElementById('uploadErrorResult');
     let validationErrors = [];
-    let nextHostUploadFails = false;
+    let nextUploadFails = false;
 
     function render(items) {
       if (resultCount) resultCount.textContent = `共 ${items.length} 条`;
@@ -152,20 +152,34 @@
       validationErrors = errors;
       uploadPreview.textContent = fileName;
       uploadPreview.classList.remove('is-empty');
-      document.getElementById('uploadErrorTitle').textContent = `上传失败，存在${errors.length}个主播ID无法查询`;
-      document.getElementById('uploadErrorText').textContent = errors.map((error) => `第${error.row}行，未查询到主播ID${error.hostId}`).join('\n');
+      document.getElementById('uploadErrorTitle').textContent = type === 'host'
+        ? `上传失败，存在${errors.length}个主播ID无法查询`
+        : `上传失败，存在${errors.length}行公会ID校验失败`;
+      document.getElementById('uploadErrorText').textContent = errors.map((error) =>
+        `第${error.row}行，${error.reason === 'dissolved' ? `公会ID${error.id}已解散，不能上传分成` : `未查询到${type === 'host' ? '主播' : '公会'}ID${error.id}`}`
+      ).join('\n');
       uploadErrorResult.classList.remove('state-hide');
       uploadSubmitBtn.textContent = '重新上传';
     }
 
-    function validateHostIds(details) {
-      const accountIds = new Set(window.LUMA_ADMIN_MOCK.hostAccountBalances.map((account) => account.hostId));
-      return details.flatMap((detail, index) => accountIds.has(detail.id) ? [] : [{ row: detail.row || index + 2, hostId: detail.id }]);
+    function validateIds(details) {
+      const mock = window.LUMA_ADMIN_MOCK;
+      const accountIds = new Set((type === 'host' ? mock.hostAccountBalances : mock.guildAccountBalances)
+        .map((account) => type === 'host' ? account.hostId : account.guildId));
+      return details.flatMap((detail, index) => {
+        const reason = !accountIds.has(detail.id) ? 'missing'
+          : type === 'guild' && mock.guilds.find((guild) => guild.id === detail.id)?.status === 'dissolved' ? 'dissolved' : null;
+        return reason ? [{ row: detail.row || index + 2, id: detail.id, reason }] : [];
+      });
     }
 
     function failedHostDetails() {
       const rows = [8, 12, 20], ids = ['77219999', '77218888', '77217777'];
       return Array.from({ length: 52 }, (_, index) => ({ row: rows[index] || index + 18, id: ids[index] || String(77217000 + index) }));
+    }
+
+    function failedGuildDetails() {
+      return [{ row: 8, id: 'G100099' }, { row: 12, id: 'G100098' }];
     }
 
     function uploadedDetails() {
@@ -229,11 +243,11 @@
       const file = uploadFile.files[0];
       const remark = document.getElementById('uploadRemark').value.trim();
       if (!remark) return Luma.toast('请输入分成备注');
-      const shouldFail = type === 'host' && nextHostUploadFails;
-      if (type === 'host') nextHostUploadFails = !nextHostUploadFails;
-      const details = shouldFail ? failedHostDetails() : uploadedDetails();
+      const shouldFail = nextUploadFails;
+      nextUploadFails = !nextUploadFails;
+      const details = shouldFail ? (type === 'host' ? failedHostDetails() : failedGuildDetails()) : uploadedDetails();
       const importData = { details, remark, fileName: file?.name || `${config.shortLabel}数据.xlsx` };
-      const errors = type === 'host' ? validateHostIds(importData.details) : [];
+      const errors = validateIds(importData.details);
       if (errors.length) return showValidationErrors(errors, file?.name || '未选择文件（演示）');
       const record = createRecord(importData);
       records.unshift(record);
@@ -256,7 +270,8 @@
     Luma.registerStates({
       '全部记录': () => render(records),
       '上传数据': openUpload,
-      ...(type === 'host' ? { '上传校验失败': () => { openUpload(); document.getElementById('uploadRemark').value = '2026 年 8 月主播分成'; showValidationErrors(validateHostIds(failedHostDetails()), '2026年8月主播分成.xlsx'); } } : {}),
+      '上传校验失败': () => { openUpload(); document.getElementById('uploadRemark').value = `2026 年 8 月${config.shortLabel}`; showValidationErrors(validateIds(type === 'host' ? failedHostDetails() : failedGuildDetails()), `2026年8月${config.shortLabel}.xlsx`); },
+      ...(type === 'guild' ? { '已解散公会': () => { openUpload(); document.getElementById('uploadRemark').value = '2026 年 8 月公会分成'; showValidationErrors([{ row: 8, id: 'G100003', reason: 'dissolved' }], '2026年8月公会分成.xlsx'); } } : {}),
       '无查询结果': () => render([])
     });
   }

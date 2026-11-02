@@ -32,8 +32,6 @@
             ><a class="admin-nav-sub" href="admin-host-list.html">主播列表</a
             ><a class="admin-nav-sub active" href="admin-live-management.html"
               >直播场次</a
-            ><a class="admin-nav-sub" href="admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="../content/admin-content-audit.html"
               >内容审核</a
             ><a
@@ -158,6 +156,12 @@
           <div class="admin-modal-body">
             <p id="actionTarget"></p>
             <div class="admin-form-row">
+              <label for="actionViolationType">违规类型</label>
+              <select class="admin-select" id="actionViolationType" required>
+                <option value="">请选择违规类型</option>
+              </select>
+            </div>
+            <div class="admin-form-row">
               <label for="actionReason">处置原因</label
               ><textarea
                 class="admin-textarea"
@@ -281,11 +285,18 @@
         currentAction = type;
         actionTitle.textContent = type;
         actionTarget.textContent = `${item.name}（${item.hostId}）· 直播间 ${item.roomId}`;
+        actionViolationType.replaceChildren(
+          new Option("请选择违规类型", ""),
+          ...window.LUMA_READ_VIOLATION_TYPES()
+            .filter((entry) => entry.enabled)
+            .sort((a, b) => a.sort - b.sort)
+            .map((entry) => new Option(entry.name, entry.name)),
+        );
         actionReason.value = "";
         actionNote.textContent =
           type === "强制关播"
-            ? "提交后直播立即结束。"
-            : "警告内容将记录在处置记录中。";
+            ? "提交后直播立即结束，并计入主播违规记录。"
+            : "警告将计入主播违规记录。";
         actionOverlay.classList.add("show");
       }
       searchBtn.onclick = () => {
@@ -331,6 +342,7 @@
         event.preventDefault();
         current.actions.unshift({
           type: currentAction,
+          violationType: actionViolationType.value,
           reason: actionReason.value.trim(),
           operator: "后台管理员",
           time: "2026-08-04 12:35",

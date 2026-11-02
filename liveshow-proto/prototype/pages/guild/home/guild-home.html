@@ -38,7 +38,7 @@
               <path
                 d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"
               ></path></svg
-            ><i class="guild-icon-dot"></i></a
+            ><i class="guild-icon-dot state-hide"></i></a
           ><button
             class="guild-icon-btn"
             type="button"
@@ -109,8 +109,6 @@
         运营指标: '<path d="M3 3v18h18M7 16l4-5 3 3 5-7"></path>',
         公会收益:
           '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>',
-        主播分成: '<path d="M6 2h12v20H6zM9 6h6M9 10h6M9 14h3"></path>',
-        公会分成: '<path d="M4 6h16v14H4zM7 3h10v3M8 11h8M8 15h5"></path>',
         运营消息:
           '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>',
         运营账号:
@@ -122,7 +120,16 @@
         账号设置:
           '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0M19 3v4M17 5h4"></path>',
       };
+      function pendingCount(records, storageKey) {
+        let results = {};
+        try { results = JSON.parse(sessionStorage.getItem(storageKey) || "{}") || {}; } catch (error) {}
+        return records.filter((item) => (results[item.id]?.status || item.status) === "pending").length;
+      }
       function renderFunctions() {
+        const pending = {
+          入会申请: pendingCount(D.joinApplications, "luma-guild-join-review-results-v2"),
+          退会申请: pendingCount(D.leaveApplications, "luma-guild-leave-review-results-v1"),
+        };
         const routes = {
           入会申请: "../approval/guild-join-review.html",
           退会申请: "../approval/guild-leave-review.html",
@@ -134,8 +141,6 @@
           公会业绩: "../data/guild-income.html",
           运营指标:
             "../data/guild-income-day-detail.html?date=2026-08-15&from=home",
-          主播分成: "../data/guild-share-ledger.html",
-          公会分成: "../data/guild-share-income.html",
           运营消息: "../operations/guild-messages.html",
           运营账号: "../operations/guild-operation-accounts.html",
           送礼记录: "../operations/guild-operation-gift-records.html",
@@ -153,7 +158,11 @@
                   "虚拟金币",
                 ].includes(item),
             );
-            return `<section class="function-group"><h3>${group.title}</h3><div class="function-grid">${items.map((item) => `<button class="function-action" type="button" data-placeholder="${item}" data-route="${routes[item] || ""}"><span class="function-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${functionIcons[item] || '<circle cx="12" cy="12" r="7"></circle>'}</svg></span>${item}</button>`).join("")}</div></section>`;
+            return `<section class="function-group"><h3>${group.title}</h3><div class="function-grid">${items.map((item) => {
+              const count = pending[item] || 0;
+              const badge = count ? `<span class="function-badge" aria-hidden="true">${count > 99 ? "99+" : count}</span>` : "";
+              return `<button class="function-action" type="button" data-placeholder="${item}" data-route="${routes[item] || ""}" aria-label="${item}${count ? `，${count}条待处理` : ""}"><span class="function-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${functionIcons[item] || '<circle cx="12" cy="12" r="7"></circle>'}</svg>${badge}</span>${item}</button>`;
+            }).join("")}</div></section>`;
           })
           .join("");
       }

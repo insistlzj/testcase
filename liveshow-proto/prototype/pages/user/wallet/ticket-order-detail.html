@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>订单详情 · 余额 · Luma Live</title>
+    <script src="../../../assets/tailwind.js"></script>
+    <script src="../../../assets/tokens.js"></script>
+    <link rel="stylesheet" href="../../../assets/common.css" />
+    <script src="../../../assets/common.js"></script>
+    <script src="../../../assets/mock.js"></script>
+    <style>
+      .screen { padding-bottom: 34px; scrollbar-width: none; }
+      body::-webkit-scrollbar, .screen::-webkit-scrollbar { display: none; }
+      .nav a { position: absolute; left: 16px; color: var(--g2); font-size: 24px; line-height: 1; text-decoration: none; }
+      .order { margin-top: 10px; background: var(--g7); }
+      .row { display: flex; justify-content: space-between; gap: 20px; padding: 15px 16px; border-bottom: 1px solid var(--g6); }
+      .row span { color: var(--g4); font-size: 14px; }
+      .row b { color: var(--g1); font-size: 14px; font-weight: 500; text-align: right; }
+      .row:last-child { border: 0; }
+      .detail-gap { height: 10px; background: var(--g6); }
+    </style>
+  </head>
+  <body>
+    <main class="screen">
+      <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
+      <div class="nav"><a href="balance-detail.html" aria-label="返回" onclick="Luma.goBack('balance-detail.html'); return false">‹</a>订单详情</div>
+      <section class="order" id="order"></section>
+    </main>
+    <div class="homebar"><i></i></div>
+    <script>
+      const data = LUMA_MOCK.orderDetails.ticket;
+      const summary = [['明细类型', '购买门票'], ['门票金额', data.ticketAmount], ['购买时间', LUMA_FORMAT.dateTime(data.purchasedAt)]];
+      const details = [['主播名称', data.hostName], ['直播间 ID', data.roomId], ['直播场次 ID', data.sessionId]];
+      const renderRows = (fields) => fields.map(([label, value]) => `<div class="row"><span>${label}</span><b>${value}</b></div>`).join('');
+      order.innerHTML = `<section>${renderRows(summary)}</section><div class="detail-gap"></div><section>${renderRows(details)}</section>`;
+    </script>
+  </body>
+</html>

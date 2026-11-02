@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.0",
+  "项目名称": "Luma Live",
+  "任务标识": "liveshow-three-ends-261016-001-guild",
+  "生成策略": "current-evidence-only",
+  "目标范围": {
+    "端名": "公会App",
+    "模块名称": "全部模块"
+  },
+  "项目目录": "liveshow-proto",
+  "任务工作目录": "work/liveshow-three-ends-261016-001/guild",
+  "MainBasis基线": {
+    "路径": "work/liveshow-proto-mainbasis/latest.json",
+    "SHA-256": "330f0a9d1eb9642c0317167d2726b9dee452280063a40b1641ea80c841a7d7c8"
+  },
+  "MainBasis需求更新任务目录": "work/liveshow-three-ends-261016-001/basis-remove-room-blacklist-261029-001",
+  "历史策略": "不读取不比较",
+  "当前业务规则清单": "work/liveshow-three-ends-261016-001/guild/business-rule-catalog.json",
+  "独立场景库": "work/liveshow-three-ends-261016-001/guild/test-scenario-library.json",
+  "需求覆盖清单": "work/liveshow-three-ends-261016-001/guild/requirement-coverage.json",
+  "状态转换基线": "work/liveshow-three-ends-261016-001/guild/state-transition-baseline.json",
+  "语义场景设计": "work/liveshow-three-ends-261016-001/guild/semantic-scenario-designs.json",
+  "生成脚本": "work/liveshow-three-ends-261016-001/render-reviewed-contracts.mjs",
+  "当前候选用例": "work/liveshow-three-ends-261016-001/guild/candidate-testcases.json",
+  "最终用例JSON": "work/liveshow-three-ends-261016-001/guild/final-testcases.json",
+  "输入文件": [
+    {
+      "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+      "SHA-256": "e9538de5b17616750b7592d30685ec2382ac8cb9b18b24e944a0caf7cf428c87",
+      "内容类型": "统一需求文档",
+      "角色": "当前业务证据",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "liveshow-proto/MainBasis/需求待确认清单.md",
+      "SHA-256": "41a0f073c0fd0a3aa36b518cb6846c6b06b8399f17c82ccb9c19d8dc4dae8297",
+      "内容类型": "需求待确认清单",
+      "角色": "风险与缺口",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/mainbasis-page-index.json",
+      "SHA-256": "8d371ef6702869b3d1271167d25bc3808337edf5a2d2247bbf86f8e8f8ddf04f",
+      "内容类型": "mainbasis-page-index",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/source-rule-extraction.json",
+      "SHA-256": "1c95c21a1e0733aac3146104b4d37419b314b63bea9fe4a275ee633096facf48",
+      "内容类型": "source-rule-extraction",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/source-scenario-discovery.json",
+      "SHA-256": "14b94de62d59fbd96a35e5aadcf66e4e62783ba1216c3f4be9ae94ebe25b680a",
+      "内容类型": "source-scenario-discovery",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/semantic-scenario-designs.json",
+      "SHA-256": "bf8020f6b80d118682df4f5c6b5243e9a40b538f879c0b41ef494cb36d96c434",
+      "内容类型": "semantic-scenario-designs",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/test-scenario-library.json",
+      "SHA-256": "ac93b95a101092d6d7b254f141c5d945ed0298f3ee60278e5626db103a84f315",
+      "内容类型": "test-scenario-library",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/state-transition-baseline.json",
+      "SHA-256": "89258a91f73a0c3c20c61f8ad81aed5fdb95fecab03b1c58e5c4b778d0563746",
+      "内容类型": "state-transition-baseline",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/requirement-coverage.json",
+      "SHA-256": "6a6a6717e4301aad9289dc9031e72ee6fe8bc11c90f237a2a1cf606c519b73dc",
+      "内容类型": "requirement-coverage",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/requirement-units.json",
+      "SHA-256": "7e42d03581813a39ec5525146d492da6586916446a801f170e038e1c8e2486de",
+      "内容类型": "requirement-units",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/business-rule-catalog.json",
+      "SHA-256": "72835573ae2625c5e90df3c795eab33c76fcf58312e2eae785f4ff7b240c339d",
+      "内容类型": "业务规则清单",
+      "角色": "本次派生产物",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "AGENTS.md",
+      "SHA-256": "99c02f83719cd7f722abc250c0c4204b490dc7be12f09c2a339b2703886ed67e",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/design-source-contracts.mjs",
+      "SHA-256": "9e6aaceb9b2708aef3e9af0748368c71ca5f5727bee6dd4b8fc85532a270ad00",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/source-contract-design.mjs",
+      "SHA-256": "3f65a0d25ee597e1ef6e906af3e67eb18b70d449b12d928b0cd01290c3b2c562",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/generator-preflight.mjs",
+      "SHA-256": "fe98be65b402854fd59479a52f2ffd2ec1935f5ceaa83e56ced6844267fad4d2",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/prepare-current-design-inputs.mjs",
+      "SHA-256": "3ac194e2fc58636a625fe107f89776d749b39c926594f942a3be7914adc539fd",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/independent-source-contracts.json",
+      "内容类型": "独立来源契约",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "593aef574b4c4c54ef2ebb08b76b7a4e087182c6f6629a2bb459141383509a35"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/auto-source-contracts.json",
+      "内容类型": "独立契约自动草稿",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "17e5000600ef376cb291e7fd58ef23db6d55310ce10bd301b995809837a84fee"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/current-authored-specs.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "90034dfd174364a0ab66d38428b02ad1ec33f9c7375bf6fde205d13b25c118d5"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/author-current-contracts.mjs",
+      "SHA-256": "87cfa41ed1f112b13591e84108824cdf4e88a34fc9e40dfe8dc23e506d7f2673",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/candidate-testcases.json",
+      "内容类型": "当前候选用例",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "d5ad4c490fbce5aee58f579558531f1eef413e325e12d9fcbad550495e1b6d52"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/final-testcases.json",
+      "内容类型": "最终用例JSON",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "d5ad4c490fbce5aee58f579558531f1eef413e325e12d9fcbad550495e1b6d52"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/global-evidence-scan-result.json",
+      "内容类型": "global-evidence-scan-result",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "cee50c9698e8c4eb757bd7f864ceda4ce63f901f982c001b5fb9df100c9f1af6"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/prototype-context-sync-result.json",
+      "内容类型": "prototype-context-sync-result",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "a13866eadacf547d94cdfbb4bf85e005517b3debe52c66bc237a7fc0c133473b"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/evidence-atom-index.json",
+      "内容类型": "evidence-atom-index",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "bd5c780ce1cbdf8393b6ca717ebf239d8a492f653412419577d9dd734c386c1a"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/coverage-matrix.json",
+      "内容类型": "coverage-matrix",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "27e118ed912498c17be7272e2ac55d828a9e1aab877160772fd1f29663a24acd"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/semantic-dedup-review.json",
+      "内容类型": "semantic-dedup-review",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "2177886855012af0c9b6bdf32e4f173966c00e8d341ba62fd0595c1fafe4de64"
+    },
+    {
+      "路径": "scripts/execution-scenarios.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2affc42c705a4bfa122ba0c1deac909b8f639b0df249f3880ab96579a061a08f"
+    },
+    {
+      "路径": "scripts/build-testcase-workbook.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "27253f9330d8c9adaf75ab863573b7f92d7789ee1736108ce69cb1192648a41e"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/render-reviewed-contracts.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "3e4fcbaf97058efd8407f559cdda62491626efc3fbfb6e87ba74bdd12d7d456a"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/prepare-stage-reports.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "530d7086455fe6390445e077f9c5f6c14330073e9735eca8715605cacf166651"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/complete-shared-lifecycles.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "1a74265526f0b230b18204b560236125f6ffbb81af0c20b288778545de0765ae"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild-coverage-completion.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "4ae5b284fa09eac7afadebd39f64a46269f2196328d11ebd03fd13fb7c2e20b0"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/author-guild-contracts.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "de5aa84a8625139180a786946f9eb5aa1deaa10b94a64bae13d37a7d15c9dbc4"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/review-guild-scopes.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "1afae998a7d9c11d3eb12c89fe997a4c38f5821eb0a9f3322c53edfb5375f9cd"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/resume-guild-current.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "7ca82d1afc4fa432ff4f6164fd67e514c2a48ecf94d1f7e93a2d4c2d144feb1e"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/refresh-guild-discovery.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "224f5b5e80d18a2e56d89f5a87932d2cc7762d4c9807149dd6a600dd3cb7475c"
+    },
+    {
+      "路径": "work/liveshow-three-ends-261016-001/guild/current-261030/auto-source-contracts.json",
+      "内容类型": "独立契约自动草稿",
+      "角色": "本次派生产物",
+      "允许定义业务规则": false,
+      "SHA-256": "3564911b1961623a3b8a5c79463804f220efe1c5780948c659990648bcd86794"
+    },
+    {
+      "路径": "scripts/workbook-candidates.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "91bb6476023ff348494750377aa7c78edb0386bdfe354f2df08c5a3863952133"
+    },
+    {
+      "路径": "scripts/workbook-candidates.test.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d5f5effe34294d648e110ae1db705b03147a37478256b61f6e8e7495766e3e93"
+    },
+    {
+      "路径": "scripts/pending-core-view.py",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "dff065035f5d8903af958ea935e01f00fbe766c4ba8d7318cfcde4764a22ad79"
+    },
+    {
+      "路径": "scripts/design-coverage.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "ec602747aa95e3e377bb3e20561a6c901dd75446874dee0f1421b71a181e6a6b"
+    },
+    {
+      "路径": "scripts/design-coverage.test.mjs",
+      "内容类型": "执行工具",
+      "角色": "执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2d80ffacd92d554fd8cf3fad64cc00f3d410be22d034973ae90bc06ce24a1915"
+    }
+  ],
+  "执行准备源设计": [
+    "work/liveshow-three-ends-261016-001/guild/independent-source-contracts.json"
+  ]
+}

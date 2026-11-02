@@ -157,6 +157,7 @@
                     <th>类型</th>
                     <th>退款金额</th>
                     <th>退款渠道</th>
+                    <th>退款状态</th>
                     <th>退款原因</th>
                     <th>操作人</th>
                     <th>处理时间</th>
@@ -195,7 +196,7 @@
                 required
               ></textarea>
               <div class="refund-confirm-note">
-                提交后将原路退回全额实付金额，并扣回该订单发放的全部金币。
+                确认后将发起原路退款，订单先显示退款中；到账时间以支付渠道为准。
               </div>
             </div>
           </div>
@@ -219,12 +220,14 @@
           orders.find((item) => item.status === "success"),
         order = {
           ...sourceOrder,
-          status: sourceOrder.refund ? "refunded" : sourceOrder.status,
+          status: sourceOrder.refund
+            ? sourceOrder.refund.status === "processing" ? "refunding" : "refunded"
+            : sourceOrder.status,
           refund: sourceOrder.refund ? { ...sourceOrder.refund } : null,
         },
         format = window.LUMA_ADMIN_FORMAT,
-        statusText = { success: "充值成功", refunded: "已退款" },
-        statusClass = { success: "success", refunded: "banned" };
+        statusText = { success: "充值成功", refunding: "退款中", refunded: "已退款" },
+        statusClass = { success: "success", refunding: "pending", refunded: "banned" };
       const refundBtn = document.querySelector("#refundBtn"),
         refundOverlay = document.querySelector("#refundOverlay"),
         refundReason = document.querySelector("#refundReason");
@@ -292,7 +295,7 @@
         refundEmpty.classList.toggle("state-hide", Boolean(record));
         refundContent.classList.toggle("state-hide", !record);
         if (!record) return;
-        refundRows.innerHTML = `<tr><td>${escapeHtml(record.refundNo)}</td><td>${escapeHtml(record.type)}</td><td>${format.money(record.amount)}</td><td>${escapeHtml(record.channel)}</td><td>${escapeHtml(record.reason)}</td><td>${escapeHtml(record.operator)}</td><td>${escapeHtml(record.createdAt)}</td></tr>`;
+        refundRows.innerHTML = `<tr><td>${escapeHtml(record.refundNo)}</td><td>${escapeHtml(record.type)}</td><td>${format.money(record.amount)}</td><td>${escapeHtml(record.channel)}</td><td><span class="admin-status ${record.status === "processing" ? "pending" : "success"}">${record.status === "processing" ? "退款中" : "已退款"}</span></td><td>${escapeHtml(record.reason)}</td><td>${escapeHtml(record.operator)}</td><td>${escapeHtml(record.createdAt)}</td></tr>`;
       }
       function openRefund() {
         refundSummary.innerHTML = `<b>订单 ${order.orderNo}</b><br>退款金额：${format.money(order.amount)}<br>扣回金币：${format.coins(order.baseCoins)} 本金 + ${format.coins(order.bonusCoins)} 赠金`;
@@ -314,16 +317,14 @@
         event.preventDefault();
         const reason = refundReason.value.trim();
         if (!reason) return Luma.toast("请输入退款原因");
-        order.status = "refunded";
+        order.status = "refunding";
         order.refund = {
           refundNo: "RF20260812000026",
           type: "手动退款",
           amount: order.amount,
           channel: order.channel,
-          cashStatus: "退款成功",
-          deductedBaseCoins: order.baseCoins,
-          deductedBonusCoins: order.bonusCoins,
-          balanceAfter: (order.walletBalance || 0) - order.receivedCoins,
+          status: "processing",
+          cashStatus: "退款中",
           reason,
           operator: "后台管理员",
           createdAt: "2026-08-12 15:40",
@@ -331,7 +332,7 @@
         closeRefund();
         renderOrder();
         refundPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-        Luma.toast("退款成功，订单状态已更新");
+        Luma.toast("退款已提交，订单状态为退款中");
       };
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") closeRefund();
@@ -351,6 +352,15 @@
             ...orders.find((item) => item.status === "success" && !item.refund),
             status: "success",
             refund: null,
+          });
+          renderOrder();
+        },
+        退款中: () => {
+          const pending = orders.find((item) => item.refund?.status === "processing");
+          Object.assign(order, {
+            ...pending,
+            status: "refunding",
+            refund: { ...pending.refund },
           });
           renderOrder();
         },

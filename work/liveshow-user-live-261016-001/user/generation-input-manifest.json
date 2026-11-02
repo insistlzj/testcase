@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "1.0",
+  "项目名称": "Luma Live",
+  "项目目录": "liveshow-proto",
+  "任务标识": "liveshow-user-live-261016-001",
+  "任务工作目录": "work/liveshow-user-live-261016-001/user",
+  "生成策略": "current-evidence-only",
+  "目标范围": {
+    "端名": "用户App",
+    "模块名称": "直播"
+  },
+  "直播页面范围": [
+    "live-room.html",
+    "views/live-room/password-room-restricted.html",
+    "views/live-room/ticket-room-restricted.html",
+    "views/live-room/blocked-room-restricted.html",
+    "views/live-room/fan-club-room-restricted.html",
+    "views/live-room/comment-muted.html",
+    "views/live-room/audience-online.html",
+    "views/live-room/host-profile.html",
+    "live-end-viewer.html",
+    "views/live-room/gift.html",
+    "views/live-room/gift-recharge.html",
+    "views/live-room/more-actions.html",
+    "views/live-room/share-recipient.html",
+    "views/live-room/fan-club-not-joined.html",
+    "views/live-room/profile-moderator-mute.html",
+    "views/live-room/profile-moderator-remove.html",
+    "views/live-room-host/thank-message.html",
+    "views/live-room-host/end-confirm.html",
+    "views/live-room-cohost-active/cohost-exit-confirm.html",
+    "views/live-room-host-password/room-password.html",
+    "views/live-room-host/cohost-hosts.html",
+    "views/live-room-host/cohost-hosts-search-result.html",
+    "views/live-room-host/cohost-invite-notice.html",
+    "views/live-room-host/more-actions.html",
+    "live-room-user-report.html",
+    "views/live-room/contribution-rank.html",
+    "views/live-room-host/contribution-rank.html",
+    "views/live-room/contribution-gifts.html",
+    "views/live-room/audience-managers.html",
+    "views/live-room/profile-moderator.html",
+    "views/live-room-host/muted-users.html",
+    "views/live-room-host/restore-speaking-confirm.html",
+    "views/live-room-host/focus-viewers.html",
+    "live-room-cohost-active.html",
+    "views/live-room-cohost-active/more-actions.html",
+    "views/live-room-host/share-recipient.html",
+    "views/live-room-host-password/access-scope.html",
+    "live-end-host.html",
+    "live-room-host.html",
+    "live-room-host-password.html",
+    "views/start-live-settings/room-password.html",
+    "views/live-room/fan-club-joined.html",
+    "views/live-room-host/audience-viewers.html",
+    "views/live-room/profile-viewer.html",
+    "views/live-room-host/profile-host.html"
+  ],
+  "历史策略": "不读取不比较",
+  "MainBasis需求更新任务目录": "work/liveshow-user-live-261016-001/basis-final",
+  "MainBasis基线": {
+    "路径": "work/liveshow-proto-mainbasis/latest.json",
+    "SHA-256": "f32d3fa2b167bf3f102b5f2ad0c7cffc1429c70bdd65f1414dd53f0a2ea94653"
+  },
+  "当前业务规则清单": "work/liveshow-user-live-261016-001/user/business-rule-catalog.json",
+  "需求覆盖清单": "work/liveshow-user-live-261016-001/user/requirement-coverage.json",
+  "独立场景库": "work/liveshow-user-live-261016-001/user/test-scenario-library.json",
+  "状态转换基线": "work/liveshow-user-live-261016-001/user/state-transition-baseline.json",
+  "生成脚本": "work/liveshow-user-live-261016-001/build-live-source.mjs",
+  "当前候选用例": "work/liveshow-user-live-261016-001/user/current-testcase-candidate.json",
+  "最终用例JSON": "work/liveshow-user-live-261016-001/user/final-testcases.json",
+  "输入文件": [
+    {
+      "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+      "SHA-256": "54f306f95efbe9be62715666e2559da046a7c83aab9414a0bdbb8286446a2cb6",
+      "角色": "当前业务证据",
+      "内容类型": "统一需求文档",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "liveshow-proto/MainBasis/需求待确认清单.md",
+      "SHA-256": "f66dae6d2c0f9bde43e79ca63075a96cf24ee6930ae876c38aa9beae5f2f4e03",
+      "角色": "风险与缺口",
+      "内容类型": "需求待确认清单",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/business-rule-catalog.json",
+      "SHA-256": "f9ce15889aef5f0867b1815c695cf895f83b0afcbda68f94ad9cfd89edbf9a4c",
+      "角色": "本次派生产物",
+      "内容类型": "业务规则清单",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/requirement-coverage.json",
+      "SHA-256": "98401564e204746b770497deb82190aa3a1d7469f910d4ae1b8c6686da1c01b0",
+      "角色": "本次派生产物",
+      "内容类型": "全文覆盖清单",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/test-scenario-library.json",
+      "SHA-256": "17ae6d13e86ae84a24f154ab3ce2bf3639e6eb219b43af274d544bf214a92c47",
+      "角色": "本次派生产物",
+      "内容类型": "独立场景库",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/state-transition-baseline.json",
+      "SHA-256": "0d6b0cc77d2d95d07a3703584c7431e46c7e3c62437264ff8c0348ed4fb49e57",
+      "角色": "本次派生产物",
+      "内容类型": "状态转换基线",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/mainbasis-page-index.json",
+      "SHA-256": "a35aaecd93f148a0a36a0a3bb8d61210f3170c0f961d733e64a83e7925bd432b",
+      "角色": "本次派生产物",
+      "内容类型": "MainBasis页面映射",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/source-rule-extraction.json",
+      "SHA-256": "1ceeda81ea16f7525a7c45964924f1ab475c4df5b840be2a1cf64ed571b8b908",
+      "角色": "本次派生产物",
+      "内容类型": "当前规则提取",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/source-scenario-discovery.json",
+      "SHA-256": "23d0f74d8372a4c44051a19196917ec373422bf26e0555dcb2d03e28730232a5",
+      "角色": "本次派生产物",
+      "内容类型": "来源场景库",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/build-live-source.mjs",
+      "SHA-256": "ded9da4c5ca33895863fd8b9e9261718107b9fd11c435100c85e78dd85d1974c",
+      "角色": "执行工具",
+      "内容类型": "本轮生成与交付工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/execution-scenarios.mjs",
+      "SHA-256": "2affc42c705a4bfa122ba0c1deac909b8f639b0df249f3880ab96579a061a08f",
+      "角色": "执行工具",
+      "内容类型": "本轮生成与交付工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/build-testcase-workbook.mjs",
+      "SHA-256": "d2f51f5b9df265706b755ec188b38f5330d32bc6c54260b62a6e01ce514d40d3",
+      "角色": "执行工具",
+      "内容类型": "本轮生成与交付工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/validate-testcase-delivery.mjs",
+      "SHA-256": "f983d45a7ebaf503a400978c18ec2147b6e644a41961caea14f2b619fb4c532a",
+      "角色": "执行工具",
+      "内容类型": "本轮生成与交付工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/publish-delivery-artifact.mjs",
+      "SHA-256": "20de1f6aa8cfa2b29fef6d7fac8dbd1b356e89559051de09fb152d0916c1a398",
+      "角色": "执行工具",
+      "内容类型": "本轮生成与交付工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/semantic-scenario-specifications.json",
+      "SHA-256": "acf731e513e07562479914ef90a2eacbf3a45780f32a73e65a29ed5c591cdc20",
+      "角色": "本次派生产物",
+      "内容类型": "本轮逐场景设计规格",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/independent-source-contracts.json",
+      "SHA-256": "b04f5356e2013690b7dc77252217ee967191ac6d6f5471aeaa107c139a5554e6",
+      "角色": "本次派生产物",
+      "内容类型": "独立来源契约",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/auto-source-contracts.json",
+      "SHA-256": "346acc4f88524f44a4e7f579d595f4a4a35b43dc3ff841dffba0a86cd4097e70",
+      "角色": "本次派生产物",
+      "内容类型": "自动契约草稿，禁止定义业务规则",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/current-testcase-candidate.json",
+      "角色": "本次派生产物",
+      "内容类型": "当前候选用例",
+      "允许定义业务规则": false,
+      "SHA-256": "67dd3388603c9b7e84c27b8bc0a218c04e6f9eab01499d992e777ba493ab8dd7"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/final-testcases.json",
+      "角色": "本次派生产物",
+      "内容类型": "最终用例JSON",
+      "允许定义业务规则": false,
+      "SHA-256": "67dd3388603c9b7e84c27b8bc0a218c04e6f9eab01499d992e777ba493ab8dd7"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/evidence-atom-index.json",
+      "角色": "本次派生产物",
+      "内容类型": "evidence-atom-index",
+      "允许定义业务规则": false,
+      "SHA-256": "10e3d24054ceeb7324ff3a9f7e69322b9678bffb40bbca711125b0073a00c47a"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/coverage-matrix.json",
+      "角色": "本次派生产物",
+      "内容类型": "coverage-matrix",
+      "允许定义业务规则": false,
+      "SHA-256": "a0d49fc708fa6390b803f9ebb5e83afed47f6ac1ce82fd2450f3e186b67c9cbb"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/semantic-dedup-review.json",
+      "角色": "本次派生产物",
+      "内容类型": "semantic-dedup-review",
+      "允许定义业务规则": false,
+      "SHA-256": "831096dba51cf6b49e23e816603e143614cabe9740b31a2c5d6b18bbb7c44a23"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/global-evidence-scan-result.json",
+      "角色": "本次派生产物",
+      "内容类型": "global-evidence-scan-result",
+      "允许定义业务规则": false,
+      "SHA-256": "1bd715f5936a35a37639934a3ffa56397d287c805989e1ed500491cea7035ab2"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/prototype-context-sync-result.json",
+      "角色": "本次派生产物",
+      "内容类型": "prototype-context-sync-result",
+      "允许定义业务规则": false,
+      "SHA-256": "a1123ac30ebb88b48506856c58e664aa5e21126b575565bef1264810cee7f86f"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/author-live-scenarios.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "64b354855b45cf329e566554613545db005dc74d7159d98226ef0a89e4a89234"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/author-live-additions.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "6fb8ab2ed906cf28c66654fb36c1e21e93fd3cc84bc1f9b30b7b86775d41aab0"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/compile-live-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "e00998e0d7cbc3160597b999ef2d13cbc523193f9c16d7fdc57c2ced80735380"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/render-live-candidate.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "150e38aafd6b2cdf90cecd7d8115cb4c50be8c0105921854b7f40ab92168b379"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/author-live-closure.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "61938f7399e2a98e92a09af9c8e294700589d0c3d867d84ce6268b860aa8cd27"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/author-live-edges.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "75555f8d7ba1686502c7f58fde4f545a13c7875079876eb01f1f72baa2712d1a"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/review-live-designs.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "6ff6c11c2819ed16fc018de9353ec49d12b2b60cc373a70a27879a7c7b5b4646"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/review-live-scope.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "0fedf0429069b30c1b0449c1c19ecc9f3534f7899eb5cecf82bf952801d2e14f"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/author-live-review-gaps.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "86bcfeb1e876f9d9a6e6334662cef82568771bb9db61aea91a275deda10a18e2"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/author-live-final-gaps.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "18f407cc3cc91b1f7975f383b23d3bf14a93b19008c5e222db673b598bff8f50"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/review-live-coverage.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "725a43f1b4de2a0797b0c59ca70c768d52ed15d8954e993d9738299f0990b7bb"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/review-live-additional-coverage.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "8fbbc71bcc77f5727d8dee7a2c2186302b689b295b9c849bc5f2d63dd1b0354b"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/review-live-calculations.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "22a4c7510549cbf2ab96107c6391aa5dc3d9e933d96deed4c20f2859f6a6904d"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/finalize-live-review.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "74278bc0f4e26b3b08e06655ce26c896f37eb677de5310cb125a105f1e1e95e7"
+    },
+    {
+      "路径": "scripts/requirement-traceability.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "38e5765233303255fd835522b8cf79ba0c81c2c3736044af8f6071d9d54ad6cc"
+    },
+    {
+      "路径": "scripts/requirement-traceability.test.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "5c8aedebd2dbcb00c8d9f9de7cc15b496da326fa8ff9b598ca9ce99ba7a91316"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/update-risk-basis.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "4effca48370e4d6a399a0c5725d35ee23c4344af7f92a6c555853689e9a106e0"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/review-final-basis.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮场景设计与渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "7036a66e20dcd858a82909f38987a8f0015e02276cc74d458d74c70d9d4d7a8b"
+    },
+    {
+      "路径": "scripts/priority-review.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "de70d5291f899c9e85e8ad1b3b4440d8dcccbbc4c13e3312d7f846b6137c66be"
+    },
+    {
+      "路径": "scripts/priority-review.test.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "ecbe4d763a8eef496e2d460fcac01c18217072940271d71718b3212179b42a6a"
+    },
+    {
+      "路径": "scripts/execution-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2e9a665d77368faf91b94059e718bef1b0b4a1c12a29926618e2fb99cbbea167"
+    },
+    {
+      "路径": "scripts/validate-preparation-input.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "8464b295278a8f297cd60c396276c13aef2a731ec815cc3c9cdada0650261f89"
+    },
+    {
+      "路径": "scripts/testcase-design.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "6ae7ad60cd6c06457d9f431c7b0bbaef773ff46caf4f4d2f1816cc1e75110ade"
+    },
+    {
+      "路径": "scripts/validate-generation-input.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "b744e69d3ea50f9096e9cfbc2d39818b182af2496cb43761537a8b1f521156a8"
+    },
+    {
+      "路径": "scripts/validate-discovery.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "90f597cffe41e67423e171aec9d82dca687233f0e4221cb2412a341b4bd1a64e"
+    },
+    {
+      "路径": "scripts/generator-preflight.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "fe98be65b402854fd59479a52f2ffd2ec1935f5ceaa83e56ced6844267fad4d2"
+    },
+    {
+      "路径": "scripts/scope-scenario-design.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "1434d2c8e56a0ff74e81a3a0b1bb9e1ca5a16c79c34242d71f13ea539ac4cfa9"
+    },
+    {
+      "路径": "scripts/source-contract-design.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "3f65a0d25ee597e1ef6e906af3e67eb18b70d449b12d928b0cd01290c3b2c562"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/priority-repair/apply-priority-repair.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d5674a79cc522b532f10da3453f9d62cd6dae7fe8191e5dd0b2a75c7d4c694e1"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/priority-repair/review-current-priorities.mjs",
+      "角色": "执行工具",
+      "内容类型": "优先级评估和发布校验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "bc93e37397f5d155484414d554293b41d136f56742fdfad03b0a0b14d5aea1b5"
+    },
+    {
+      "路径": "work/liveshow-user-live-261016-001/user/priority-changes.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮逐条优先级修复对照",
+      "允许定义业务规则": false,
+      "SHA-256": "96b2b9b8810a92fb5f882aa03ef85746ca44cbc3040d68c7b293916826443045"
+    },
+    {
+      "路径": "scripts/projects/luma-live/record-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "记录查询准备选择器，不决定优先级",
+      "允许定义业务规则": false,
+      "SHA-256": "818ab3130b00aec07c0e23d38e91e819cf8a002a64725b655ba99c10a88a4a54"
+    }
+  ],
+  "执行准备源设计": [
+    "work/liveshow-user-live-261016-001/user/independent-source-contracts.json"
+  ]
+}

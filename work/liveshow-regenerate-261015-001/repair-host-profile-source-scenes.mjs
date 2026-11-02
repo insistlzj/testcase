@@ -1,0 +1,16 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {refineContracts} from './refine-source-contracts.mjs';
+import {fingerprint,requirementBranchHash,sealCoverageBranches,reviewHash} from '../../scripts/requirement-traceability.mjs';
+import {runGeneratorPreflight,assertGeneratorPreflightCurrent} from '../../scripts/generator-preflight.mjs';
+const b='work/liveshow-regenerate-261015-001',d=b+'/user',script=b+'/repair-host-profile-source-scenes.mjs',check=await runGeneratorPreflight(process.cwd());
+const read=async n=>JSON.parse(await fs.readFile(d+'/'+n)),save=async(n,v)=>fs.writeFile(d+'/'+n,JSON.stringify(v,null,2)+'\n');
+const [contracts,discovery]=await Promise.all(['independent-source-contracts.json','source-scenario-discovery.json'].map(read));
+const pairs=[['SC-72FB4B48D01594','SC-4093D976CDF537'],['SC-38B9FCFD3F1220','SC-6F09CD69986112'],['SC-97E63B27020AA2','SC-4C633379626B24'],['SC-8C578C6EC674C5','SC-34B15DDE4AEC64'],['SC-83D892A48F5DB2','SC-FB7F98BE845D7B'],['SC-CB73D4C4361160','SC-EB83F11F1E7A79'],['SC-706B68DDC941F7','SC-0D38A8F9E187B5']];
+const review='逐原始主播资料卡单结果场景核对同角色、同入口、同动作及当前实际账号，绑定头像、昵称、财富等级、在线、禁言和满员拒绝授权及上限提示。原始SC和原始条件结果保留，同义完整路径合并。答谢关闭和预填的组合原始分支、粉丝团身份、踢出状态、确认弹窗与跨端同步仍保留待继续处理，不由本批单结果观察替代。';
+const replacements=new Map();
+for(const [a,z]of pairs){const old=contracts.场景契约.find(p=>p.场景标识===a),q=contracts.场景契约.find(p=>p.场景标识===z),source=discovery.场景.find(p=>p.场景标识===a);assert(old&&q&&source&&!q.尚缺内容.length);assert.deepEqual(old.规则标识,q.规则标识);const p=structuredClone(q);Object.assign(p,{场景标识:a,规则标识:old.规则标识,来源:old.来源,源场景类型:old.源场景类型,来源解析复核:old.来源解析复核||{原始契约:structuredClone(old),原始场景:structuredClone(source),同义来源设计:z,原因:review}});replacements.set(a,p);}
+console.log(await refineContracts('user',p=>{const q=replacements.get(p.场景标识);if(!q)return;Object.assign(p,q);if(p.字段设计复核)p.字段设计复核.绑定SHA256=fingerprint({来源:p.来源,用例契约:p.用例契约,场景:p.场景,验证子项:p.验证子项});return review;},{includeUnplanned:true}));
+for(const s of discovery.场景){const p=replacements.get(s.场景标识);if(!p)continue;s.来源解析复核??={原始条件:structuredClone(s.条件),原始结果:s.结果,原始参数:structuredClone(s.参数),原因:review};s.结果=p.用例契约.预期结果[0];}await save('source-scenario-discovery.json',discovery);
+const cov=await read('requirement-coverage.json'),units=await read('requirement-units.json');for(const row of cov.逐项){const byId=new Map((row.分支基线||[]).map(x=>[x.标识,x.源场景标识]));let changed=false;for(const rr of row.结果基线||[]){if(rr.分支标识.length!==1)continue;const p=replacements.get(byId.get(rr.分支标识[0]));if(!p||rr.结果说明===p.用例契约.预期结果[0])continue;row.分支细化记录??=[];row.分支细化记录.push({原因:review,原始结果基线:structuredClone(rr)});rr.结果说明=p.用例契约.预期结果[0];changed=true;}if(changed)row.分支基线复核={说明:review,内容SHA256:requirementBranchHash(units.find(u=>u.标识===row.来源标识),row)};}sealCoverageBranches(units,cov);cov.语义复核={说明:review,内容SHA256:reviewHash(cov)};await save('requirement-coverage.json',cov);
+const mp=d+'/generation-input-manifest.json',m=JSON.parse(await fs.readFile(mp));if(!m.输入文件.some(e=>e.路径===script))m.输入文件.push({路径:script,角色:'执行工具',内容类型:'主播资料卡原始单结果场景绑定，保留原场景与未设计分支',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await fs.writeFile(mp,JSON.stringify(m,null,2)+'\n');await assertGeneratorPreflightCurrent(process.cwd(),check);console.log({原场景补齐:pairs.length,删除场景:0});

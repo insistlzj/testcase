@@ -1,0 +1,25 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {currentDesign} from './reviewed-current-design.mjs';
+import {publishSourceContracts} from './source-contract-publisher.mjs';
+import {refineContracts} from './refine-source-contracts.mjs';
+import {selectPreparation,recordPreparationReview} from '../../scripts/execution-preparation.mjs';
+import {fingerprint} from '../../scripts/requirement-traceability.mjs';
+import {runGeneratorPreflight,assertGeneratorPreflightCurrent} from '../../scripts/generator-preflight.mjs';
+const b='work/liveshow-regenerate-261015-001',d=b+'/user',script=b+'/author-host-confirmation-actions.mjs',folder=d+'/test-data/host-confirmation-actions',page='views/live-room-host/profile-host.html';
+const extraction=JSON.parse(await fs.readFile(d+'/source-rule-extraction.json')),rows=[];
+const open=['点击本场贡献榜','切换至观众','点击独立记录唯一昵称N对应的观众记录','点击更多操作'];
+const viewer='U1是当前持续在线的正常普通观众，与H1无双向拉黑且不在本场黑名单；从U1自己资料事先独立记录实际ID和当前唯一昵称N，本场无其他同昵称观众；除各条明确的准备或操作外，期间身份、关系及当前场次不变';
+const add=(action,pre,step)=>rows.push({rule:'BR-2251A4D4F790C2',description:`验证主播${action}先打开确认弹窗`,point:`${action}的二次确认入口`,pre:[viewer,...pre],steps:[...open,step,`查看本次${action}操作的共用确认弹窗`],result:`本次${action}操作的确认弹窗已打开`});
+add('设置房管',['U1当前仍关注H1但尚未获其房管授权，H1当前没有其他房管，独立保存正常关注及空授权准备记录'],'点击U1的设为房管开关，将其切换为开启');
+add('取消房管',['U1当前仍关注H1且已通过正常设置并确认获其有效房管授权，独立保存双方实际ID及正常授权记录'],'点击U1的设为房管开关，将其切换为关闭');
+add('禁言',['U1本场尚未被禁言，已独立核对本场正常准备记录'],'点击U1的禁言开关，将其切换为开启');
+add('恢复发言',['U1已在本场由H1正常打开更多操作并开启禁言、确认成功，独立记录真实用户和当前场次；之后未恢复发言'],'点击U1的禁言开关，将其切换为关闭');
+add('踢出观众',[],'点击踢出直播间');
+assert.equal(rows.length,5);
+const check=await runGeneratorPreflight(process.cwd()),fixture=folder+'/dataset-template.json',readme=folder+'/README.md',data={性质:'本轮主播处置确认正常准备数据，全部未执行',场景:rows.map((r,i)=>({数据标识:`HOST-CONFIRM-${String(i+1).padStart(2,'0')}`,场景:r.description,准备:r.pre,独立预期:r.result,实际主播及观众映射:[],实际正常关注和授权记录:[],实际授权顺序及时间:[],实际结果:null,测试结果:'未测'}))};
+await fs.mkdir(folder,{recursive:true});const instructions='# 主播处置确认入口准备\n\n五组独立执行。H1正常登录、选择中文并在普通房直播；U1是正常在线观众，实际ID和本场唯一昵称N从其自己资料独立记录。经本场贡献榜→观众→N对应记录打开资料卡，再点更多操作，使用真实设为房管或禁言开关及踢出直播间入口。不同动作按各条正常准备当前房管和禁言状态，不能从其他场次复制。设置房管组仍关注且未授权、现有0人；取消组已正常授权；恢复发言组先正常禁言并确认。\n\n本批只观察共用确认弹窗被打开，不继续确认并完成处置，不臆造弹窗文案、按钮标签或权限执行结果。弹窗后的实际处置、并发及状态同步仍需单独设计。原始自动解析中的取消禁言和恢复踢出不作为新增业务动作：当前原文明确列的是设置房管、取消房管、禁言、恢复发言和踢出。\n\n实际账号、场次、正常准备记录及执行结果均留空，执行时填写副本。全部未测，没有实际设置、取消、禁言或踢出。\n';
+for(const[p,v]of[[fixture,JSON.stringify(data,null,2)+'\n'],[readme,instructions]]){try{assert.equal(await fs.readFile(p,'utf8'),v,'不覆盖不同准备或执行记录');}catch(e){if(e.code!=='ENOENT')throw e;await fs.writeFile(p,v);}}
+const review='回读当前原文设置或取消房管、禁言或恢复发言、踢出的五个真实动作及共用确认弹窗要求。每条从实际更多操作菜单进入，执行角色固定主播H1，观众实际身份来自独立资料。只观察当前动作的确认弹窗打开，不先确认执行再反推曾有弹窗，不编造弹窗文案或DOM复用事实。原自动解析把词组误展开为取消禁言及恢复踢出，后续保留原始条件快照并按明确原文修正；这不是新增恢复踢出的产品需求。';
+console.log(await publishSourceContracts(d,(r,p,x,index)=>rows.filter(q=>q.rule===r.规则标识).map(q=>{const item=currentDesign(r,index.页面[page],{description:q.description,point:q.point,pre:['执行主播H1已正常登录并选择中文，正在自己的普通房直播，独立记录当前实际场次ID',...q.pre],steps:q.steps,result:q.result,data:[`正常准备见${readme}，本条独立数据及空执行记录见${fixture}中的“${q.description}”`],role:'主播',priority:'P2',priorityReason:'关键房间处置应先打开当前动作的确认流程',type:'功能需求',proof:extraction.规则.filter(z=>[q.rule,...(q.supports||[])].includes(z.规则标识)).flatMap(z=>z.来源),review});item.页面=[page];item.准备引用=[{路径:fixture,SHA256:fingerprint(Buffer.from(JSON.stringify(data,null,2)+'\n')),位置:q.description,用途:'本条独立准备数据与空执行记录，禁止定义业务规则'}];selectPreparation(item,item.执行准备设计.条件用途,{删去条件的影响:review,优先级判断:item.优先级依据});recordPreparationReview(item,review);return item;}),script));console.log(await refineContracts('user',()=>undefined));
+const mp=d+'/generation-input-manifest.json',m=JSON.parse(await fs.readFile(mp));for(const p of[fixture,readme])if(!m.输入文件.some(e=>e.路径===p))m.输入文件.push({路径:p,角色:'本次派生产物',内容类型:'本轮主播处置确认正常准备数据，未执行业务',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await fs.writeFile(mp,JSON.stringify(m,null,2)+'\n');await assertGeneratorPreflightCurrent(process.cwd(),check);

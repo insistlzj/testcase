@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';
+import {loadPreparationInput} from './validate-preparation-input.mjs';
+import {executionInputs} from './execution-inputs.mjs';
 import { mainBasisConfig } from './mainbasis.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -82,6 +84,8 @@ export async function discover() {
 
 export async function generate(baselinePath, oldCatalogPath) {
   await validateDiscovery(taskDir,root,{phase:'pre-generate'});
+  const preparation=await loadPreparationInput(root,await read('generation-input-manifest.json'),taskDir);
+  const sceneFor=testcase=>library.场景.find(s=>(testcase.备注 || []).some(n=>n.startsWith('场景：')&&n.slice(3).split('、').includes(s.场景标识)));
   const discovery = await read('discovery-baseline.json'), rules = await read('business-rule-catalog.json'), library = await read('test-scenario-library.json');
   if (hash(rules) !== discovery.规则SHA256 || hash(library) !== discovery.场景SHA256) throw new Error('独立发现基线已变化，须先重新发现');
   const language = await loadTestcaseLanguageRules();
@@ -111,6 +115,7 @@ export async function generate(baselinePath, oldCatalogPath) {
     // A post-exit value has no observable panel until rejoining. Isolate this
     // historical design; the source model supplies the executable recovery path.
     if (/退出粉丝团/u.test(testcase.操作步骤.join(' ')) && /粉丝等级|亲密度/u.test(testcase.预期结果.join(' ')) && !/点击加入/u.test(testcase.操作步骤.join(' '))) {valid=false;isolation='退出后未提供等级观察入口，改由重新加入后的场景验证；保留隔离记录';}
+    if(valid){try{await preparation.checkCase(testcase,sceneFor(testcase));}catch(error){valid=false;isolation=error.message;}}
     historical.push({ 原用例: testcase.用例编号, 当前规则: [...new Set(bindings)], 来源单元:sourceUnits.map(u=>u.单元标识),结论: valid ? '当前原文仍存在，保留既有用例；场景覆盖另行核对' : '需要重审', 原因: valid ? '当前证据引用和既有设计一致' : isolation });
     if (valid) retained.push(testcase);
   }
@@ -120,12 +125,13 @@ export async function generate(baselinePath, oldCatalogPath) {
   await startStage(taskDir, 'generate-dedup', { 输入数量: library.场景.length });
   const cases = retained.map(c => structuredClone(c));
   const decisions = [];
-  const caseKey = c => hash([c.功能结构.match(/（(.+)视角）/u)?.[1] || c.前置条件[0], c.前置条件, c.操作步骤, c.预期结果]);
+  const caseKey = c => hash([c.功能结构.match(/（(.+)视角）/u)?.[1] || c.前置条件[0], c.前置条件, executionInputs(c), c.操作步骤, c.预期结果]);
   const existingKeys = new Map(cases.map(c => [caseKey(c), c]));
   const validationIssues = [];
   for (const scenario of library.场景) {
     if (!scenario.设计 || before.find(c => c.场景标识 === scenario.场景标识)?.状态 === '已覆盖') continue;
     const draft = structuredClone(scenario.设计);
+    try{await preparation.checkCase(draft,scenario);}catch(error){validationIssues.push({场景:scenario.场景标识,问题:[error.message]});continue;}
     const key = caseKey(draft);
     if (existingKeys.has(key)) { const target=existingKeys.get(key);mergeScenarioTrace(target,scenario);decisions.push({ 场景: scenario.场景标识, 判定: '合并', 原因: '角色、前提、动作、结果相同，合并直接来源并重新验证覆盖', 目标: target.用例描述 }); continue; }
     const check = validateTestcaseRecords({ 测试用例: [{...draft,序号:1,用例编号:'LIVE-0001'}], 需求待确认: [] }, language);
@@ -144,7 +150,7 @@ export async function generate(baselinePath, oldCatalogPath) {
   await write('current-testcase-candidate.json', candidate);
   await write(finalName, candidate);
   await write('historical-case-comparison.json', { 发现基线: discovery, 比较时间: now(), 比较结果: historical,编号对应:renumber, 候选SHA256: hash(candidate) });
-  await write('semantic-dedup-review.json', { 比较键: '角色、前提、动作、结果', 处理: decisions, 局部隔离: validationIssues });
+  await write('semantic-dedup-review.json', { 比较键: '角色、前提、执行数据与准备、动作、结果', 处理: decisions, 局部隔离: validationIssues });
   await write('coverage-after.json', { 场景库SHA256: hash(library), 记录: after, 声明校验问题: issues, 执行覆盖: '未执行产品测试；已覆盖仅表示用例设计满足场景契约' });
   const elements = await read('page-elements.json');
   const reviews = coverageReviews(rules.规则, library.场景, after, elements);

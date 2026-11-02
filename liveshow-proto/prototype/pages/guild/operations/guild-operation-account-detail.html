@@ -20,7 +20,6 @@
         <a class="guild-back" href="guild-operation-accounts.html">‹</a>运营账号主页
       </header>
       <div class="guild-page-body">
-        <p class="guild-operation-note locked state-hide" id="lockNote">平台已锁定该运营账号的公会管理权限，当前仅可查看。</p>
         <section class="guild-form-card">
           <div class="guild-operation-detail-head">
             <i class="directory-avatar" id="avatar"></i>
@@ -63,7 +62,7 @@
     <div class="guild-mask state-hide" id="managementSheet">
       <section class="guild-sheet guild-operation-management-sheet" role="dialog" aria-modal="true" aria-labelledby="managementTitle">
         <header><h2 id="managementTitle">管理运营账号</h2><button class="guild-sheet-close" id="closeManagement" type="button" aria-label="关闭">×</button></header>
-        <div class="guild-operation-sheet-status"><span>账号状态</span><div id="statusControl"><button class="guild-inline-switch" id="statusSwitch" type="button" role="switch" aria-label="账号状态"></button><span class="guild-operation-sheet-current-status" id="statusValue"></span></div></div>
+        <div class="guild-operation-sheet-status"><span>账号状态</span><div id="statusControl"><strong class="guild-permission-locked state-hide" id="statusLockHint">权限已锁定</strong><button class="guild-inline-switch" id="statusSwitch" type="button" role="switch" aria-label="账号状态"></button></div></div>
         <button class="guild-primary-action" id="sheetCoinBtn" type="button">发放金币</button>
       </section>
     </div>
@@ -84,7 +83,13 @@
       const params = new URLSearchParams(location.search);
       const item = store.accounts.find((account) => account.id === params.get("id")) || store.accounts[0];
       const guild = store.guilds.find((candidate) => candidate.id === item.guildId);
-      let locked = Boolean(item.managementLocked);
+      const lockDemoKey = "luma-guild-operation-account-lock-demo";
+      const lockDemoStorage = Luma.storage("session");
+      let locked = (() => {
+        const next = lockDemoStorage.getItem(lockDemoKey) !== "locked";
+        lockDemoStorage.setItem(lockDemoKey, next ? "locked" : "normal");
+        return next;
+      })();
       let rangeStart = "2026-08-01";
       let rangeEnd = "2026-08-29";
       let selectedShortcut = "thisMonth";
@@ -146,11 +151,8 @@
         statusControl.dataset.status = item.status;
         statusSwitch.classList.toggle("active", enabled);
         statusSwitch.setAttribute("aria-checked", String(enabled));
-        statusValue.textContent = enabled ? "启用" : "禁用";
-        statusValue.className = `guild-operation-sheet-current-status ${enabled ? "success" : "danger"}`;
         statusSwitch.disabled = locked;
-        sheetCoinBtn.disabled = locked;
-        lockNote.classList.toggle("state-hide", !locked);
+        statusLockHint.classList.toggle("state-hide", !locked);
         renderConsumption();
       }
 
@@ -177,7 +179,7 @@
       manageBtn.onclick = () => { managementSheet.classList.remove("state-hide"); document.body.classList.add("guild-sheet-open"); };
       closeManagement.onclick = closeSheet;
       managementSheet.onclick = (event) => { if (event.target === managementSheet) closeSheet(); };
-      statusSwitch.onclick = () => { if (locked) return; item.status = item.status === "enabled" ? "disabled" : "enabled"; render(); Luma.toast(item.status === "enabled" ? "账号已启用" : "账号已禁用"); };
+      statusSwitch.onclick = () => { if (locked) return Luma.toast("权限已锁定"); item.status = item.status === "enabled" ? "disabled" : "enabled"; render(); Luma.toast(item.status === "enabled" ? "账号已启用" : "账号已禁用"); };
       sheetCoinBtn.onclick = () => {
         const available = Math.max(0, Math.min(guild.singleAccountMonthlyLimit - item.issued, guild.monthlyQuota - guild.issued));
         coinAmount.max = available;
@@ -215,8 +217,9 @@
       document.addEventListener("click", (event) => { if (!event.target.closest(".guild-operation-consumption-tools")) closeShortcutMenu(); });
       document.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeSheet(); closeCoinDialog(); closeShortcutMenu(); } });
       render();
+      if (locked) manageBtn.click();
       window.parent.postMessage({ type: "luma-page", file: "guild-operation-account-detail.html", query: location.search }, "*");
-      Luma.registerStates({ "页面状态": { "正常": () => { closeSheet(); closeCoinDialog(); rangePicker.close(); closeShortcutMenu(); }, "选择日期": rangePicker.open, "管理": () => manageBtn.click(), "发放金币": () => { manageBtn.click(); sheetCoinBtn.click(); } }, "账号状态": { "启用": () => { item.status = "enabled"; render(); }, "禁用": () => { item.status = "disabled"; render(); } }, "管理权限": { "正常": () => { item.managementLocked = false; locked = false; render(); }, "平台锁定": () => { item.managementLocked = true; locked = true; render(); } } });
+      Luma.registerStates({ "页面状态": { "正常": () => { closeSheet(); closeCoinDialog(); rangePicker.close(); closeShortcutMenu(); }, "选择日期": rangePicker.open, "管理": () => manageBtn.click(), "发放金币": () => { manageBtn.click(); sheetCoinBtn.click(); } }, "账号状态": { "启用": () => { item.status = "enabled"; render(); }, "禁用": () => { item.status = "disabled"; locked = true; render(); } }, "管理权限": { "正常": () => { locked = false; render(); }, "平台锁定": () => { locked = true; render(); } } });
     </script>
   </body>
 </html>

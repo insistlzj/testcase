@@ -12,9 +12,9 @@
     <script src="../../../assets/tokens.js"></script>
     <link
       rel="stylesheet"
-      href="../../../assets/common.css?v=p003-host-room-v25"
+      href="../../../assets/common.css?v=20260917-room-messages-v1"
     />
-    <script src="../../../assets/common.js?v=20260914-direct-live-entry-v1"></script>
+    <script src="../../../assets/common.js?v=20260917-room-messages-v1"></script>
     <script src="../../../assets/mock.js?v=20260811-guild-currency-v1"></script>
     <style>
       .room {
@@ -407,7 +407,7 @@
           <div class="chat-body">
             <div class="chat-meta">
               <b>Andi</b><span class="wealth">Lv.12</span
-              ><span class="lamp">Sari 灯牌 3</span>
+              ><span class="lamp">灯牌 3</span>
             </div>
             <p>今晚的歌单太好听了</p>
           </div>
@@ -417,7 +417,7 @@
           <div class="chat-body">
             <div class="chat-meta">
               <b>Dewi</b><span class="wealth">Lv.8</span
-              ><span class="lamp">Sari 灯牌 1</span>
+              ><span class="lamp">灯牌 1</span>
             </div>
             <p>可以点一首慢歌吗？</p>
           </div>
@@ -548,21 +548,6 @@
         </footer>
       </section>
       <section
-        class="report-confirm state-hide"
-        id="reportConfirm"
-        role="dialog"
-        aria-modal="true"
-      >
-        <div class="report-confirm-card">
-          <b>是否举报</b>
-          <p data-report-copy></p>
-          <div>
-            <button type="button" data-cancel-report>取消</button
-            ><button type="button" data-confirm-report>举报</button>
-          </div>
-        </div>
-      </section>
-      <section
         class="exit-confirm state-hide"
         id="exitConfirm"
         role="dialog"
@@ -577,8 +562,22 @@
           </div>
         </div>
       </section>
+      <section
+        class="moderation-notice state-hide"
+        id="moderationNotice"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="moderationNoticeTitle"
+      >
+        <div class="moderation-notice-card">
+          <i class="moderation-notice-icon">!</i>
+          <h2 id="moderationNoticeTitle">直播间警告</h2>
+          <p id="moderationNoticeText">直播间存在违规，请及时调整。</p>
+          <button type="button" id="moderationNoticeAction">知道了</button>
+        </div>
+      </section>
       <form class="room-input" id="commentForm">
-        <input id="comment" maxlength="80" placeholder="说点什么..." /><button
+        <input id="comment" maxlength="50" placeholder="说点什么..." /><button
           class="btn send"
           id="send"
           type="submit"
@@ -628,7 +627,7 @@
         const item = document.createElement("article");
         item.className = "chat-item";
         item.innerHTML =
-          '<i class="avatar">安</i><div class="chat-body"><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">Sari 灯牌 3</span></div><p></p></div>';
+          '<i class="avatar">安</i><div class="chat-body"><div class="chat-meta"><b>Andi</b><span class="wealth">Lv.12</span><span class="lamp">灯牌 3</span></div><p></p></div>';
         item.querySelector("p").textContent = text;
         chat.append(item);
         comment.value = "";
@@ -701,45 +700,57 @@
       giftsTotal.setAttribute("aria-label", "本场收到礼物 3.26K");
       var luckyNotice = document.createElement("article");
       luckyNotice.className = "lucky-notice";
-      luckyNotice.innerHTML =
-        '<i class="avatar">L</i><div><div class="chat-meta"><b>Lina</b><span class="wealth">Lv.18</span><span class="lamp">Sari 灯牌 8</span></div><p>获得金币 <strong>x 100</strong></p></div>';
+      const hostLuckySamples = [
+        { avatar: "L", name: "Lina", level: "Lv.18", lamp: "灯牌 8", reward: "x 100" },
+        { avatar: "R", name: "Rani", level: "Lv.15", lamp: "灯牌 5", reward: "x 50" },
+        { avatar: "M", name: "Maya", level: "Lv.6", lamp: "灯牌 1", reward: "x 20" }
+      ];
+      const renderHostLucky = (item) => `<i class="avatar">${item.avatar}</i><div><div class="chat-meta"><b>${item.name}</b><span class="wealth">${item.level}</span><span class="lamp">${item.lamp}</span></div><p>获得金币 <strong>${item.reward}</strong></p></div>`;
       giftsTotal.after(luckyNotice);
-      requestAnimationFrame(() => luckyNotice.classList.add("show"));
-      setTimeout(() => {
-        luckyNotice.classList.remove("show");
-        luckyNotice.addEventListener(
-          "transitionend",
-          () => luckyNotice.remove(),
-          { once: true },
-        );
-      }, 5000);
+      const replaceHostBroadcast = (container, content, animateContainer = false) => {
+        const items = animateContainer ? [container] : [...container.children];
+        items.forEach((item) => {
+          item.classList.remove("broadcast-enter");
+          item.classList.add("broadcast-exit");
+        });
+        window.setTimeout(() => {
+          container.innerHTML = content;
+          if (animateContainer) {
+            container.classList.remove("broadcast-exit");
+            container.classList.add("broadcast-enter");
+          } else {
+            [...container.children].forEach((item) => item.classList.add("broadcast-enter"));
+          }
+        }, items.length && container.innerHTML ? 240 : 0);
+      };
+      let hostLuckyIndex = 0;
+      function renderHostLuckyNotice() {
+        replaceHostBroadcast(luckyNotice, renderHostLucky(hostLuckySamples[hostLuckyIndex]), true);
+        hostLuckyIndex = (hostLuckyIndex + 1) % hostLuckySamples.length;
+      }
+      renderHostLuckyNotice();
+      window.setInterval(renderHostLuckyNotice, 2000);
       entryNotice.innerHTML =
-        '<b>Maya</b><span class="wealth">Lv.6</span><span class="lamp">Sari 灯牌 1</span><em>进入直播间</em>';
+        '<b>Maya</b><span class="wealth">Lv.6</span><span class="lamp">灯牌 1</span><em>进入直播间</em>';
       var giftFeed = document.createElement("section");
       giftFeed.className = "gift-feed";
       giftFeed.setAttribute("aria-label", "普通礼物消息");
-      giftFeed.innerHTML = /* HTML */ `<article class="gift-message">
-          <i class="avatar">M</i>
-          <div class="gift-copy">
-            <div class="chat-meta">
-              <b>Maya</b><span class="wealth">Lv.6</span
-              ><span class="lamp">Sari 灯牌 1</span>
-            </div>
-            <small>送出 鲜花</small>
-          </div>
-          <i class="gift-symbol">✦</i><b class="gift-count">x 1</b>
-        </article>
-        <article class="gift-message">
-          <i class="avatar">R</i>
-          <div class="gift-copy">
-            <div class="chat-meta">
-              <b>Rani</b><span class="wealth">Lv.15</span
-              ><span class="lamp">Sari 灯牌 5</span>
-            </div>
-            <small>送出 星光</small>
-          </div>
-          <i class="gift-symbol">☆</i><b class="gift-count">x 2</b>
-        </article>`;
+      const hostGiftSamples = [
+        { avatar: "M", name: "Maya", level: "Lv.6", lamp: "灯牌 1", gift: "鲜花", symbol: "✦", count: "x 1" },
+        { avatar: "R", name: "Rani", level: "Lv.15", lamp: "灯牌 5", gift: "星光", symbol: "☆", count: "x 2" },
+        { avatar: "L", name: "Lina", level: "Lv.18", lamp: "灯牌 8", gift: "麦克风", symbol: "♩", count: "x 1" }
+      ];
+      const renderHostGift = (item) => `<article class="gift-message"><i class="avatar">${item.avatar}</i><div class="gift-copy"><div class="chat-meta"><b>${item.name}</b><span class="wealth">${item.level}</span><span class="lamp">${item.lamp}</span></div><small>送出 ${item.gift}</small></div><i class="gift-symbol">${item.symbol}</i><b class="gift-count">${item.count}</b></article>`;
+      let hostGiftIndex = 0;
+      function renderHostGiftFeed() {
+        replaceHostBroadcast(giftFeed, [
+          renderHostGift(hostGiftSamples[hostGiftIndex]),
+          renderHostGift(hostGiftSamples[(hostGiftIndex + 1) % hostGiftSamples.length])
+        ].join(""));
+        hostGiftIndex = (hostGiftIndex + 1) % hostGiftSamples.length;
+      }
+      renderHostGiftFeed();
+      window.setInterval(renderHostGiftFeed, 2000);
       entryNotice.after(giftFeed);
       var moreActions = document.querySelector("#moreActions");
       var allActions = document.createElement("section");
@@ -903,33 +914,22 @@
         };
       roomUserSheet.querySelector("[data-user-report]").onclick = function () {
         roomUserMoreMenu.classList.add("state-hide");
-        window.openRoomReportConfirm(
-          roomUserSheet.querySelector("[data-user-name]").textContent,
-        );
+        var query = new URLSearchParams({
+          name: roomUserSheet.querySelector("[data-user-name]").textContent.trim(),
+          id: roomUserSheet.querySelector("[data-user-id]").textContent.replace(/\D/g, ""),
+          return: "live-room-host.html",
+        });
+        location.href = "live-room-user-report.html?" + query;
       };
       roomUserSheet.querySelector("[data-user-block]").onclick = function () {
         roomUserMoreMenu.classList.add("state-hide");
-        Luma.toast("已拉黑该用户");
+        roomUserSheet.classList.add("state-hide");
+        Luma.toast("已拉黑该用户，对方已退出直播间");
       };
       roomUserManager.onchange = function () {
         isUserManager = this.checked;
         Luma.toast(isUserManager ? "已设为房管" : "已取消房管");
       };
-      var roomReportConfirm = document.querySelector("#reportConfirm");
-      window.openRoomReportConfirm = function (name) {
-        roomReportConfirm.querySelector("[data-report-copy]").textContent =
-          "是否举报 " + name + "？";
-        roomReportConfirm.classList.remove("state-hide");
-      };
-      roomReportConfirm.querySelector("[data-cancel-report]").onclick =
-        function () {
-          roomReportConfirm.classList.add("state-hide");
-        };
-      roomReportConfirm.querySelector("[data-confirm-report]").onclick =
-        function () {
-          roomReportConfirm.classList.add("state-hide");
-          Luma.toast("已提交举报");
-        };
     </script>
     <style>
       .profile-more {
@@ -1177,15 +1177,6 @@
         background: var(--g1);
         color: var(--g7);
         min-width: 206px;
-        opacity: 0;
-        transform: translateX(-120%);
-        transition:
-          transform 0.32s ease,
-          opacity 0.32s ease;
-      }
-      .lucky-notice.show {
-        opacity: 1;
-        transform: translateX(0);
       }
       .lucky-notice .avatar {
         width: 28px;
@@ -1258,6 +1249,22 @@
         border-radius: 999px;
         background: var(--g1);
         color: var(--g7);
+      }
+      .broadcast-enter {
+        animation: broadcast-enter 280ms cubic-bezier(.2,.8,.2,1) both;
+      }
+      .broadcast-exit {
+        animation: broadcast-exit 240ms ease-in both;
+      }
+      @keyframes broadcast-enter {
+        from { opacity: 0; transform: translateX(-20px) scale(.96); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      @keyframes broadcast-exit {
+        to { opacity: 0; transform: translateY(-10px) scale(.98); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .broadcast-enter, .broadcast-exit { animation-duration: 1ms; }
       }
       .gift-message .avatar {
         width: 32px;
@@ -1888,7 +1895,86 @@
         background: var(--g1) !important;
         color: var(--g7) !important;
       }
+      .moderation-notice {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgb(0 0 0 / 42%);
+      }
+      .moderation-notice-card {
+        width: min(294px, 100%);
+        padding: 24px 18px 18px;
+        border-radius: 10px;
+        background: var(--g7);
+        text-align: center;
+        box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+      }
+      .moderation-notice-icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        margin: 0 auto 12px;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff1d6;
+        color: #a76b00;
+        font-style: normal;
+        font-weight: 700;
+      }
+      .moderation-notice-card h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .moderation-notice-card p {
+        margin: 9px 0 19px;
+        color: var(--g3);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .moderation-notice-card button {
+        width: 100%;
+        height: 38px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--g1);
+        color: var(--g7);
+        font: 14px inherit;
+        cursor: pointer;
+      }
     </style>
+    <script>
+      (() => {
+        const notice = document.querySelector("#moderationNotice");
+        const title = document.querySelector("#moderationNoticeTitle");
+        const text = document.querySelector("#moderationNoticeText");
+        const action = document.querySelector("#moderationNoticeAction");
+
+        function showModerationNotice(kind) {
+          const forced = kind === "强制关播";
+          title.textContent = forced ? "直播已被关闭" : "直播间警告";
+          text.textContent = forced
+            ? "直播间存在违规，平台已关闭本场直播。"
+            : "直播间存在违规，请及时调整。";
+          action.textContent = "知道了";
+          action.onclick = () => {
+            notice.classList.add("state-hide");
+            if (forced) location.href = "live-end-host.html";
+          };
+          notice.classList.remove("state-hide");
+        }
+
+        Luma.registerStates({
+          举报处置通知: {
+            警告: () => showModerationNotice("警告"),
+            强制关播: () => showModerationNotice("强制关播"),
+          },
+        });
+        if (new URLSearchParams(location.search).get("moderation") === "warning") showModerationNotice("警告");
+      })();
+    </script>
     <script>
       !(function () {
         var quick = document.querySelector(".quick");

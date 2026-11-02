@@ -1,0 +1,38 @@
+{
+  "原因": "仅用户Q-0017明确的本人直播卡片自会话查看入口；不重置批次、计时或全量分支，不读取历史用例；源设计仍从当前两份MainBasis输入生成。",
+  "旧MainBasisSHA256": "3dec016fc524fd54f903ee095a5f44af8f58369e1bcbb270cec36b3fb84e5e9e",
+  "新MainBasisSHA256": "c4010327c223782dca06a306de10c88b3669d92a019a6b19c1373dd1ebda719c",
+  "受影响来源": [
+    {
+      "旧来源": {
+        "标识": "05699e860fc8b7133b5154f318c0fd3d9b3a08b80f90dd5c056ffc3ca3b34876",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-ended-warning-route-261028-001/context-checkpoint.json"
+      },
+      "新来源": {
+        "标识": "f1ed4585dd7c40a9e5e7137fe32a8ada7080fb311cee03e32e4391b76bef1a37",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 5,
+        "原文": "context checkpoint：work/liveshow-three-ends-261016-001/basis-self-message-entry-261028-001/context-checkpoint.json"
+      }
+    },
+    {
+      "旧来源": {
+        "标识": "ba02b65331af00f3c8fb613d8dd9945b2390da7511873542680aec6a897a061b",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 3237,
+        "原文": "| 我的消息 | 置顶，可将直播卡片发送给自己。 |"
+      },
+      "新来源": {
+        "标识": "fb160ae4a469fba066df76fde2fed20d563239b9946c42133c7f8b47c82471a2",
+        "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+        "行": 3237,
+        "原文": "| 我的消息 | 分享接收对象中置顶，可将直播卡片发送给自己；发送后消息列表新增“我的消息”会话，点击查看本人发送的直播卡片（2026-10-28 用户确认Q-0017）。 |"
+      }
+    }
+  ],
+  "未变化分支数": 7952,
+  "源场景提取": "从新MainBasis重新读取当前用户批注段，不由候选反填",
+  "其他两端": "未修改，原版本保留；将来续办须按新基线核对"
+}

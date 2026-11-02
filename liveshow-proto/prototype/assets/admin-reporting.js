@@ -220,5 +220,6 @@
   }
 
   const exportReport = (name, count) => Luma.toast(`已按当前条件导出${name}，共 ${count} 条`);
-  window.LUMA_REPORTING = { compact, metrics, lineChart, bars, groupedBars, validateDates, bindTimePresets, timeLabels, exportReport };
+  const formatFixedMoney = (value) => `$${new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}`;
+  window.LUMA_REPORTING = { compact, metrics, lineChart, bars, groupedBars, validateDates, bindTimePresets, timeLabels, exportReport, formatArpu: formatFixedMoney, formatFixedMoney };
 })();

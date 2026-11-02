@@ -1,0 +1,956 @@
+[
+  {
+    "规则": "BR-EA86672FB9F7F5",
+    "条款": "退会通过或被公会移除 -> 退出公会并失去主播身份",
+    "核销原发现": 4,
+    "独立结果": [
+      "SC-8BD88124175E7E",
+      "SC-00A880C7A0E466",
+      "SC-06B55C3A02D63B",
+      "SC-D7A221A9818C82"
+    ],
+    "语义依据": "公会长二次确认通过退会或在主播详情成功移除后，分别观察原主播本人公会详情已退出及开始直播转入申请主播流程；现有账号ID、金币和在播观众结果仍独立保留。"
+  },
+  {
+    "合并静态发现": "SC-084B45A432135D",
+    "原设计": {
+      "场景标识": "SC-084B45A432135D",
+      "规则标识": [
+        "BR-A2C4F175D5E6CC"
+      ],
+      "源场景类型": "逐条业务语义设计",
+      "来源": [
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2877",
+          "原文": "5. 同页提供入会申请中、已加入、入会已驳回、入会已失效、退会申请中、退会已驳回、退会已失效、已退出八个视图。退会申请中或被驳回时，公会关系仍为已加入；退会通过或主播被移除后变为已退出。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        }
+      ],
+      "页面": [
+        "guild-detail.html"
+      ],
+      "说明": "直接按当前源规则设计具体前提、执行动作与单一观察结果；尚未设计的原分支继续保留",
+      "尚缺内容": [],
+      "执行角色": "普通用户U1本人",
+      "目标端": "用户App",
+      "入口": "liveshow-proto/prototype/pages/user/guild/guild-detail.html",
+      "验证子项": "已退出关系已退出",
+      "场景": "验证本人公会历史申请范围、关系及退出入口",
+      "用例类型": "功能需求",
+      "入口证据": [
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2762",
+          "原文": "- 返回；a；[aria-label=\"返回\"]。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2763",
+          "原文": "- 查看 ${guild.name} 公会详情；button；[data-guild=\"${guild.id}\"][aria-label=\"查看 ${guild.name} 公会详情\"]；模板文案须复核运行态。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2767",
+          "原文": "用户查看自己申请过的公会及当前关系状态，进入公会详情查看入会、退出申请记录和处理结果。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2772",
+          "原文": "| 字段 | 规则 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2775",
+          "原文": "| --- | --- |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2778",
+          "原文": "| 公会头像 | 展示对应公会的头像。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2781",
+          "原文": "| 公会名称 | 展示对应公会的当前名称。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2784",
+          "原文": "| 公会 ID | 公会的唯一标识。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2787",
+          "原文": "| 关系状态 | 展示当前账号与该公会的关系状态：申请中、已加入、已驳回、已失效或已退出。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2792",
+          "原文": "1. 数据范围：仅展示当前账号申请过的公会，包含申请中、已加入、申请被驳回、已失效及已退出的公会；历史记录不会因失效或退出而移除。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2795",
+          "原文": "2. 展示单位：同一公会只展示一张卡片，多次入会、退出申请归入该公会详情。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2798",
+          "原文": "3. 排序：按每个公会最近一次入会或退出申请的提交时间倒序排列，最近提交的在前。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2801",
+          "原文": "4. 卡片展示当前公会关系状态；单笔申请的审核结果在详情中查看。退出申请被驳回时，仍保留已加入关系。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2806",
+          "原文": "点击公会卡片 -> 进入对应公会详情 P032-3，查看公会关系及申请时间轴。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2814",
+          "原文": "- ‹；button；button:source-17。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2815",
+          "原文": "- 申请退出；button；#applyLeave。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2819",
+          "原文": "用户查看指定公会资料、当前关系和入会及退出申请时间轴，并在符合条件时申请退出。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2824",
+          "原文": "| 字段 | 规则 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2827",
+          "原文": "| --- | --- |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2830",
+          "原文": "| 公会头像 / 名称 / ID | 展示所选公会的当前资料。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2833",
+          "原文": "| 关系状态 | 当前账号与该公会的关系，不等同于单笔申请状态。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2836",
+          "原文": "| 申请类型 / 状态 | 每条时间轴卡片展示加入或退出申请及其处理状态。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2839",
+          "原文": "| 提交时间 | 展示对应申请的提交时间，用于时间轴排序。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2842",
+          "原文": "| 处理时间 | 已处理且有处理时间时展示。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2845",
+          "原文": "| 申请 | 展示该笔申请填写的原因；无内容时隐藏。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2848",
+          "原文": "| 驳回 | 申请被驳回且有驳回原因时展示。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2851",
+          "原文": "| 失效原因 / 时间 | 申请已失效时展示对应原因和失效时间。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2854",
+          "原文": "| 姓名 / 电话 | 展开加入申请单的申请资料后，展示该笔申请提交时填写的姓名与电话，只读。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2857",
+          "原文": "| 本人照片 | 展示本次申请提交的本人照片材料。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2860",
+          "原文": "| 证件类型 / 正反面照片 | 展示申请时选择的 KTP 或 SIM 及对应正反面材料，只读。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2865",
+          "原文": "1. 数据范围：当前账号与所选公会的关系及全部入会、退出申请。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2868",
+          "原文": "2. 排序：申请时间轴按提交时间倒序展示。最新排最前。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2871",
+          "原文": "3. 公会与平台依次审核；公会通过后自动进入平台审核，无需用户再次提交。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2874",
+          "原文": "4. 退会通过或被公会移除 -> 退出公会并失去主播身份；直播权限同步失效。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2877",
+          "原文": "5. 同页提供入会申请中、已加入、入会已驳回、入会已失效、退会申请中、退会已驳回、退会已失效、已退出八个视图。退会申请中或被驳回时，公会关系仍为已加入；退会通过或主播被移除后变为已退出。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2880",
+          "原文": "6. 平台终审待审核时公会停用，入会申请已失效；退会待审核时主播被移除，退会申请已失效。均保留旧单的原因和时间，只读展示。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2883",
+          "原文": "7. 所有视图中的加入申请单均保留该笔申请的资料快照，不受审核状态或当前公会关系影响；资料只读，不随个人资料后续变更。图片以材料占位展示，不显示文件名。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2888",
+          "原文": "1. 已加入且无处理中退会申请 -> 展示“申请退出”，点击进入退出申请页；其他状态不展示该入口。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2891",
+          "原文": "2. 点击返回 -> 进入我的公会 P032。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2894",
+          "原文": "3. 每张加入申请单的申请资料默认收起；点击“申请资料”展开，再次点击收起，各申请单独立控制。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2902",
+          "原文": "- ‹；button；#back。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2904",
+          "原文": "- 提交申请；button；#submit。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2908",
+          "原文": "已加入公会的用户填写退会原因，提交退出当前公会的申请。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2913",
+          "原文": "| 字段 | 规则 |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2916",
+          "原文": "| --- | --- |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2919",
+          "原文": "| 当前公会 | 来源于当前有效公会关系，只读。 |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2922",
+          "原文": "| 退会原因 | 必填，去除首尾空格后不能为空。 |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2927",
+          "原文": "1. 同一时间只能存在一笔处理中退会申请。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2930",
+          "原文": "2. 公会驳回 -> 保留公会关系和主播身份，可重新提交。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2933",
+          "原文": "3. 退会申请通过或被公会移出 -> 立即结束当前直播、退出公会并失去主播身份；若移出时有待审核退会申请，该申请变为已失效，原因“主播已被公会移除”，记录失效时间。主播创建的粉丝团立即解散，所有成员的团籍和群聊权限解除，粉丝等级和亲密度清零。以后重新认证成为主播时，需重新创建粉丝团。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2936",
+          "原文": "4. 数据范围：当前账号已加入的公会及本次退出原因；不得为其他用户或无关系公会提交退出。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2941",
+          "原文": "退会原因为空 -> 提交按钮不可用；填写有效原因后按钮可用；提交成功 -> 生成处理中申请。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        }
+      ],
+      "用例契约": {
+        "前置条件": [
+          "U1(ID1001)本人正常登录，当前中文，业务时间2026年10月14日15:00；从本人我的公会记录进入G1(ID3001)详情，不从停用公会搜索入口进入；无并发审核、停用、移除或资料修改",
+          "G1与U1历史加入申请J0于2026年9月1日10:00提交、9月2日11:00平台通过，退出申请L0于9月30日12:00提交并于当日13:00通过；本轮加入申请J1于10月1日10:00提交，申请资料为姓名申请甲、电话+6281234567890，本人照片使用本轮本人甲.png",
+          "当前视图为已退出，当前公会关系为已退出；U1当前无主播身份",
+          "J1已平台通过，L1退出申请于10月14日10:00提交、11:00被公会通过，之后未再次入会"
+        ],
+        "操作步骤": [
+          "进入本人我的公会页",
+          "点击G1公会卡片进入详情",
+          "查看G1详情的当前公会关系"
+        ],
+        "预期结果": [
+          "G1当前公会关系为已退出"
+        ]
+      }
+    },
+    "当前事件设计": "SC-8BD88124175E7E"
+  },
+  {
+    "合并静态发现": "SC-4D9FFE1492C852",
+    "原设计": {
+      "场景标识": "SC-4D9FFE1492C852",
+      "规则标识": [
+        "BR-A2C4F175D5E6CC"
+      ],
+      "源场景类型": "逐条业务语义设计",
+      "来源": [
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2877",
+          "原文": "5. 同页提供入会申请中、已加入、入会已驳回、入会已失效、退会申请中、退会已驳回、退会已失效、已退出八个视图。退会申请中或被驳回时，公会关系仍为已加入；退会通过或主播被移除后变为已退出。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        }
+      ],
+      "页面": [
+        "guild-detail.html"
+      ],
+      "说明": "直接按当前源规则设计具体前提、执行动作与单一观察结果；尚未设计的原分支继续保留",
+      "尚缺内容": [],
+      "执行角色": "普通用户U1本人",
+      "目标端": "用户App",
+      "入口": "liveshow-proto/prototype/pages/user/guild/guild-detail.html",
+      "验证子项": "退会已失效关系已退出",
+      "场景": "验证本人公会历史申请范围、关系及退出入口",
+      "用例类型": "功能需求",
+      "入口证据": [
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2762",
+          "原文": "- 返回；a；[aria-label=\"返回\"]。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2763",
+          "原文": "- 查看 ${guild.name} 公会详情；button；[data-guild=\"${guild.id}\"][aria-label=\"查看 ${guild.name} 公会详情\"]；模板文案须复核运行态。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2767",
+          "原文": "用户查看自己申请过的公会及当前关系状态，进入公会详情查看入会、退出申请记录和处理结果。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2772",
+          "原文": "| 字段 | 规则 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2775",
+          "原文": "| --- | --- |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2778",
+          "原文": "| 公会头像 | 展示对应公会的头像。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2781",
+          "原文": "| 公会名称 | 展示对应公会的当前名称。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2784",
+          "原文": "| 公会 ID | 公会的唯一标识。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2787",
+          "原文": "| 关系状态 | 展示当前账号与该公会的关系状态：申请中、已加入、已驳回、已失效或已退出。 |",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2792",
+          "原文": "1. 数据范围：仅展示当前账号申请过的公会，包含申请中、已加入、申请被驳回、已失效及已退出的公会；历史记录不会因失效或退出而移除。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2795",
+          "原文": "2. 展示单位：同一公会只展示一张卡片，多次入会、退出申请归入该公会详情。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2798",
+          "原文": "3. 排序：按每个公会最近一次入会或退出申请的提交时间倒序排列，最近提交的在前。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2801",
+          "原文": "4. 卡片展示当前公会关系状态；单笔申请的审核结果在详情中查看。退出申请被驳回时，仍保留已加入关系。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2806",
+          "原文": "点击公会卡片 -> 进入对应公会详情 P032-3，查看公会关系及申请时间轴。",
+          "页面": "guild-application-records.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2814",
+          "原文": "- ‹；button；button:source-17。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2815",
+          "原文": "- 申请退出；button；#applyLeave。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2819",
+          "原文": "用户查看指定公会资料、当前关系和入会及退出申请时间轴，并在符合条件时申请退出。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2824",
+          "原文": "| 字段 | 规则 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2827",
+          "原文": "| --- | --- |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2830",
+          "原文": "| 公会头像 / 名称 / ID | 展示所选公会的当前资料。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2833",
+          "原文": "| 关系状态 | 当前账号与该公会的关系，不等同于单笔申请状态。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2836",
+          "原文": "| 申请类型 / 状态 | 每条时间轴卡片展示加入或退出申请及其处理状态。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2839",
+          "原文": "| 提交时间 | 展示对应申请的提交时间，用于时间轴排序。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2842",
+          "原文": "| 处理时间 | 已处理且有处理时间时展示。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2845",
+          "原文": "| 申请 | 展示该笔申请填写的原因；无内容时隐藏。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2848",
+          "原文": "| 驳回 | 申请被驳回且有驳回原因时展示。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2851",
+          "原文": "| 失效原因 / 时间 | 申请已失效时展示对应原因和失效时间。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2854",
+          "原文": "| 姓名 / 电话 | 展开加入申请单的申请资料后，展示该笔申请提交时填写的姓名与电话，只读。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2857",
+          "原文": "| 本人照片 | 展示本次申请提交的本人照片材料。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2860",
+          "原文": "| 证件类型 / 正反面照片 | 展示申请时选择的 KTP 或 SIM 及对应正反面材料，只读。 |",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2865",
+          "原文": "1. 数据范围：当前账号与所选公会的关系及全部入会、退出申请。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2868",
+          "原文": "2. 排序：申请时间轴按提交时间倒序展示。最新排最前。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2871",
+          "原文": "3. 公会与平台依次审核；公会通过后自动进入平台审核，无需用户再次提交。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2874",
+          "原文": "4. 退会通过或被公会移除 -> 退出公会并失去主播身份；直播权限同步失效。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2877",
+          "原文": "5. 同页提供入会申请中、已加入、入会已驳回、入会已失效、退会申请中、退会已驳回、退会已失效、已退出八个视图。退会申请中或被驳回时，公会关系仍为已加入；退会通过或主播被移除后变为已退出。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2880",
+          "原文": "6. 平台终审待审核时公会停用，入会申请已失效；退会待审核时主播被移除，退会申请已失效。均保留旧单的原因和时间，只读展示。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2883",
+          "原文": "7. 所有视图中的加入申请单均保留该笔申请的资料快照，不受审核状态或当前公会关系影响；资料只读，不随个人资料后续变更。图片以材料占位展示，不显示文件名。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2888",
+          "原文": "1. 已加入且无处理中退会申请 -> 展示“申请退出”，点击进入退出申请页；其他状态不展示该入口。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2891",
+          "原文": "2. 点击返回 -> 进入我的公会 P032。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2894",
+          "原文": "3. 每张加入申请单的申请资料默认收起；点击“申请资料”展开，再次点击收起，各申请单独立控制。",
+          "页面": "guild-detail.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2902",
+          "原文": "- ‹；button；#back。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2904",
+          "原文": "- 提交申请；button；#submit。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis入口定位"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2908",
+          "原文": "已加入公会的用户填写退会原因，提交退出当前公会的申请。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2913",
+          "原文": "| 字段 | 规则 |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2916",
+          "原文": "| --- | --- |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2919",
+          "原文": "| 当前公会 | 来源于当前有效公会关系，只读。 |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2922",
+          "原文": "| 退会原因 | 必填，去除首尾空格后不能为空。 |",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2927",
+          "原文": "1. 同一时间只能存在一笔处理中退会申请。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2930",
+          "原文": "2. 公会驳回 -> 保留公会关系和主播身份，可重新提交。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2933",
+          "原文": "3. 退会申请通过或被公会移出 -> 立即结束当前直播、退出公会并失去主播身份；若移出时有待审核退会申请，该申请变为已失效，原因“主播已被公会移除”，记录失效时间。主播创建的粉丝团立即解散，所有成员的团籍和群聊权限解除，粉丝等级和亲密度清零。以后重新认证成为主播时，需重新创建粉丝团。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2936",
+          "原文": "4. 数据范围：当前账号已加入的公会及本次退出原因；不得为其他用户或无关系公会提交退出。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        },
+        {
+          "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+          "SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+          "位置": "MainBasis统一需求文档.md:2941",
+          "原文": "退会原因为空 -> 提交按钮不可用；填写有效原因后按钮可用；提交成功 -> 生成处理中申请。",
+          "页面": "guild-leave-application.html",
+          "证据类型": "MainBasis当前批注"
+        }
+      ],
+      "用例契约": {
+        "前置条件": [
+          "U1(ID1001)本人正常登录，当前中文，业务时间2026年10月14日15:00；从本人我的公会记录进入G1(ID3001)详情，不从停用公会搜索入口进入；无并发审核、停用、移除或资料修改",
+          "G1与U1历史加入申请J0于2026年9月1日10:00提交、9月2日11:00平台通过，退出申请L0于9月30日12:00提交并于当日13:00通过；本轮加入申请J1于10月1日10:00提交，申请资料为姓名申请甲、电话+6281234567890，本人照片使用本轮本人甲.png",
+          "当前视图为退会已失效，当前公会关系为已退出；U1当前无主播身份",
+          "J1已平台通过，L1退出申请待审核时，U1于10月14日11:00被公会移除，L1已失效，之后未再次入会"
+        ],
+        "操作步骤": [
+          "进入本人我的公会页",
+          "点击G1公会卡片进入详情",
+          "查看G1详情的当前公会关系"
+        ],
+        "预期结果": [
+          "G1当前公会关系为已退出"
+        ]
+      }
+    },
+    "当前事件设计": "SC-06B55C3A02D63B"
+  },
+  {
+    "规则": "BR-A2C4F175D5E6CC",
+    "条款": "退会通过或主播被移除后变为已退出",
+    "核销原发现": 2,
+    "独立结果": [
+      "SC-8BD88124175E7E",
+      "SC-06B55C3A02D63B"
+    ],
+    "语义依据": "两种成功处置的本人公会详情观察路径明确；将新发现中的纯静态已退出记录关联到已有本批当前成功处置后的独立契约，避免重复生成同一结果。"
+  }
+]

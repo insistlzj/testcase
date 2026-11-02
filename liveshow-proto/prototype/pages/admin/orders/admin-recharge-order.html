@@ -95,6 +95,7 @@
                 ><select class="admin-select" id="statusKey">
                   <option value="">全部状态</option>
                   <option value="success">充值成功</option>
+                  <option value="refunding">退款中</option>
                   <option value="refunded">已退款</option>
                 </select>
               </div>
@@ -170,8 +171,8 @@
           (item) => item.status === "success",
         ),
         { money: formatMoney, coins: formatCoins } = window.LUMA_ADMIN_FORMAT,
-        statusText = { success: "充值成功", refunded: "已退款" },
-        statusClass = { success: "success", refunded: "banned" };
+        statusText = { success: "充值成功", refunding: "退款中", refunded: "已退款" },
+        statusClass = { success: "success", refunding: "pending", refunded: "banned" };
       let visible = orders;
       const rows = document.querySelector("#orderRows"),
         count = document.querySelector("#resultCount"),
@@ -187,7 +188,7 @@
         }
         rows.innerHTML = items
           .map((item) => {
-            const displayStatus = item.refund ? "refunded" : "success";
+            const displayStatus = item.refund?.status === "processing" ? "refunding" : item.refund ? "refunded" : "success";
             return /* HTML */ `<tr>
               <td>${item.orderNo}</td>
               <td>
@@ -234,7 +235,7 @@
         if (start && end && start > end)
           return Luma.toast("结束时间不能早于开始时间");
         const items = orders.filter((item) => {
-          const displayStatus = item.refund ? "refunded" : "success";
+          const displayStatus = item.refund?.status === "processing" ? "refunding" : item.refund ? "refunded" : "success";
           return (
             item.orderNo.toLowerCase().includes(order) &&
             `${item.userId} ${item.userName}`.toLowerCase().includes(user) &&

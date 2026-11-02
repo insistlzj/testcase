@@ -82,6 +82,14 @@
                 </select>
               </div>
               <div class="admin-field">
+                <label for="statusKey">退款状态</label
+                ><select class="admin-select" id="statusKey">
+                  <option value="">全部状态</option>
+                  <option value="processing">退款中</option>
+                  <option value="completed">已退款</option>
+                </select>
+              </div>
+              <div class="admin-field">
                 <label>退款时间段</label>
                 <div class="admin-range admin-date-range">
                   <input class="admin-input" id="startDate" type="date" /><span
@@ -189,8 +197,8 @@
                 </td>
                 <td>${item.refund.channel}</td>
                 <td>
-                  <span class="admin-status success"
-                    >${item.refund.cashStatus}</span
+                  <span class="admin-status ${item.refund.status === "processing" ? "pending" : "success"}"
+                    >${item.refund.status === "processing" ? "退款中" : "已退款"}</span
                   >
                 </td>
                 <td>${item.refund.createdAt}</td>
@@ -211,6 +219,7 @@
           user = userKey.value.trim().toLowerCase(),
           type = typeKey.value,
           channel = channelKey.value,
+          status = statusKey.value,
           start = startDate.value,
           end = endDate.value;
         if (start && end && start > end) {
@@ -224,6 +233,7 @@
             `${item.userId} ${item.userName}`.toLowerCase().includes(user) &&
             (!type || item.refund.type === type) &&
             (!channel || item.refund.channel === channel) &&
+            (!status || (item.refund.status === "processing" ? "processing" : "completed") === status) &&
             (!start || item.refund.createdAt.slice(0, 10) >= start) &&
             (!end || item.refund.createdAt.slice(0, 10) <= end),
         );

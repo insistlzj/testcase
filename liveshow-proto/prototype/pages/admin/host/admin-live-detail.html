@@ -46,8 +46,6 @@
             ><a class="admin-nav-sub" href="admin-host-list.html">主播列表</a
             ><a class="admin-nav-sub active" href="admin-live-management.html"
               >直播场次</a
-            ><a class="admin-nav-sub" href="admin-inspection-schedule.html"
-              >巡房排班</a
             ><a class="admin-nav-sub" href="../content/admin-content-audit.html"
               >内容审核</a
             ><a
@@ -100,14 +98,7 @@
             <div class="admin-metrics" id="metrics"></div>
             <div class="admin-detail-grid" id="baseInfo"></div>
           </section>
-          <section class="admin-panel admin-tabs-panel">
-            <div class="admin-detail-tabs">
-              <button class="admin-detail-tab active" data-tab="screen">
-                直播画面</button
-              ><button class="admin-detail-tab" data-tab="inspections">
-                巡房记录
-              </button>
-            </div>
+          <section class="admin-panel">
             <div class="admin-detail-panel" id="detailPanel"></div>
           </section>
         </main>
@@ -122,6 +113,12 @@
         <form id="actionForm">
           <div class="admin-modal-body">
             <p id="actionTarget"></p>
+            <div class="admin-form-row">
+              <label for="actionViolationType">违规类型</label>
+              <select class="admin-select" id="actionViolationType" required>
+                <option value="">请选择违规类型</option>
+              </select>
+            </div>
             <div class="admin-form-row">
               <label for="actionReason">处置原因</label
               ><textarea
@@ -150,8 +147,7 @@
       const item = sessions.find((x) => x.sessionId === id) || sessions[0],
         { coins: formatCoins, integer: formatInteger } =
           window.LUMA_ADMIN_FORMAT;
-      let currentAction = "",
-        currentTab = "screen";
+      let currentAction = "";
       const statusText = {
           live: "直播中",
           ended: "已结束",
@@ -173,11 +169,6 @@
         "beforeend",
         '<span class="admin-tag" id="roomTypeTag"></span><span class="admin-tag" id="contentTag"></span>',
       );
-      function table(columns, items) {
-        if (!items.length)
-          return '<div class="admin-record-empty"><strong>暂无记录</strong><span>该场次当前没有相关记录</span></div>';
-        return `<div class="admin-record-scroll"><table class="admin-record-table"><thead><tr>${columns.map((x) => `<th>${x[0]}</th>`).join("")}</tr></thead><tbody>${items.map((row) => `<tr>${columns.map((x) => `<td>${x[1](row)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-      }
       function renderBase() {
         avatarEl.textContent = item.initials;
         nameEl.innerHTML = Luma.tip(item.name, "主播昵称");
@@ -196,40 +187,28 @@
         metricsEl.innerHTML = `<div class="admin-metric"><span>观众人数</span><b>${formatInteger(item.totalViewers)}</b></div><div class="admin-metric"><span>金币收益</span><b>${formatCoins(item.consumptionCoins)}</b></div><div class="admin-metric"><span>收礼数量</span><b>${formatInteger(item.gifts)}</b></div>`;
         baseInfoEl.innerHTML = `<div class="admin-detail-item"><span>直播场次 ID</span><b>${item.sessionId}</b></div><div class="admin-detail-item"><span>直播标题</span><b>${item.title}</b></div><div class="admin-detail-item"><span>开播时间</span><b>${item.startedAt}</b></div><div class="admin-detail-item"><span>结束时间</span><b>${item.endedAt}</b></div><div class="admin-detail-item"><span>直播时长</span><b>${item.duration}</b></div>`;
       }
-      function renderTab(tab) {
-        currentTab = tab;
-        document
-          .querySelectorAll("[data-tab]")
-          .forEach((button) =>
-            button.classList.toggle("active", button.dataset.tab === tab),
-          );
-        if (tab === "screen")
-          detailPanelEl.innerHTML = `<div class="admin-media-grid"><div><h4>直播封面</h4><div class="admin-media large"><span class="admin-media-placeholder">封面 占位</span></div></div><div><h4>直播画面</h4><div class="admin-media large"><span class="admin-media-placeholder">截图 占位</span></div></div></div>`;
-        if (tab === "inspections")
-          detailPanelEl.innerHTML = table(
-            [
-              ["巡房人员", (x) => x.inspector],
-              ["巡房时间", (x) => x.time],
-              ["巡房结果", (x) => x.result],
-              ["处置记录", (x) => x.action],
-            ],
-            item.inspections,
-          );
+      function renderScreen() {
+        detailPanelEl.innerHTML = `<div class="admin-media-grid"><div><h4>直播封面</h4><div class="admin-media large"><span class="admin-media-placeholder">封面 占位</span></div></div><div><h4>直播画面</h4><div class="admin-media large"><span class="admin-media-placeholder">截图 占位</span></div></div></div>`;
       }
       function openAction(type) {
         currentAction = type;
         actionTitle.textContent = type;
         actionTarget.textContent = `${item.name}（${item.hostId}）· 直播间 ${item.roomId}`;
+        actionViolationType.replaceChildren(
+          new Option("请选择违规类型", ""),
+          ...window.LUMA_READ_VIOLATION_TYPES()
+            .filter((entry) => entry.enabled)
+            .sort((a, b) => a.sort - b.sort)
+            .map((entry) => new Option(entry.name, entry.name)),
+        );
         actionReason.value = "";
         actionNote.textContent =
           type === "强制关播"
-            ? "提交后直播立即结束。"
-            : "警告内容将记录在处置记录中。";
+            ? "提交后直播立即结束，并计入主播违规记录。"
+            : "警告将计入主播违规记录。";
         actionOverlay.classList.add("show");
       }
       document.addEventListener("click", (event) => {
-        const tab = event.target.closest("[data-tab]");
-        if (tab) renderTab(tab.dataset.tab);
         const action = event.target.closest("[data-action]");
         if (action) openAction(action.dataset.action);
         const close = event.target.closest("[data-close]");
@@ -246,6 +225,7 @@
         event.preventDefault();
         item.actions.unshift({
           type: currentAction,
+          violationType: actionViolationType.value,
           reason: actionReason.value.trim(),
           operator: "后台管理员",
           time: "2026-08-04 12:35",
@@ -256,11 +236,11 @@
         }
         actionOverlay.classList.remove("show");
         renderBase();
-        renderTab(currentTab);
+        renderScreen();
         Luma.toast(`${currentAction}已执行`);
       };
       renderBase();
-      renderTab("screen");
+      renderScreen();
       window.parent.postMessage(
         {
           type: "luma-page",
@@ -270,8 +250,7 @@
         "*",
       );
       Luma.registerStates({
-        直播画面: () => renderTab("screen"),
-        巡房记录: () => renderTab("inspections"),
+        直播画面: renderScreen,
         直播处置: () => openAction("强制关播"),
       });
     </script>

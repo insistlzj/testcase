@@ -66,9 +66,19 @@
         flex: none;
         text-decoration: none;
       }
+      .follower-profile-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+        color: inherit;
+        text-decoration: none;
+      }
       .follower .avatar {
         width: 46px;
         height: 46px;
+        flex: none;
       }
       .follower-copy {
         min-width: 0;
@@ -105,7 +115,7 @@
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="nav">
-        <a href="../profile/profile.html" aria-label="返回">‹</a>粉丝列表
+        <a id="backLink" href="../profile/profile.html" aria-label="返回">‹</a><span id="listTitle">粉丝列表</span>
       </header>
       <label class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -129,17 +139,37 @@
     <script>
       const followerList = document.querySelector("#followerList");
       const search = document.querySelector("#search");
+      const params = new URLSearchParams(location.search);
+      const ownerType = params.has("host") ? "host" : params.has("user") ? "user" : "";
+      const ownerKey = params.get(ownerType);
+      const listType = params.get("type") === "following" ? "following" : "followers";
+      const title = listType === "following" ? "关注列表" : "粉丝列表";
+      document.title = `${title} · 消息 · Luma Live`;
+      document.querySelector("#listTitle").textContent = title;
+      followerList.setAttribute("aria-label", title);
+      if (ownerType) {
+        document.querySelector("#backLink").href = `${ownerType}-home.html?${ownerType}=${encodeURIComponent(ownerKey)}`;
+      }
+      const relations = window.LUMA_MOCK.socialRelations[ownerKey]?.[listType];
+      const entries = relations
+        ? relations.map((key) => {
+            const host = window.LUMA_MOCK.hostProfiles[key];
+            return host
+              ? { name: host.name, avatar: host.avatar, level: `财富 ${host.wealthLevel}`, badges: [], profileType: "host", profileKey: key }
+              : { name: window.LUMA_MOCK.userProfile.name, avatar: window.LUMA_MOCK.userProfile.avatar, level: window.LUMA_MOCK.userProfile.wealthLevel, badges: [], profileType: "user", profileKey: key };
+          })
+        : ownerType ? [] : window.LUMA_MOCK.followers;
 
       function renderFollowers(keyword = "") {
         const normalized = keyword.trim().toLowerCase();
-        const followers = window.LUMA_MOCK.followers.filter((follower) =>
+        const followers = entries.filter((follower) =>
           follower.name.toLowerCase().includes(normalized),
         );
         followerList.replaceChildren();
         if (!followers.length) {
           const empty = document.createElement("p");
           empty.className = "empty";
-          empty.textContent = "未找到粉丝";
+          empty.textContent = listType === "following" ? "未找到关注用户" : "未找到粉丝";
           followerList.append(empty);
           return;
         }
@@ -152,7 +182,7 @@
               : `user-home.html?user=${encodeURIComponent(follower.profileKey)}`;
           const profileLabel =
             follower.profileType === "host" ? "主播主页" : "用户主页";
-          row.innerHTML = `<a class="follower-avatar-link" href="${profilePage}" aria-label="进入 ${follower.name} 的${profileLabel}"><i class="avatar"></i></a><span class="follower-copy"><b class="follower-name"></b><span class="follower-tags"></span></span>`;
+          row.innerHTML = `<a class="follower-profile-link" href="${profilePage}" aria-label="进入 ${follower.name} 的${profileLabel}"><i class="avatar"></i><span class="follower-copy"><b class="follower-name"></b><span class="follower-tags"></span></span></a>`;
           row.querySelector(".avatar").textContent = follower.avatar;
           row.querySelector(".follower-name").textContent = follower.name;
           const tags = row.querySelector(".follower-tags");

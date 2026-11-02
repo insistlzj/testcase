@@ -1,0 +1,22 @@
+import {currentDesign} from './reviewed-current-design.mjs';
+import {publishSourceContracts} from './source-contract-publisher.mjs';
+import {refineContracts} from './refine-source-contracts.mjs';
+import {runGeneratorPreflight,assertGeneratorPreflightCurrent} from '../../scripts/generator-preflight.mjs';
+const base='work/liveshow-regenerate-261015-001',d=base+'/admin',script=base+'/author-sensitive-word-configuration.mjs',check=await runGeneratorPreflight(process.cwd());
+const ready='平台管理员已登录并有敏感词规则查看和配置权限；测试环境当前只有两条规则W1、W2，已记录实际ID及配置快照，无其他管理员变更；本次测试词为敏感词测试甲，准备人员已核对其在包含匹配及精确匹配下都未被配置';
+const inputs=['输入敏感词敏感词测试甲','选择分类广告引流','选择包含匹配','选择使用场景公屏','输入替换内容已过滤','选择状态启用'];
+const open=['进入敏感词库','点击新增敏感词'];
+const after=['点击保存','进入敏感词库','点击重置','查看全部敏感词ID集合'];
+const review='按当前敏感词编辑规则独立设计配置校验和保存。测试词仅为规则输入；后台配置保存不证明公屏、私信或昵称已实际执行内容替换。四个使用场景逐一选择，验证至少一项与可多选；缺失词条、无场景及空替换只检查未新增ID，不臆造固定报错。分类使用当前页面真实选项广告引流，不制造页面没有提供的空分类选择。重复词仅在同一匹配方式下验证，不把“同规则不可重复”扩大为跨匹配规则禁止同词。历史命中、删除影响和导入契约仍独立保留，不由本次配置覆盖。';
+const rows=[];const add=(rule,description,point,pre,steps,result,file='admin-sensitive-words-detail.html')=>rows.push({rule,description,point,pre,steps,result,file});
+for(const [rule,label,omit]of [['BR-7228E543AA244B','敏感词','输入敏感词敏感词测试甲'],['BR-121DC1F408877E','替换内容','输入替换内容已过滤']])add(rule,`验证新建敏感词缺少${label}时不保存`,'敏感词必填资料',[],[...open,...inputs.filter(s=>s!==omit),`清空${label}`,...after],'敏感词ID集合与准备时两条记录集合一致','admin-sensitive-words.html');
+add('BR-24442E96BA3B1D','验证未选使用场景时不新增敏感词规则','敏感词场景必选',[],[...open,...inputs.filter(s=>!s.startsWith('选择使用场景')),'取消全部使用场景选择',...after],'敏感词ID集合与准备时两条记录集合一致','admin-sensitive-words.html');
+for(const mode of ['包含匹配','精确匹配'])add('BR-88692A119AB807',`验证${mode}下重复词条不能覆盖另一规则`,'同匹配规则词条唯一性',[`W1、W2当前均使用${mode}，词条分别为旧词条甲和旧词条乙；其他必填配置已保存有效`],['进入敏感词库','打开W2编辑','输入敏感词旧词条甲','点击保存','点击取消','进入敏感词库','打开W2编辑','查看敏感词'],'W2敏感词仍为旧词条乙');
+for(const mode of ['包含匹配','精确匹配'])add('BR-9E922CDC3D50F1',`验证新增规则完整保存${mode}`,'敏感词匹配方式',[],[...open,...inputs.filter(s=>!s.includes('包含匹配')),`选择${mode}`,'点击保存','进入敏感词库','打开敏感词测试甲编辑','查看匹配规则'],`匹配规则为${mode}`);
+for(const scene of ['公屏','私信','昵称','动态'])add('BR-24442E96BA3B1D',`验证只选${scene}即可保存敏感词规则`,'单一使用场景保存',[],[...open,...inputs.filter(s=>!s.startsWith('选择使用场景')),'取消全部使用场景选择',`选择使用场景${scene}`,'点击保存','进入敏感词库','打开敏感词测试甲编辑','查看使用场景'],`使用场景只选中${scene}`);
+add('BR-BC61CF1895D3E1','验证敏感词使用场景支持同时配置四种','多个使用场景保存',[],[...open,...inputs.filter(s=>!s.startsWith('选择使用场景')),'取消全部使用场景选择',...['公屏','私信','昵称','动态'].map(s=>`选择使用场景${s}`),'点击保存','进入敏感词库','打开敏感词测试甲编辑','查看使用场景'],'四种使用场景均已选中');
+add('BR-A3A81DF22FA17E','验证敏感词替换内容保存后完整回显','替换内容保存',[],[...open,...inputs,'点击保存','进入敏感词库','打开敏感词测试甲编辑','查看替换内容'],'替换内容为已过滤');
+add('BR-A3A81DF22FA17E','验证敏感词分类保存后完整回显','敏感词分类保存',[],[...open,...inputs,'点击保存','进入敏感词库','打开敏感词测试甲编辑','查看分类'],'分类为广告引流');
+add('BR-FFC8844BF64E13','验证已有敏感词系统ID不可编辑','敏感词标识编辑保护',[],['进入敏感词库','打开已记录实际ID的W1编辑','查看词条ID可编辑状态'],'词条ID不可编辑');
+const byRule=new Map();for(const row of rows){const a=byRule.get(row.rule)||[];a.push(row);byRule.set(row.rule,a);}
+console.log(await publishSourceContracts(d,(r,page,x,index)=>(byRule.get(r.规则标识)||[]).map(row=>{const p=currentDesign(r,index.页面[row.file],{description:row.description,point:row.point,pre:[ready,...row.pre],steps:row.steps,result:row.result,proof:x.规则.filter(q=>['BR-A3A81DF22FA17E','BR-BC61CF1895D3E1','BR-121DC1F408877E'].includes(q.规则标识)).flatMap(q=>q.来源),priority:'P2',priorityReason:'敏感词规则配置的必填、同规则唯一性和场景保存',type:'功能需求',review});p.页面=[row.file];return p;}),script));console.log(await refineContracts('admin',()=>undefined));await assertGeneratorPreflightCurrent(process.cwd(),check);

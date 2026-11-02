@@ -1,0 +1,1906 @@
+{
+  "schemaVersion": "1.0",
+  "项目名称": "Luma Live",
+  "项目目录": "liveshow-proto",
+  "任务标识": "liveshow-regenerate-261015-001-user",
+  "任务工作目录": "work/liveshow-regenerate-261015-001/user",
+  "生成策略": "current-evidence-only",
+  "历史策略": "不读取不比较",
+  "目标范围": {
+    "端名": "用户App",
+    "模块名称": "全部模块"
+  },
+  "MainBasis需求更新任务目录": "work/liveshow-regenerate-261015-001/basis-v4",
+  "MainBasis基线": {
+    "路径": "work/liveshow-proto-mainbasis/latest.json",
+    "SHA-256": "a5865ab14157c14a817e892e02f3b375cf558440518c415cccd517aded278e91"
+  },
+  "当前业务规则清单": "work/liveshow-regenerate-261015-001/user/business-rule-catalog.json",
+  "需求覆盖清单": "work/liveshow-regenerate-261015-001/user/requirement-coverage.json",
+  "独立场景库": "work/liveshow-regenerate-261015-001/user/test-scenario-library.json",
+  "状态转换基线": "work/liveshow-regenerate-261015-001/user/state-transition-baseline.json",
+  "生成脚本": "work/liveshow-regenerate-261015-001/discover-current-mainbasis.mjs",
+  "输入文件": [
+    {
+      "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+      "SHA-256": "725802a40cc43a6aa1d9e36c5dbbbfc11f79e954d34e822c7516668b91133588",
+      "角色": "当前业务证据",
+      "内容类型": "MainBasis正式需求",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "liveshow-proto/MainBasis/需求待确认清单.md",
+      "SHA-256": "ea7ca897cc3ec66c20ae650b02be2374ed3ab173bd80beadf18c8ff2995b603b",
+      "角色": "风险与缺口",
+      "内容类型": "MainBasis待确认风险",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/discover-current-mainbasis.mjs",
+      "SHA-256": "880b40a61d2514a94e4b312634c81bea53cdf11c0a229ed9ba8b61ff14921efa",
+      "角色": "执行工具",
+      "内容类型": "本轮发现执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/evidence-discovery.mjs",
+      "SHA-256": "492cff6234ce9e265f8f27916be9f39e7e3facf723d85065d34213d8df074a06",
+      "角色": "执行工具",
+      "内容类型": "本轮发现执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/scope-scenario-design.mjs",
+      "SHA-256": "d666445c58c05f958f35ca822027e44571212a90c028a10d2f75c3021fa31f0d",
+      "角色": "执行工具",
+      "内容类型": "本轮发现执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "scripts/testcase-design.mjs",
+      "SHA-256": "ab401a0d7ec5f3fcbf7f3d17cd01745b31e1a6cb3dcc2bf3e94bec4541a027a4",
+      "角色": "执行工具",
+      "内容类型": "本轮发现执行工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-rule-catalog.json",
+      "SHA-256": "fcf0a65ce14328e9946a9fa291df7ca1a7e9225a4372020ba6177e9e2c8e5586",
+      "角色": "本次派生产物",
+      "内容类型": "业务规则清单",
+      "允许定义业务规则": true
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/requirement-coverage.json",
+      "SHA-256": "e12cdb17e38b6c5be77a6933b2e7903434857f9189dd489ef2f39ed43460d785",
+      "角色": "本次派生产物",
+      "内容类型": "需求全文覆盖",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-scenario-library.json",
+      "SHA-256": "5552de251567281fba1d0d31f62a6bdbfcb92f281506e88c801af6c0c04ac466",
+      "角色": "本次派生产物",
+      "内容类型": "独立场景库",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/state-transition-baseline.json",
+      "SHA-256": "1c5e36e839e6150be405d79dbceeef49a8f4940e605ea286739b0b78a8b55356",
+      "角色": "本次派生产物",
+      "内容类型": "状态转换基线",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/mainbasis-page-index.json",
+      "SHA-256": "4781a8c4e1fa2f4bb1b943aa480e4d93d3b6dcfd5fda844044409931c557f128",
+      "角色": "本次派生产物",
+      "内容类型": "当前MainBasis页面索引",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/source-rule-extraction.json",
+      "SHA-256": "1775d414de3db38d87c3abc26c14012bcd07dd74eed7877c01f957dc5fd5831a",
+      "角色": "本次派生产物",
+      "内容类型": "当前来源条款发现",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/source-scenario-discovery.json",
+      "SHA-256": "6ee60ac8cc906b90b14d0d78c79d3db89486c8b8b3d48b31cba35af2756bd3ad",
+      "角色": "本次派生产物",
+      "内容类型": "当前来源场景发现",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/semantic-scenario-designs.json",
+      "SHA-256": "e2afef8629587fbc7381dbd4ad81678c18d1e68c1f201c3537adb41dfbbd3e14",
+      "角色": "本次派生产物",
+      "内容类型": "逐场景语义设计",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/independent-source-contracts.json",
+      "SHA-256": "00ed06f66950cc56e42a8c1ee8baae1dea894521923cb38b61320f1169381f32",
+      "角色": "本次派生产物",
+      "内容类型": "独立来源契约",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-source-branches.mjs",
+      "SHA-256": "10e3448c3779ffa33fe46d07847a8d0b6b18d2f93d75a467fbc76e7a51688d08",
+      "角色": "执行工具",
+      "内容类型": "本轮独立分支拆分工具",
+      "允许定义业务规则": false
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-current-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "792e52fe49957188d63153a8ec3125860cf19db20c3eef3efd55c47245bc2036"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/source-contract-publisher.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "536dc45d193645ec7dcc17db3f1709781e303250f7d9216f743b2a5e2a1d539f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/render-locked-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮契约渲染工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a72d6c566d698953ae3ba3b11f3ade70568eac01c3d162bd8af3c791d5455d74"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/candidate-testcases.json",
+      "角色": "本次派生产物",
+      "内容类型": "当前候选用例",
+      "允许定义业务规则": false,
+      "SHA-256": "cc0d8750ece9c30395bc14990a59e785c617d195f48e21fcdedb61dd8ba9fe5d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/final-testcases.json",
+      "角色": "本次派生产物",
+      "内容类型": "最终用例JSON",
+      "允许定义业务规则": false,
+      "SHA-256": "cc0d8750ece9c30395bc14990a59e785c617d195f48e21fcdedb61dd8ba9fe5d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-ranking-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "233ba7d4672c9733a0b915dffb1cb8e3557c1e5c5d812d6736f5efcefc4b2968"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-search-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a7b1026ee87be1ccd531d60105d9ecdfc3b25509897b882fbd0a2c9a42f45b10"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/reviewed-current-design.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮设计执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "292255e406fa1389c3525f5794bfafc8e9ea1eac6c3839a3a4dd1bc3f2111b39"
+    },
+    {
+      "路径": "scripts/execution-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮设计执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "bf05e17d09b1b0408628de00faa182d3f12cd886cc23a612fc791e8dbec30aac"
+    },
+    {
+      "路径": "scripts/calculation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮设计执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "3c8d97630d54bd513ce703f95790a0c43c2a8cc98a51d961a34059cc9da0955f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/global-evidence-scan-result.json",
+      "角色": "本次派生产物",
+      "内容类型": "当前扫描结果",
+      "允许定义业务规则": false,
+      "SHA-256": "d1ca8f27fb9c92286db6e850769c29d02feb4dcdb0d3300e9ab8d054f60370bf"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/prototype-context-sync-result.json",
+      "角色": "本次派生产物",
+      "内容类型": "当前同步结果",
+      "允许定义业务规则": false,
+      "SHA-256": "654de7a5ebfb5501df40c017f3c9404bd89861133e1c4aa618058e3f5ec11da6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/evidence-atom-index.json",
+      "角色": "本次派生产物",
+      "内容类型": "证据原子索引",
+      "允许定义业务规则": false,
+      "SHA-256": "de29eb5937aa7320d60f7b305ed610605376dc64e385757cdfe56abe6c5bfcea"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/coverage-matrix.json",
+      "角色": "本次派生产物",
+      "内容类型": "规则覆盖去向",
+      "允许定义业务规则": false,
+      "SHA-256": "2b039df29007895c55030a5c0d0906a88c5535293a8e5198211a45e9f096daef"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/semantic-dedup-review.json",
+      "角色": "本次派生产物",
+      "内容类型": "当前子集语义去重",
+      "允许定义业务规则": false,
+      "SHA-256": "d2ca94ac6831b7c2b291883f8fd3ea83a0ec24121e1149f9bfa59d9b5b0b590c"
+    },
+    {
+      "路径": "scripts/execution-scenarios.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前交付执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2affc42c705a4bfa122ba0c1deac909b8f639b0df249f3880ab96579a061a08f"
+    },
+    {
+      "路径": "scripts/build-testcase-workbook.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前交付执行工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d2f51f5b9df265706b755ec188b38f5330d32bc6c54260b62a6e01ce514d40d3"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/prepare-delivery-records.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮交付记录汇总工具",
+      "允许定义业务规则": false,
+      "SHA-256": "e00ee87c89042c8caf345ebcd7290ed0b7f63eb0c38ee62077bf08537c3ffc39"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-current-field-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "792df7a4245ebcbecc3d96f86ca1843fb1c1e8939a6fdbd7bef6004c1387c4be"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-plaza-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "4d1dd3b8cc063a545f5c39522cebd72aa4c017427bad6d61a831dadaad1eca17"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-case-labels.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮描述与子项修正及核验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "da19e25ab184665c98c9c930f2cce644dbfbe36574ebe3556cccc20751ea19ed"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/verify-label-fix.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮描述与子项修正及核验工具",
+      "允许定义业务规则": false,
+      "SHA-256": "452c47e1057cbdb275839396e72be755f8538af61a8d9a8fe2027f032e24df6e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-business-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "8dba6cbf263f0bb472cc1a6cedacf25938f7a55801cc5894b3379ad55c052a00"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-account-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2ed63f5495fa0553bc53384e580933e4a83c9604d9dfdc5a0201da739b14daa1"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-live-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "957f622139222062959c1a0a428dee5517f0497d582a74b4529a4f57fa201021"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/prepare-resumed-delivery-records.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮交付记录汇总工具",
+      "允许定义业务规则": false,
+      "SHA-256": "24f3e25e56a4f12f0ebb8c1db89c3d49d72c7aa26284e7cb9d9b045c890bcc2f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-resumed-business-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮来源契约设计及局部修正工具",
+      "允许定义业务规则": false,
+      "SHA-256": "85c9eac7a86ee90c2837375922a69ac75766f25a731993f3fcacc1ef4794f899"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-resumed-role-designs.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮来源契约设计及局部修正工具",
+      "允许定义业务规则": false,
+      "SHA-256": "5f69a0a3fa5a7a657fec009d944a18c437b9cc4d80d4578b90bc57132731b051"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-resumed-account-designs.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮来源契约设计及局部修正工具",
+      "允许定义业务规则": false,
+      "SHA-256": "dd02c584ed90d643b68772820725f0b907f6f4d9f3584d47176aa860bffa9f9a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-source-contracts.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮来源契约设计及局部修正工具",
+      "允许定义业务规则": false,
+      "SHA-256": "04021ef10e338680c91bd2272d7c6b9eb2e71a598179712454a346fc7500c636"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-live-role-data.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮来源契约设计及局部修正工具",
+      "允许定义业务规则": false,
+      "SHA-256": "1792329fa88eab5cc70113a3cc8a2d4fe2b0f7dc39ab9aa5807d1cc866d34bfb"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/resume-v1/auto-source-contracts.json",
+      "角色": "本次派生产物",
+      "内容类型": "共用设计器自动草稿，未批准且不得定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "139e23a4a49082215dafccb9044b980dff07ca1a2496e7e1d3bf18b89d40d343"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-006.json",
+      "角色": "本次派生产物",
+      "内容类型": "阶段性交付JSON快照，仅追溯本次导出，不定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "cdadcebade320d3ad1d562d37cf98a01de9c94c3af4cbd0cb200c4cfc48a203d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-welfare-ledger.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "31a49d7f1b503aaac4210b609bb0affe95dca3daa6502b9ec53819e71c801048"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-social-guild.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "5983eb04751c7ef1725992161bebfb66a511f42cef7b7c7bd314432eff4955e3"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-007.json",
+      "角色": "本次派生产物",
+      "内容类型": "007版阶段性导出的业务JSON快照",
+      "允许定义业务规则": false,
+      "SHA-256": "f9c7d1600ea292d0ec6d2fc59a0f87d6cd94310b84484caf14d681ff3dfdd469"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-008.json",
+      "角色": "本次派生产物",
+      "内容类型": "008版当前阶段性导出的业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "06442ee6e0844b3f9acb67f244f9068e02bc122983c6c47f65b2eadc66437ae2"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-search-notices.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "5d9b7b218b2d44b38c33118b34684a052362311b757ba9d194c3422063b0f780"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-resumed-user-aliases.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前任务搜索与房管场景逐对去重复核工具",
+      "允许定义业务规则": false,
+      "SHA-256": "928424580d1c34958ae3df256db0ce36db8e78d084abf2ebfcc1bbf794c1c86e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-009.json",
+      "角色": "本次派生产物",
+      "内容类型": "009版当前阶段性导出业务JSON，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "a21aba548326a41bce1afb91ae7cafae1700c2a474c9459bf4735bd89ddae0fc"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-resumed-clause-coverage.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前任务原始单一来源契约完成与逐对去重工具",
+      "允许定义业务规则": false,
+      "SHA-256": "ec8e31964a0387fc0f3a0c13ef61ed54fb1ba579db677e8c0b7a2aaa815d1087"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-010.json",
+      "角色": "本次派生产物",
+      "内容类型": "010版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "b1b11b5a0b61ee5e55b03dd18512ca8dd9b0cf65769dc626bacbf7c4317ebd93"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-decoration.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "c1faa117196cf20c75474d10549b2a077047b944060ad3cc7e00ad9106854940"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-private-messages.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "cd072205af6aa7de02947ed20f30df9be5e5df681b35b760888c0796d127c517"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-profile-service.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a8d75ffaff5b0fc0c71239743c953f6bde6c1a7ee9fb4e2db8b6ca7741b20917"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-fan-groups.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "57fbe0807193a92f3b645d3d96bcd85fae784425f1b5ee579d946225ec2cfb30"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/explain-current-data-aliases.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮数据别名解释和源设计修正",
+      "允许定义业务规则": false,
+      "SHA-256": "552169b813e1613886b7a8f0accac80d36b2dccbc4058837787651ebbac68dc9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-current-letter-aliases.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮社交对象别名和登录输入修正",
+      "允许定义业务规则": false,
+      "SHA-256": "b43ea4cd8f5aa3edaa754cfbf8d6605af1dcd4619f01f3106dd98e8b0d4d53dc"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/image-A.png",
+      "角色": "本次派生产物",
+      "内容类型": "本轮新建测试准备素材",
+      "允许定义业务规则": false,
+      "SHA-256": "3e253f81b56407ba60a695997232fbcbf1a4a7a68331f3ae5009fc1137449754",
+      "允许用途": [
+        "仅供本条执行准备"
+      ]
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/image-B.png",
+      "角色": "本次派生产物",
+      "内容类型": "本轮新建测试准备素材",
+      "允许定义业务规则": false,
+      "SHA-256": "6599605d14e11722cf81c621bc483de1febb1ccdba4f3fe4d743e9edde1e2614",
+      "允许用途": [
+        "仅供本条执行准备"
+      ]
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/image-C.png",
+      "角色": "本次派生产物",
+      "内容类型": "本轮新建测试准备素材",
+      "允许定义业务规则": false,
+      "SHA-256": "899cbb662573e7185629a6b9c3b08d8a24106ace165d877d71ffe933a9a9f1a7",
+      "允许用途": [
+        "仅供本条执行准备"
+      ]
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-012.json",
+      "角色": "本次派生产物",
+      "内容类型": "012版当前阶段性导出的业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "4f2905bd0c9c8b76e78d58cade0df325cc7202f15ab65246d9ad33f44858bf03"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/rebind-template-source-v4.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮当前来源逐原文核对和版本衔接工具",
+      "允许定义业务规则": false,
+      "SHA-256": "76351182a0cfcb0898b04b710a739e5b1d7158255565094544171b2891dbaeb8"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-select-and-details.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "5dee3968c00b0337b722f22b040b62a52626d0f9e4ea5515819f35b5145e4f64"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refresh-end-scan-v4.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前端扫描清单与封存版本核对工具",
+      "允许定义业务规则": false,
+      "SHA-256": "da2002efa075a2442b954cde79ba6f029a5abd890e7356c33bb3369e36adbeed"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-tasks-fans.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "03ce711f2237f9b767b5ef3829d5dba2b5a7d002f0caf840648b81d37cdefa0b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-013.json",
+      "角色": "本次派生产物",
+      "内容类型": "013版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "1c9fed5d414875f02430dfc3de2925de80a9a8f06e1ddab220dd49e1d85a6446"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-014.json",
+      "角色": "本次派生产物",
+      "内容类型": "014版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "1c9fed5d414875f02430dfc3de2925de80a9a8f06e1ddab220dd49e1d85a6446"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-resumed-home-wave.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮当前源设计及状态依赖复核工具",
+      "允许定义业务规则": false,
+      "SHA-256": "01e21aa36c17d02b1fb577d17e0af25d703156b712839bceb0a630765b02c0ce"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-navigation-observers.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮观察页面归属复核工具",
+      "允许定义业务规则": false,
+      "SHA-256": "30a1b168167766675a2838ed52050aa2428966dc9c05d51129f6dda15d16d212"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-018.json",
+      "角色": "本次派生产物",
+      "内容类型": "018版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "3cbaead5fbe91cd142457b189e2f11b03d6f0f7e92c2833792d726bdf97507e9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-user-live-analytics.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "3d77d4d90489fad12fa05cd8c84f85a46842d0ea1f798b5cb69eaedcc98b571b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-user-state-projections.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "ab4323e22b506d9a69015b48ccde3ecdd721918a61a5adfb892e2cb7ea42d812"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-application-handoff.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d7877e83787aee56de395ed72be7c27689e60296b84e15b90ea6bc2c6c6241d6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-019.json",
+      "角色": "本次派生产物",
+      "内容类型": "019版当前任务归属修正前快照，禁止作为业务规则来源",
+      "允许定义业务规则": false,
+      "SHA-256": "67f493c970da925835d027981f2f6820c3dfa874e0e2b60acdf3327782697030"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-020.json",
+      "角色": "本次派生产物",
+      "内容类型": "020版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "27bc5836233d6c14ecb3b0cf25b83700ad126304f27cd7178c18fe80a7267a07"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-resumed-guild-disable-projections.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "0362c4d5c00a01c0b6fc6fc8423cfa26caeebdf295becd46a0dcdca7fc71ac92"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-021.json",
+      "角色": "本次派生产物",
+      "内容类型": "021版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "3263bb93a6c8bb344f93a050bdf51c03343cacadc8c0f9acf7957581df5948e2"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-guild-stop-unaffected-results.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "684ae75c57f1ed90ba655b1122a677c9cd35e3c45054eea4b5fdcc18b2e2933a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-user-settings-fields.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d24a21e4a59458ee18783e625f5f7a2c9ced53a5bebea0150ffa7f5980c7cee3"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-022.json",
+      "角色": "本次派生产物",
+      "内容类型": "022版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "b292fc0a73e1d6c4c7fb5d61d5b9c30b69a08f7bf9b6e6d5934f128f9d81555f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-my-fan-clubs.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a9c79906bc42d8cbfebca936d11985689aca43c67717ee23b877b3d30aa52f8a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-023.json",
+      "角色": "本次派生产物",
+      "内容类型": "023版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "d5ad9554254fabcf1f1efa63b9e63c701bfa3c9737dc78a838ff9730eb2476ec"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/minimize-fan-club-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮粉丝团卡片设计前置必要性复核工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a38fe0c4be9b0e0285657fd0db3b6ac8400230ad772925f11c1361280c4779b1"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-leave-review-transitions.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "e50d904941c60b448f6c094116223d01ed5ae40bdbbc8eee8e8adadacc1643d1"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-leave-card-navigation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮退会关系卡片动作表述修正",
+      "允许定义业务规则": false,
+      "SHA-256": "1cde945563e8f2e2def7a9552cbde661321e48fb37ee1717ddc9aa1338ffc6f8"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-024.json",
+      "角色": "本次派生产物",
+      "内容类型": "024版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "fc98a16507543b02aeae92043948335d93954dd64646e67d96bcd689edc26f38"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-settings-session-and-deletion.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "12256067d56d5e95ee5c8253418d3bd5f28b265f678626e790a989fff563bdac"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-session-phone-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮会话用例区号操作及准备必要性修正",
+      "允许定义业务规则": false,
+      "SHA-256": "6837172956c249555ce3b50929463d600fd86a8f2a70738a8277a9881c014c64"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-026.json",
+      "角色": "本次派生产物",
+      "内容类型": "026版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "c3179972589b458fc39b63f579d7b00586435658ff803f6090a3f23ecbd8bb1b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/classify-prototype-only-evidence.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮明确列举的非业务来源分类，不撤销真实业务或原始场景记录",
+      "允许定义业务规则": false,
+      "SHA-256": "cecc7b6a89d65e101fa3c489055d942dea1a721e127cfba26f303536a90491bb"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/live-visits/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮首页场次访问测试的正常准备说明及待填记录",
+      "允许定义业务规则": false,
+      "SHA-256": "9583e1a45e7ded5d66c96d04fe3f0a01f3c9e187bd7668f34cfcf5011f9db0a5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/live-visits/execution-record-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮首页场次访问测试的正常准备说明及待填记录",
+      "允许定义业务规则": false,
+      "SHA-256": "39b562a217b35b3a061631f7d39d3394de397dc2623401f35112fb5cc748db96"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-home-card-and-visits.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "09e1d44aaaf2edc9133c2763efbf8f268540a6bbd3cf7713f833c53aa6103054"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-028.json",
+      "角色": "本次派生产物",
+      "内容类型": "028版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "e8aba19dbbbc560fa0bfc7a9943d053f63ac3f62cc1872115027a19971295502"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-room-type-switch-projections.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a570eb9f8fde9b1d487ffc93c4641c092227f9412bc80e9671e36dab70dd5831"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-room-switch-cooperation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮房型跨端投影的外部准备动作明确化",
+      "允许定义业务规则": false,
+      "SHA-256": "d396f45d6dbe1af2351dacd691107274d4652f3b5a200235b25a94baae29ae06"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-029.json",
+      "角色": "本次派生产物",
+      "内容类型": "029版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "c549195d6cc2d8dff645bd85d529af3e8319e66e909df84069034787a930fd85"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-task-switch-source.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约修正工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2ab5ae76ec19c8091f29a80dea96a5b0d858e9ab7423be94f24438417272dd1f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-task-user-observations.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2afecd70adc0bc761f1abb07d1e239d04713ef82f28fa062d6800eeb5d02c204"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/task-switch/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮任务开关正常准备说明及待填记录",
+      "允许定义业务规则": false,
+      "SHA-256": "0f705f7f3342dee3b552cdadb8cd5234daa425a491c214538137bd489af235ed"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/task-switch/execution-record-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮任务开关正常准备说明及待填记录",
+      "允许定义业务规则": false,
+      "SHA-256": "ae9ce0d6f518910aa71bf906c638d1549c72dcad3f7bb202004dcd523fecc7a5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-030.json",
+      "角色": "本次派生产物",
+      "内容类型": "030版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "332138dcdfa83bf35a0642ee5267fb9bcb80a75f9c13564f13a20b913c1144c6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-gift-gallery.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "07d8cc3ff502402b558bf9c6ebbdcf02e60fb29ff0a8d90426753431353c4796"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/gift-gallery/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮礼物展馆正常准备说明和空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "1c2b07791712648f7907943a11b4b3adaef194809071c2b4b7139e9139fc569a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/gift-gallery/execution-record-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮礼物展馆正常准备说明和空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "59ac53079ba26ee6b6d2fec0e8edaaeca398988371cc49c1f875e5843c04d77e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-notice-language-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮当前语言及首次通知数据准备复核工具",
+      "允许定义业务规则": false,
+      "SHA-256": "590225cad547b7ef9ac4aa0c8e0b72653332babfa84bde67fa21a2d6743c2d78"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-031.json",
+      "角色": "本次派生产物",
+      "内容类型": "031版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "21f8c5b26c3bd200f393d28d39b2faa454e811a115f54cfcca1c489a85ae5d84"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-gift-quantity-rules.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "4bfa688f89a46b04458dfab14d6d1391826b178784362ac3405f18426fbc691e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/gift-quantities/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮数量规则正常准备说明及空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "2d703e44622b594bb36523576e2d7a1fe73fb6f0957587333b6563e3ece01cd6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/gift-quantities/execution-record-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮数量规则正常准备说明及空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "e19237227fdcea88562c88bbc3defaa921d772e85c94af398faf49ec9485934b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-report-type-projections.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "94cca5b302cad02df4ac6fa6b71236098168ae6c81ae8ec5da5edb1221fccac4"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-types/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报类型正常准备说明及空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "191f3f44b320745b12ee00670f4b848d1189bda60eab47468512f0ebf7c5e997"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-types/execution-record-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报类型正常准备说明及空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "a44fb24a033b044f20d02c973ad78f29b141ef029c16a139259a16d1a6bb23f6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-current-projection-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮当前语言礼物定位及举报标题语义修正",
+      "允许定义业务规则": false,
+      "SHA-256": "559e9dc0dbb511a38e8e1437e654d7e9eebfcf314503d6b6f203dc20c61eaaa9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-attachments/image-D.png",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报附件实际测试素材及素材解码检查，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "efa3753daf4d625bbd05671d64f462382cd8c6b57572603135e03c62ad54e9c5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-attachments/video-A.mp4",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报附件实际测试素材及素材解码检查，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "03db0c32eaa5ed77949d3eda4db199056da07e72766d943b1d076f7c5a466d8e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-attachments/video-B.mp4",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报附件实际测试素材及素材解码检查，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "3bab1da550b535f6477adc99dbbc1e503aff7eb6fca49440927ee5e4b773301e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-attachments/video-C.mp4",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报附件实际测试素材及素材解码检查，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "7d81b708ebf76d0e804be9cccf9a747b03d1a38159eb6e49f21f16d06a2c0b93"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-attachments/video-material-verification.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报附件实际测试素材及素材解码检查，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "280459bcab9e820f334c632483d554de411b3deab912315d7448d6b29d674b04"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/report-attachments/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮举报附件实际测试素材及素材解码检查，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "0512c6a5dd5f47e6ea3a553e5817b5d6182409d50e09b03b47a7b891d1877ada"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-report-attachment-designs.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮附件源设计修正及本机生成、解码视频素材工具",
+      "允许定义业务规则": false,
+      "SHA-256": "0b705c94283654a9c446f6cd22e2939264643313b16e88449e89fd4b4a7b28b5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/generate-report-videos.swift",
+      "角色": "执行工具",
+      "内容类型": "本轮附件源设计修正及本机生成、解码视频素材工具",
+      "允许定义业务规则": false,
+      "SHA-256": "8d4c3c9453760bc7a250b631b56c4f1e8c87dd1cd970f5c81061f1342c86e7f6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-032.json",
+      "角色": "本次派生产物",
+      "内容类型": "032版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "7fe1b2295e247fe1653819741bd611b76a548df91ac40408ddd67969edf3b95d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-blacklist-fields.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮黑名单两个原始场景源设计修正",
+      "允许定义业务规则": false,
+      "SHA-256": "8471560f81810e7e6f8d29f058e82d7e3dd3ae43b3dc1c18776eb779e4f04ca4"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-user-home-fields.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮公开主页四个原始场景源设计修正",
+      "允许定义业务规则": false,
+      "SHA-256": "f124286c21fee24554ade5b1370c5b0aa3e1d81b8664eef7417b58d1b8f4e8ce"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-033.json",
+      "角色": "本次派生产物",
+      "内容类型": "033版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "3cf50a1117e64539fe9114d69d05053b59bfac7e67eedcf29ed09c0cb2def468"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-guild-card-fields.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮公会列表三个原始字段场景源设计修正",
+      "允许定义业务规则": false,
+      "SHA-256": "037e8bda289669da4de26bf4faa086fc327067ed1ecb84716e99916032c67555"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-gallery-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮礼物展馆七条原始来源场景语义拆分和同义绑定",
+      "允许定义业务规则": false,
+      "SHA-256": "b8a085316cc179ffa7c294552d70dd173a6cf28c7b6bd0e57434d7218ed43d3f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-034.json",
+      "角色": "本次派生产物",
+      "内容类型": "034版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "c9bccd10b006b3761512d86870850ad2edaa1d41072ba154aa0c5c642c96dade"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-gallery-downlisted-submit.mjs",
+      "角色": "执行工具",
+      "内容类型": "下架礼物新增接收阻断来源设计",
+      "允许定义业务规则": false,
+      "SHA-256": "73c27c5c641e6384ccebb95dfe573dfb863e5014511ac724d3817dd373341cdf"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-settings-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "设置页原始场景语义绑定与注销复合结果拆分",
+      "允许定义业务规则": false,
+      "SHA-256": "ba5e0e2fe2fdaf1e3bbb9fcc82d29642e3f3d453e5a5837f5a29ddc7150fc22a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-035.json",
+      "角色": "本次派生产物",
+      "内容类型": "035版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "19d958154ee89bec834dc1edc2b77e940ba87da9f969aa26d41968f889c5cc11"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-cohost-search-history.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d44367d1f203c6d7ee69b4d2f03182d61212052352f869c7d9b6da27ac9e3dd4"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/cohost-search-history/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮连麦查询记录正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "28d78f97459aa48604b4129f6ecd67e697b8e76e81597bf044594f355f5b1ca5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/cohost-search-history/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮连麦查询记录正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "8f3f46d10c5e6cdbaaae54205782fb06b1a3eb70fd0e153898a74611f1b77b80"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-036.json",
+      "角色": "本次派生产物",
+      "内容类型": "036版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "62d3a72c4f9dc441c3e859a4301388047e95c1d31891d31a13245a8f6418f1a0"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-cohost-received-invitations.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "0372884b427bc2231ed368faebc445b897524ca57786d6616886f54a2e8988df"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/cohost-received-invitations/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮收到连麦邀请正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "6433f17ad998fa8e1c151fb39c39b864eec4b717326a7dcf9e959c55856fe062"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/cohost-received-invitations/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮收到连麦邀请正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "de61e02202b3eda3ca3352c0fde15df6aeebcee7e2f718a80085c5df17b5e55f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-cohost-search-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "连麦查询原始场景语义绑定，保留原场景与未设计分支",
+      "允许定义业务规则": false,
+      "SHA-256": "43698dee5e6d72e12956b6a0990b6dc0fddf6b20f1518293384a82abab5fc23e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-host-audience-basics.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "a13250def3b3f45755d66c883201f529ad154baee87f63c19539c20c81bf2d92"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-audience-basics/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播在线观众正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "c2d324f03aa257be7b900a42e92310c03503e8bed2ebcbccb5402966455c3c56"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-audience-basics/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播在线观众正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "89690752c4f473e533cefc62e74b871904c785f9bbd3502fb9b692a1bbdcbdda"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-host-audience-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "主播在线观众原始场景语义绑定与标签复核，保留原场景与未设计分支",
+      "允许定义业务规则": false,
+      "SHA-256": "96fb70f8bc92f08353a9daac1510b08b48937a5a156fd91cf87a6ef8815b9d95"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-037.json",
+      "角色": "本次派生产物",
+      "内容类型": "037版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "40d6ad2fdb92e1974ed7dfb19693e67833520ccd827d9fd36313e47fc6e6a9d3"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-audience-sort/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播在线排序正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "e5b17edd95be000e02a3cc3a135d7d4eed42688723da3fc2ca03e2e67319f7ea"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-audience-sort/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播在线排序正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "9015fd9598fb0720b92497fb8440a5177cb64f3d162009fb8a7602a54204b3f5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-host-audience-sort-data.mjs",
+      "角色": "执行工具",
+      "内容类型": "主播在线排序原分支与正常准备数据设计",
+      "允许定义业务规则": false,
+      "SHA-256": "2e9d37ccc5e2a708222dd778faad40ea18f3ba63513dc5eba3de54b99e262c0d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-audience-sort-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮在线观众排序的前置与数据准备分层复核",
+      "允许定义业务规则": false,
+      "SHA-256": "d4d554760e7f5913f62e2e5d25bc28b70aafb597c397e419dc4ca78c2fe3199c"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-invitation-share-basics.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "2ac7f88c39166aea0599a6c8b2bdec3d214491b183ca5151db94254b2168601b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/invitation-share-basics/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮邀请分享与真实系统能力正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "91c81409e0002020d6f105ab1028cc7914d02d78b44cf2696f8d2e003ac9fcad"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/invitation-share-basics/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮邀请分享与真实系统能力正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "7c127f4ed98679b404d8789422bc1ca8257677350b80f11bd82f9e42a2074d9a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-invitation-share-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "邀请分享原始单结果场景语义绑定，保留原场景与未设计分支",
+      "允许定义业务规则": false,
+      "SHA-256": "e19bb48b4de3c4b26773395132cc4efbfa11c9643985cfce22d7bb0701ba1f3c"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-039.json",
+      "角色": "本次派生产物",
+      "内容类型": "039版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "dfbee905bb5ad42ea82d833936dacdf3574f188dc9cf3de77b5cca5283eb05ee"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-host-profile-and-managers.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d8e8ddf377e6d8fcce1d3a61a266e0f627bdfad9766389178b555e3356ef39ea"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-profile-managers/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播观众资料卡与房管正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "bf5e116d5d89958c5ded203fcf88b7223a9041e4c2cddd42d34b53069caef5b7"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-profile-managers/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播观众资料卡与房管正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "11f51f203ef5ad21c99259211d0c3bf93cef1c6b29e61656715b7d5ce8a45df9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-host-profile-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "主播资料卡原始单结果场景绑定，保留原场景与未设计分支",
+      "允许定义业务规则": false,
+      "SHA-256": "7457856123a456c4b19b054e97af84ca433f6f15506a4310a27fb14b32e0e75a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-040.json",
+      "角色": "本次派生产物",
+      "内容类型": "040版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "7f03256a8aefa4311c810fd9d39459aa4f2eeaac70eff67a50ff892e0ecb2afa"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-moderator-management-basics.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "d9e0c5465592ae595edf85292c36c3c8a60fdd1d5f87ff83bcbf98b22b230476"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/moderator-management-basics/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮房管管理正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "a111dce9dd0c1818a1a31c1fa7534df523915ed5881b26fa871cb965606b4873"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/moderator-management-basics/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮房管管理正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "6ecaf27270a1aee2f6771ad047eac82b83d566f9333832c1c26fb15c0be4d861"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-moderator-search-basics.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "5392e93d17ae7dc0abc30bbc220e1d22ca5c8e6c4a59d39ada2635a1a0756c52"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/moderator-search-basics/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮房管搜索正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "0e595b843a089dfd1045c7f451dfb6a7226e27da419695636d0f91e16c0602d5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/moderator-search-basics/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮房管搜索正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "f5a4b090dcfb7201db9493f0564695f9aea866bd6bbda75cf900d373c4052776"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-moderator-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮房管管理前置与准备必要性复核",
+      "允许定义业务规则": false,
+      "SHA-256": "1ecee175f8154ff1e536720adab24f969d80129a9c85108179e9dc55fef70d45"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-moderator-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "房管管理及搜索原始来源逐场景绑定，保留未覆盖分支",
+      "允许定义业务规则": false,
+      "SHA-256": "b70010c654fdc8411792e2162d16779ed2eaafe80ea09ae747629ecf5c513b33"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-041.json",
+      "角色": "本次派生产物",
+      "内容类型": "041版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "efc4927e14a13e926d543b5ca354671fe698420f5e53d18b491a519b5c22f0fc"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-moderator-lifecycle.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "731cc22779bbb0c95f00650ac0ecf4c5b04846da391b96e27486433bba873eab"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/moderator-lifecycle/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮房管生命周期正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "76266a510789e5ce53b28643d58121cfec5260021c0a50bc9de62699569a2713"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/moderator-lifecycle/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮房管生命周期正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "6920414f707e3f5eb2ae628168afe9a8d451c5e0a9eb06d61896ad8ee7698a97"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-moderator-lifecycle-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "房管取消关注列表及人数原场景语义绑定",
+      "允许定义业务规则": false,
+      "SHA-256": "01768b65476c64d4143d12beb6360c8641abe734118e08f01f6f3c602f3b3169"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-host-card-menu-paths.mjs",
+      "角色": "执行工具",
+      "内容类型": "主播观众卡更多操作菜单入口及观察路径复核",
+      "允许定义业务规则": false,
+      "SHA-256": "07fac50ede1be4730ee98dcfe35b3092a7a844a56e6f18592f9e4b1133d7892c"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-host-confirmation-actions.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "aa4a48c59d18f84add120c548aaef82d974e0302e223cfb540f1c23a65fa3724"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-confirmation-actions/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播处置确认正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "fb8e50f6191742bea8b66782f5b9b63d7db0d485453f72a46b693e509ae11bd9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-confirmation-actions/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播处置确认正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "eb51668680db28de5f9ef608377cc10aca5e4fbbe78245713186c24c3b0cfe2d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/repair-host-confirmation-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "主播处置确认原始场景绑定及并列词误解析纠正",
+      "允许定义业务规则": false,
+      "SHA-256": "9376a68cbee8ec66f15b3b16aaa17f39fe682e1eea4b64e2c2904607600ebffa"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/correct-host-confirmation-extraction.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前正式原文的并列处置动作提取纠错，保留原模型",
+      "允许定义业务规则": false,
+      "SHA-256": "497af264dc42c6dc38d38ee6a18773f38b5af92b9ea7ace60764e7ca8de9075c"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/correct-other-conjunction-models.mjs",
+      "角色": "执行工具",
+      "内容类型": "当前来源并列词误解析的逐条纠正，保留原始模型和未覆盖场景",
+      "允许定义业务规则": false,
+      "SHA-256": "4ff664aff1cb18e62b7ec630550322a3c109b67532d85f48a3e231c3befcb001"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/merge-host-confirmation-paths.mjs",
+      "角色": "执行工具",
+      "内容类型": "主播确认弹窗同物理页面路径的来源与正式执行语义合并",
+      "允许定义业务规则": false,
+      "SHA-256": "fb72cb8fb4d40e2998749f5514500e4e51062263c88b70b8ba969fd9119f1ffa"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/restore-confirmed-action-branches.mjs",
+      "角色": "执行工具",
+      "内容类型": "撤回确认后执行被弹窗观察错误替代的覆盖，保留原始分支",
+      "允许定义业务规则": false,
+      "SHA-256": "b71187bb3c7452d7e1097d8b6bc375bcf6de0a1cfef6a13b08d5deb82d7ccc5b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-042.json",
+      "角色": "本次派生产物",
+      "内容类型": "042版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "c879772f28cd5ae5246dc942b55e8dd41b474f81753f10d70920504e5e022c45"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-confirmed-host-actions.mjs",
+      "角色": "执行工具",
+      "内容类型": "原始主播处置分支的确认后实际执行设计",
+      "允许定义业务规则": false,
+      "SHA-256": "f98dc0ca48ee429fdf44b88171ea62b7d292add34fd65d0c1bcc35c79d40e200"
+    },
+    {
+      "路径": "liveshow-proto/prototype/pages/user/live/live-room-host.html",
+      "角色": "执行工具",
+      "内容类型": "当前可执行原型页面，仅用于资料卡关闭入口定位，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "9cd99396d4761f140301fa89034b080fe22fa28c89c984104a330f37fb08351e"
+    },
+    {
+      "路径": "liveshow-proto/prototype/pages/user/live/live-end-host.html",
+      "角色": "执行工具",
+      "内容类型": "当前可执行原型结束页面，仅用于状态观察位置定位，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "b67988c3c48e64855d9b1c8c86211b16be57b49eb318d206e770a0c0bd43bcf9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/confirmed-host-actions/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮确认后执行效果正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "e88b766a724239e6a262220c8f4556a955a1b060e5be108ec7d32b7dafcd4aa0"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/confirmed-host-actions/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮确认后执行效果正常准备说明，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "7e6f90822ed07b7099fd6c48e636a26f560a7d63d3ca1be43f19f7f6fd656a30"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-043.json",
+      "角色": "本次派生产物",
+      "内容类型": "043版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "e96d0900722f9c939366ac31f18740f31fea141ac1e9326cb0a5c10213e21bec"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-host-end-confirmation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮主播结束确认和取消原始分支设计",
+      "允许定义业务规则": false,
+      "SHA-256": "7eb6f146237dba0906c42950ce22bcf3ffdc3beac8217cad21fd55fae0ff1e2a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-end-confirmation/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮结束确认正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "25ffaaa8645897bfd1bc4705d4820f7c980949106c4fd3b922887b76048e289c"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-end-confirmation/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮结束确认正常准备说明，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "92363ab6ff3de5752b7ebcc9a7053bb2e8ce8bae7e2d99431038fbff4b32c077"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-host-center-basics.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "b5b371870e482055b3b6a827904ec0a471113849d3b7ccb78b45d00e2f6c30c2"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-center-basics/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播中心正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "615638420668b649e7545048f2d9e4687bae4e2334fba4a5c0da3245e1438e32"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-center-basics/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播中心正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "20187fdb872ac7d07948f53e29414f107ec68c1797435f746de4bd7d8e25c39d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/clarify-host-center-calculation-results.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮涨粉数学最终值明确表述",
+      "允许定义业务规则": false,
+      "SHA-256": "c5d6cd2554abd246febeaa1b7b6644879b4bada460612d3646dcd9fe0cf746bb"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/complete-host-center-calculation-data.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮涨粉独立输入人数及单位补充",
+      "允许定义业务规则": false,
+      "SHA-256": "5e77f075a6286c38638bf76b6d15acc6b65c7be048a57e5042e061e53834618f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-044.json",
+      "角色": "本次派生产物",
+      "内容类型": "044版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "a7b092a375188e791c4ca9ae0935c06e56326e3023e5f15100606d73c8a99831"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-host-application-progress.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "16ede9fe88b848d82583838235a31f634547c8165c0092e6f41dd3c8b049eb72"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-application-progress/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播申请正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "2b959f2006a6b95f263720b62f282c487e6b6f7ddc9745a3d49de8cae4a948a7"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/host-application-progress/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮主播申请正常准备数据，未执行业务",
+      "允许定义业务规则": false,
+      "SHA-256": "25ada612fd4e3bbf8f809fecf919afb90f3c0707240e7642679438e67fa385ee"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-application-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮申请阶段并列解析及当前原子场景关联复核",
+      "允许定义业务规则": false,
+      "SHA-256": "1d95093536826eb788ede33c5489d6bf99c7543a7663a1c2ad6281a06507fbe4"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-application-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮申请场景准备必要性及阶段证据复核",
+      "允许定义业务规则": false,
+      "SHA-256": "9cf893ddd01936eeea2bd6f43241fb75f6f21f1b8e7c62b4f3439f1b75c4896d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-045.json",
+      "角色": "本次派生产物",
+      "内容类型": "045版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "d56109d553127c2c1e1785d5e4cc22b50af9d466472a67902de0a481245a69ea"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-password-room-settings.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "323cbee78fcefbe44559e8ef7f911c66545170706d6659f9b618fe359392cd34"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/password-room-settings/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮密码房正常配置准备与空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "4d3a1f8c8674a12351ace10b45aa16354b2a086bcc59658f565de8670b478205"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/password-room-settings/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮密码房正常配置准备与空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "07aa15c3dbfd0be2be6b8e6d701b0ecf6896f01bd46b4e080ce389687c0c4720"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-password-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮密码房原始场景复核及当前输入路径定位，非业务依据",
+      "允许定义业务规则": false,
+      "SHA-256": "431c2e685799f6eb0867e90f183533bf09b2a4d37571b7597bbae7c9fd52bf44"
+    },
+    {
+      "路径": "liveshow-proto/prototype/pages/user/host/start-live-settings.html",
+      "角色": "执行工具",
+      "内容类型": "本轮密码房原始场景复核及当前输入路径定位，非业务依据",
+      "允许定义业务规则": false,
+      "SHA-256": "813495b38530e436a57c8bc19f20b2849acb72e1acde035affd322bdf67feeac"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-password-projections.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮密码房实际触发投影复核",
+      "允许定义业务规则": false,
+      "SHA-256": "f7fcd962af628f7550919e2f8b8be2374eb72443274dd41071f07198414bc7cd"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-ticket-room-settings.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "6c7e4dbfe822943aaf8c4964f9b5cfee0fe97f996b4d0281ab597d717746ffcd"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/ticket-room-settings/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮门票房价格正常准备与空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "eae15613174ef09caf03451c4eb1698cc80da9ecd3b2ab04e1398003fa1ad83a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/ticket-room-settings/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮门票房价格正常准备与空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "02f48652be85ba392f6099b95b8824d2fa0a0a7a0670e32638f2cafefd08711f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-ticket-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮门票房原始原子分支复核",
+      "允许定义业务规则": false,
+      "SHA-256": "b48603611494235c1b3b60781d3585c3282ffd51f01a3c1c4479b3e02ee6458d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-room-settings-preparation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮密码房及门票房准备必要性复核",
+      "允许定义业务规则": false,
+      "SHA-256": "4c7627ebd67620a3575490aaf57f73509267393b3bd8d8026e8ff5f54cdc4dea"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/clarify-ticket-order-step.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮门票价格排序查看动作澄清",
+      "允许定义业务规则": false,
+      "SHA-256": "9621577c6fc2c2e60a829187a7564a2ecc0556598429759478f0a9cd174cc768"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-046.json",
+      "角色": "本次派生产物",
+      "内容类型": "046版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "3c5035810623b4b9a51d17e19845b93cae7bd0b732cd2fb4c73d7d9923d99566"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-category-beauty-settings.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "c16ed459773ac96dbc4fd02a766cc661272dca0ba3593c5f490ba217722fb518"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/category-beauty-settings/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮分类及美颜正常准备和空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "6bde35a658560bd13a39296a8a564aa2c1a0dbf0d4cbc6a8e9370c12ff8cb58e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/category-beauty-settings/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮分类及美颜正常准备和空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "4d88a1f7a661e11eb83d08a392dcb42601b2d1da8790519e28d3978c67823e99"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-category-beauty-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮分类及美颜原始原子分支复核",
+      "允许定义业务规则": false,
+      "SHA-256": "0ec1730c035351da14f6789b52cdd94b35afe37fa5d9701ff12460d09e859b49"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/author-normal-room-title-settings.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮逐条业务契约设计工具",
+      "允许定义业务规则": false,
+      "SHA-256": "f87de41b0cdc2f82fae8db9e1584caf45303d95a7497a9552a4b67b7b6a8dadb"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-room-title-settings/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮普通房及主题精确输入准备与空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "8d7c2d925d52a41df095f2ed430d5a6b79b2ea2108794d3b640c94d7f614bf0b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-room-title-settings/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮普通房及主题精确输入准备与空执行记录",
+      "允许定义业务规则": false,
+      "SHA-256": "840f07eb570c7ee7c83c281522feb06798f47417d5ef472a704e6e8fc992020e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/review-normal-title-source-scenes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮普通房必填约束及主题原始分支复核",
+      "允许定义业务规则": false,
+      "SHA-256": "5cb287ff76ba161a3923a6cdd0cbfed9a9b4975f984adc66f751a13925968b37"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-047.json",
+      "角色": "本次派生产物",
+      "内容类型": "047版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "bc34ad65b258e5d3bdf57e853361291405527813754885fe83b76ef68e215ed1"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-system-id-records/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常系统ID和独立空结果",
+      "允许定义业务规则": false,
+      "SHA-256": "057118db684a28b352d5820def9c242ff8b36d7912335090f02bb26658b75ad0"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-system-id-records/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常系统ID和独立空结果",
+      "允许定义业务规则": false,
+      "SHA-256": "993375d26a8ae705c463e05ae9655b92ab23e839250b455b03df9b73ac1f1ed5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-normal-system-id-data.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮正常账号ID及导出范围准备复核",
+      "允许定义业务规则": false,
+      "SHA-256": "9b0a0f4457c2dd74c2633f97dc56de4f9c69808df337e584b3b2e50335ed48a6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-ranking-records/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常榜单同分数据与空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "b54c87ca34b4fad9ae3aa6b1eb3fc664856f509fec3139e7a812b6a41ea3f1a9"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-ranking-records/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常榜单同分数据与空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "c96c41fbf3764179a4dfa9843f9425695d9703a12301cd8875d377cded88433e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-normal-ranking-data.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮榜单正常准备与昵称观察复核",
+      "允许定义业务规则": false,
+      "SHA-256": "2b7c5511fb687806da608044db442e7617a95665cf6fea0caa306d08a6da6340"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/align-normal-data-notes.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮正常数据备注与数量准备一致性复核",
+      "允许定义业务规则": false,
+      "SHA-256": "c01dc34e65e51caa4af859391c13593a3637b8fe3bc005702fe5be2c6add1871"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-048.json",
+      "角色": "本次派生产物",
+      "内容类型": "048版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "179307b870c6e586f4ffc8c749132ac0d91a6762d7a17adeb3377d084ddea50d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-deleted-ranking-records/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常七日注销与本月榜单空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "d4884721ceb1eab900f4b3c8a4d6f818abb91a7c0574ad80543ebee8bbefe684"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-deleted-ranking-records/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常七日注销与本月榜单空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "b278593ed6baaf96f6e8b9cc73bc09f6f393a9bc8f74abfb2a38b7ba5b62e504"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/prepare-normal-deleted-ranking-records.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮注销时序与榜单正常准备复核",
+      "允许定义业务规则": false,
+      "SHA-256": "0001f220d1121d22ad9d320e6685fa0014a2f14c048646d772e6ffcbd94b3d86"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/ranking-account-navigation/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮榜单点击账号正常数据及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "9805965c0f9c1c58883af73640d10b39abaa2d8cd27c45a4e3c2443f137c4470"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/ranking-account-navigation/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮榜单点击账号正常数据及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "4411535ab13ea7fbdce048ebcefc9fca7ed05036420c6e26111545047c3a0f3b"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-ranking-account-navigation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮登录与游客榜单账号点击逐场景设计",
+      "允许定义业务规则": false,
+      "SHA-256": "45be2931a02a19689716165c3cc153a2608344e66ba9ed5acb1ec4d692a477bf"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-profile-records/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮本人资料正常准备及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "f13099b23d36fbab5507df30314c1c63fe3be2e4c4aabd09b4093cba8f369307"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-profile-records/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮本人资料正常准备及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "ad9922bf7578c63c4e2c7683310ace40c303f11dbdc367a99aefa1a42cdebd37"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/refine-normal-profile-records.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮本人头像昵称等级与原子来源复核",
+      "允许定义业务规则": false,
+      "SHA-256": "93a47718fdec229cfbb455d9c3ae3d25b7a9db75a685d2094242323b0488e90c"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/align-new-navigation-observation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮新导航实际观察页面与模块归属复核",
+      "允许定义业务规则": false,
+      "SHA-256": "7f2b074bab41ce1740462a08f623a6ae5ba70fa703e208dde37dde3df35793d5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/layer-and-name-current-normal-data.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮正常数据逐条件分层与对象别名复核",
+      "允许定义业务规则": false,
+      "SHA-256": "1d5d8b0a8e4e7fca79eafc44b248672bfacb8a0282c404c484ad289228ed8800"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/clarify-current-data-wording.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮数据别名指代和榜单独立记录措辞复核",
+      "允许定义业务规则": false,
+      "SHA-256": "0d4ba447183fdfa6e47508dd4627fcd9474c00d27721ea2c32172e12eed507b5"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/profile-entry-navigation/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮本人正常账号入口准备及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "7f2376fd8f3b31ba972926f2c9871b99b9e75c2aec54274e3690c55231fca3f8"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/profile-entry-navigation/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮本人正常账号入口准备及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "250ca1d529774cb54d844a1cdf18305f4667d4f22737a0681342e5c3999ef72a"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-profile-entry-navigation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮我的页面四个明确入口逐场景设计",
+      "允许定义业务规则": false,
+      "SHA-256": "7a8ab6301675dacfed926fde52814ec64afc8fc0d920f5680d64c473c041f23f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-050.json",
+      "角色": "本次派生产物",
+      "内容类型": "050版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "89983a37af2d8733e50bd29ee7f0db1b8e4c2e56cb39e17f593a2e006d4c587f"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-ranking-pair/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常榜单双账号准备及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "483dc0ad7cb805f11b73d4628b551c586177071fc544bc0660ce32309ddd73f8"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/normal-ranking-pair/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常榜单双账号准备及空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "6aac2dc05deb7bb0e2352694d7dec06c1db1f6d8fdd1e63c29f752c6e252b5c6"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/prepare-normal-ranking-pair.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮榜单独立ID次序与连续名次准备修正",
+      "允许定义业务规则": false,
+      "SHA-256": "e5f63b461dabebeeeeec04b20609ac5c0fe6fdb6295e0ed7fed798cb3ea3dd2e"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/search-history-normal/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常设备搜索准备与空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "136a189d2a27848f63d24077f50f8a53fa297aaab20695112937e1f6f2061b41"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/search-history-normal/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常设备搜索准备与空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "f3c7e43e5bbf3b4d49de16a6b84fc66cb7fbfab5bc3d8a39b962559055a43e85"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-search-history-transitions.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮搜索最近使用和导航逐场景设计",
+      "允许定义业务规则": false,
+      "SHA-256": "d4e693f303e704027603df7be46bd538a3c3d6a56da133eb2ea84a6b8df98e22"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/auth-entry-navigation/dataset-template.json",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常登录入口准备与空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "57953055a6002c1acded7f531134c30e3ab15533bd53ba3f1b78b743f086f56d"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/test-data/auth-entry-navigation/README.md",
+      "角色": "本次派生产物",
+      "内容类型": "本轮正常登录入口准备与空记录",
+      "允许定义业务规则": false,
+      "SHA-256": "7d3c250e95553d771699267cc76ce3c2e3f0dd6381151aafbd53434577930d26"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/design-auth-entry-navigation.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮登录与地区入口逐场景设计",
+      "允许定义业务规则": false,
+      "SHA-256": "854ad002f5dcd64f2122f47650adb27df4e6934d0d15ebfbac06217e09ceabaf"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/isolate-unprepared-ranking-levels.mjs",
+      "角色": "执行工具",
+      "内容类型": "本轮等级缺失场景准备局部隔离",
+      "允许定义业务规则": false,
+      "SHA-256": "c8d129c8f32f4765285031ef100cb80c9103ca770a7314904cf926b7dfdb32af"
+    },
+    {
+      "路径": "work/liveshow-regenerate-261015-001/user/business-testcases-261015-051.json",
+      "角色": "本次派生产物",
+      "内容类型": "051版当前阶段性导出业务JSON快照，禁止定义业务规则",
+      "允许定义业务规则": false,
+      "SHA-256": "cc0d8750ece9c30395bc14990a59e785c617d195f48e21fcdedb61dd8ba9fe5d"
+    }
+  ],
+  "阶段": "部分来源契约完成，继续补齐独立分支及状态投影",
+  "当前候选用例": "work/liveshow-regenerate-261015-001/user/candidate-testcases.json",
+  "最终用例JSON": "work/liveshow-regenerate-261015-001/user/final-testcases.json"
+}

@@ -1,0 +1,170 @@
+{
+  "状态": "通过",
+  "检查范围": "生成器正反例与共用质量接口；不代替业务语义复核",
+  "测试数": 98,
+  "通过数": 98,
+  "失败数": 0,
+  "输入版本": [
+    {
+      "路径": "AGENTS.md",
+      "SHA256": "b5b8d211d7bfeef50f243183a3f1e3e1567e2bcac7732206bc91cab475f38713"
+    },
+    {
+      "路径": "scripts/calculation.mjs",
+      "SHA256": "3c8d97630d54bd513ce703f95790a0c43c2a8cc98a51d961a34059cc9da0955f"
+    },
+    {
+      "路径": "scripts/design-source-contracts.mjs",
+      "SHA256": "9e6aaceb9b2708aef3e9af0748368c71ca5f5727bee6dd4b8fc85532a270ad00"
+    },
+    {
+      "路径": "scripts/evidence-dependencies.mjs",
+      "SHA256": "22402274305bc79c838c6b3af76a2086657ababa8b32658a6194a8f61bdcd407"
+    },
+    {
+      "路径": "scripts/evidence-discovery.mjs",
+      "SHA256": "492cff6234ce9e265f8f27916be9f39e7e3facf723d85065d34213d8df074a06"
+    },
+    {
+      "路径": "scripts/execution-inputs.mjs",
+      "SHA256": "a52cac6e54c00a845f49c6e9337b6d11ea03ee02328b18f9feead09d4104875a"
+    },
+    {
+      "路径": "scripts/execution-preparation.mjs",
+      "SHA256": "2e9a665d77368faf91b94059e718bef1b0b4a1c12a29926618e2fb99cbbea167"
+    },
+    {
+      "路径": "scripts/execution-preparation.test.mjs",
+      "SHA256": "1f9eb7b714891af55e01514c0bd7c88aea10428e557988955e0d4990b533950a"
+    },
+    {
+      "路径": "scripts/execution-scenarios.mjs",
+      "SHA256": "2affc42c705a4bfa122ba0c1deac909b8f639b0df249f3880ab96579a061a08f"
+    },
+    {
+      "路径": "scripts/generator-preflight.mjs",
+      "SHA256": "fe98be65b402854fd59479a52f2ffd2ec1935f5ceaa83e56ced6844267fad4d2"
+    },
+    {
+      "路径": "scripts/generator-quality.test.mjs",
+      "SHA256": "3c522dd5d97ad05ef822b5509168d04f086431f4b5fe789126a4dd173c181d6b"
+    },
+    {
+      "路径": "scripts/liveshow-evidence.mjs",
+      "SHA256": "304c5403805d1833f77328b20de63ed0522a1727e7b7bf7e6e102cb8a17fa2a6"
+    },
+    {
+      "路径": "scripts/liveshow-scope-evidence.mjs",
+      "SHA256": "e18b8e4263cd500bdf14db5fd236fa80e4d60b2ff22f22bb7c1288c375a992c4"
+    },
+    {
+      "路径": "scripts/mainbasis.mjs",
+      "SHA256": "78b75c606484b12deb033402524d846399f92e991b36129dbb9c009db722aa54"
+    },
+    {
+      "路径": "scripts/pipeline-metrics.mjs",
+      "SHA256": "2e5d7fb60bfc614db00d32dda4e4d8885e671cd5f37ce457f4262dcf7b35eb01"
+    },
+    {
+      "路径": "scripts/precondition-quality.mjs",
+      "SHA256": "b6d1596e06fe628e40ca82daa9af7ce209e03d087a31763775271bb0f2512086"
+    },
+    {
+      "路径": "scripts/precondition-quality.test.mjs",
+      "SHA256": "6b46241d8b6c845799097ebcaeb36a90d22f42ebf08fafc24c272deb2ee2ba89"
+    },
+    {
+      "路径": "scripts/preparation-design.mjs",
+      "SHA256": "ab87b4e16a97586a74b318038b7f1645bd745a3bd5c46d607c653be7cb17c538"
+    },
+    {
+      "路径": "scripts/priority-review.mjs",
+      "SHA256": "de70d5291f899c9e85e8ad1b3b4440d8dcccbbc4c13e3312d7f846b6137c66be"
+    },
+    {
+      "路径": "scripts/priority-review.test.mjs",
+      "SHA256": "ecbe4d763a8eef496e2d460fcac01c18217072940271d71718b3212179b42a6a"
+    },
+    {
+      "路径": "scripts/projects/luma-live/record-preparation.mjs",
+      "SHA256": "818ab3130b00aec07c0e23d38e91e819cf8a002a64725b655ba99c10a88a4a54"
+    },
+    {
+      "路径": "scripts/prototype-directory.mjs",
+      "SHA256": "dcfc4e4b06caaf2d0dd25a047fd7c7a9a74fb80c93745ca5317289b707210b80"
+    },
+    {
+      "路径": "scripts/publish-delivery-artifact.mjs",
+      "SHA256": "20de1f6aa8cfa2b29fef6d7fac8dbd1b356e89559051de09fb152d0916c1a398"
+    },
+    {
+      "路径": "scripts/requirement-traceability.mjs",
+      "SHA256": "38e5765233303255fd835522b8cf79ba0c81c2c3736044af8f6071d9d54ad6cc"
+    },
+    {
+      "路径": "scripts/scenario-design.mjs",
+      "SHA256": "13e337056f79deba52e897e109c34c2d7ce83fed435cca624c5845103ba8af7b"
+    },
+    {
+      "路径": "scripts/scope-scenario-design.mjs",
+      "SHA256": "1434d2c8e56a0ff74e81a3a0b1bb9e1ca5a16c79c34242d71f13ea539ac4cfa9"
+    },
+    {
+      "路径": "scripts/scope-scenario-design.test.mjs",
+      "SHA256": "3ffa626a415355ec3e48e6b0cdb0fbfa6aa4bff048214a549fabbc833b6a1644"
+    },
+    {
+      "路径": "scripts/source-contract-design.mjs",
+      "SHA256": "3f65a0d25ee597e1ef6e906af3e67eb18b70d449b12d928b0cd01290c3b2c562"
+    },
+    {
+      "路径": "scripts/source-contract-design.test.mjs",
+      "SHA256": "0235374278b55b3844fc9c85ec83b0d43afb0130f8fa52633e1660d9c1bd1a6b"
+    },
+    {
+      "路径": "scripts/source-granularity.mjs",
+      "SHA256": "36ef65f84b747cb7546f4af0917f386c8ec38840a92ef356348445f48f53ba8a"
+    },
+    {
+      "路径": "scripts/source-granularity.test.mjs",
+      "SHA256": "aa58874ea6d76f08af43f47acab92f2a95d0442982592a3b546da3edfbe4e277"
+    },
+    {
+      "路径": "scripts/testcase-design.mjs",
+      "SHA256": "6ae7ad60cd6c06457d9f431c7b0bbaef773ff46caf4f4d2f1816cc1e75110ade"
+    },
+    {
+      "路径": "scripts/testcase-design.test.mjs",
+      "SHA256": "93d94cd4d9e2e220bc305be9b0ce47d6ee18179facfac885771b73fda809d6ef"
+    },
+    {
+      "路径": "scripts/validate-discovery.mjs",
+      "SHA256": "90f597cffe41e67423e171aec9d82dca687233f0e4221cb2412a341b4bd1a64e"
+    },
+    {
+      "路径": "scripts/validate-generation-input.mjs",
+      "SHA256": "b744e69d3ea50f9096e9cfbc2d39818b182af2496cb43761537a8b1f521156a8"
+    },
+    {
+      "路径": "scripts/validate-generation-input.test.mjs",
+      "SHA256": "dbf7879fca7838e75c1662d24dda7fdfd2a281433a2027e18ec96929abb735bf"
+    },
+    {
+      "路径": "scripts/validate-preparation-input.mjs",
+      "SHA256": "8464b295278a8f297cd60c396276c13aef2a731ec815cc3c9cdada0650261f89"
+    },
+    {
+      "路径": "scripts/validate-testcase-delivery.mjs",
+      "SHA256": "f983d45a7ebaf503a400978c18ec2147b6e644a41961caea14f2b619fb4c532a"
+    },
+    {
+      "路径": "scripts/validate-testcase-json.mjs",
+      "SHA256": "1a71ca8f79e0ece15ae85522d1dea5278a315469479ba0b8cb9218f7d3ba81bf"
+    },
+    {
+      "路径": "scripts/validate-testcase-json.test.mjs",
+      "SHA256": "5c4f9a63bd98776060532c85462d485117e2b52fbb1bdb9398a84099be79c448"
+    }
+  ],
+  "内容SHA256": "869d8951eee6d36ffd8b9e3e33f66bf25e1c05caa9ed332686f9624b0413ee75"
+}

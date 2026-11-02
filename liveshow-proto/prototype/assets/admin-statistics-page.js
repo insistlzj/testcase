@@ -13,7 +13,7 @@
       cards: [['newHosts','新增主播'],['liveHosts','开播人数'],['sessions','开播场次'],['violationSessions','违规场次']],
       columns: [['newHosts','新增主播'],['liveHosts','开播人数'],['sessions','开播场次'],['liveRate','开播率','percent'],['effectiveHosts','有效天达标人数'],['medianDuration','开播时长中位数','duration'],['cohostSessions','连麦场次'],['violationHosts','违规主播人数'],['violationSessions','违规场次']],
       base: {newHosts:48,totalHosts:360,liveHosts:168,sessions:496,effectiveHosts:142,medianDuration:185,cohostSessions:86,violationHosts:12,violationSessions:18},
-      derive: item => ({...item,liveRate:item.liveHosts/item.totalHosts*100})
+      derive: item => ({...item,liveRate:item.totalHosts ? item.liveHosts/item.totalHosts*100 : 0})
     },
     liveInteraction: {
       file: 'admin-live-statistics.html', title: '直播间互动汇总（每日）',
@@ -21,7 +21,7 @@
       cards: [],
       columns: [['viewers','观众人数'],['watchDuration','观看时长','duration'],['averageWatchDuration','人均观看时长','duration'],['roomVisitRate','直播间访问率','percent']],
       base: {viewers:68400,watchSeconds:5759280,roomVisits:86200},
-      derive: item => ({...item,watchDuration:Math.round(item.watchSeconds/60),averageWatchDuration:Math.round(item.watchSeconds/item.viewers/60),roomVisitRate:item.viewers/item.roomVisits*100})
+      derive: item => ({...item,watchDuration:Math.round(item.watchSeconds/60),averageWatchDuration:Math.round(item.watchSeconds/item.viewers/60),roomVisitRate:item.roomVisits ? item.viewers/item.roomVisits*100 : 0})
     },
     rechargeConsumption: {
       file: 'admin-recharge-statistics.html', title: '充值消费汇总（每日）',
@@ -29,7 +29,7 @@
       cards: [['totalRecharge','总充值金额','money'],['rechargeUsers','总充值人数'],['orders','充值订单数'],['consumptionCoins','消费金币','coin'],['coinNet','金币净增量','coin']],
       columns: [['totalRecharge','总充值金额','money'],['rechargeUsers','总充值人数'],['orders','充值订单数'],['averageOrderValue','客单价','money'],['rechargeCoins','充值金币','coin'],['rechargeBonusCoins','充值赠送金币','coin'],['systemBonusCoins','系统赠送金币','coin'],['consumptionCoins','消费金币','coin'],['coinNet','金币净增量','coin']],
       base: {totalRecharge:294720,rechargeUsers:12460,orders:18420,rechargeCoins:29472000,rechargeBonusCoins:1268000,systemBonusCoins:486000,consumptionCoins:18100000},
-      derive: item => ({...item,averageOrderValue:item.totalRecharge/item.rechargeUsers,coinNet:item.rechargeCoins+item.rechargeBonusCoins+item.systemBonusCoins-item.consumptionCoins})
+      derive: item => ({...item,averageOrderValue:item.rechargeUsers ? item.totalRecharge/item.rechargeUsers : 0,coinNet:item.rechargeCoins+item.rechargeBonusCoins+item.systemBonusCoins-item.consumptionCoins})
     },
     rechargeUsers: {
       file: 'admin-user-activity-statistics.html', title: '充值用户分层汇总（每日）',
@@ -38,7 +38,7 @@
       columns: [['dailyTotalRecharge','总充值金额','rechargeMoney'],['totalRechargeUsers','总充值人数'],['newRechargeUsers','新用户充值人数'],['newRechargeAmount','新用户充值金额','rechargeMoney'],['newUserArpu','新用户 ARPU','money'],['oldRechargeUsers','老用户充值人数'],['oldRechargeAmount','老用户充值金额','rechargeMoney'],['oldUserArpu','老用户 ARPU','money']],
       data: () => window.LUMA_ADMIN_MOCK.analytics.userRechargeStatistics.map(item => {
         const oldRechargeUsers = Math.round(item.oldRechargeAmount / 37.8);
-        return {...item,oldRechargeUsers,totalRechargeUsers:item.newRechargeUsers+oldRechargeUsers,oldUserArpu:item.oldRechargeAmount/oldRechargeUsers};
+        return {...item,oldRechargeUsers,totalRechargeUsers:item.newRechargeUsers+oldRechargeUsers,newUserArpu:item.newRechargeUsers ? item.newRechargeAmount/item.newRechargeUsers : 0,oldUserArpu:oldRechargeUsers ? item.oldRechargeAmount/oldRechargeUsers : 0};
       })
     }
   };
@@ -63,9 +63,9 @@
     const minutes = Math.round(value % 60);
     return `${hours ? `${number(hours)}h` : ''}${minutes ? `${minutes}m` : ''}` || '0m';
   };
-  const format = (metric,value,type) => type === 'duration' ? formatDuration(value) : type === 'percent' ? `${window.LUMA_FORMAT.number(value,1)}%` : type === 'coin' ? window.LUMA_FORMAT.coins(value) : (type === 'money' || moneyKeys.has(metric)) ? window.LUMA_FORMAT.money(value) : number(value);
+  const format = (metric,value,type) => type === 'duration' ? formatDuration(value) : type === 'percent' ? `${window.LUMA_FORMAT.number(value,0)}%` : type === 'coin' ? window.LUMA_FORMAT.coins(value) : (type === 'money' || moneyKeys.has(metric)) ? window.LUMA_FORMAT.money(value) : number(value);
   const formatMetric = (metric,value,type) => (type === 'money' || type === 'rechargeMoney')
-    ? `<span class="statistics-recharge-money" style="color:${window.LUMA_ADMIN_TOKENS.success};font-weight:700">${window.LUMA_FORMAT.money(value)}</span>`
+    ? `<span class="statistics-recharge-money" style="color:${window.LUMA_ADMIN_TOKENS.success};font-weight:700">${metric === 'newUserArpu' || metric === 'oldUserArpu' || metric === 'averageOrderValue' ? R.formatFixedMoney(value) : window.LUMA_FORMAT.money(value)}</span>`
     : format(metric,value,type);
   const columnLabel = ([,label]) => label;
   const sum = (items,metric) => items.reduce((total,item) => total + Number(item[metric] || 0),0);

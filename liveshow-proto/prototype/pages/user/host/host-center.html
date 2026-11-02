@@ -294,7 +294,7 @@
         <button
           class="back"
           type="button"
-          onclick="location.href='../profile/profile.html'"
+          onclick="Luma.goBack('../profile/profile.html')"
         >
           ‹</button
         >主播中心
@@ -391,16 +391,6 @@
         ><button
           class="tool"
           type="button"
-          onclick="location.href='income-sharing.html'"
-        >
-          <i
-            ><svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8" />
-              <path d="M9 10h5a2 2 0 0 1 0 4H10M12 7v10" /></svg></i
-          >分成记录</button
-        ><button
-          class="tool"
-          type="button"
           onclick="Luma.toast('进入直播记录')"
         >
           <i
@@ -417,7 +407,7 @@
             ><svg viewBox="0 0 24 24">
               <path d="M3 21V8l4-4 4 4v13M11 21h18" /></svg></i
           >公会管理</button
-        ><a class="tool" href="host-guild-notifications.html"
+        ><a class="tool" id="guildNoticeLink" href="host-guild-notifications.html"
           ><i
             ><svg viewBox="0 0 24 24">
               <path
@@ -448,9 +438,11 @@
         }
         location.href = "start-live-settings.html?v=20260914-direct-live-entry-v1";
       }
+      if (new URLSearchParams(location.search).get("permission") === "closed") setLivePermission(true);
+      document.querySelector("#guildNoticeLink").href = Luma.messageHref("host-guild-notifications.html?notice=guild-schedule", "guild");
       const hostCenter = LUMA_MOCK.hostCenter;
       const guildNoticeBadge = document.querySelector("#guildNoticeBadge");
-      const unreadGuildNoticeCount = LUMA_MOCK.guildNotifications.filter(
+      const unreadGuildNoticeCount = Luma.messageSeen().has("guild") ? 0 : LUMA_MOCK.guildNotifications.filter(
         (item) => item.unread,
       ).length;
       guildNoticeBadge.textContent = unreadGuildNoticeCount;
@@ -471,12 +463,14 @@
       let validDayState = "incomplete";
       function renderValidDay() {
         const data = hostCenter.validDay[validDayState];
+        hostCenter.todayMetrics[1][1] = data.duration;
         document.querySelector("#validDayDuration").textContent =
           `${data.duration}/${data.target}`;
         document.querySelector("#validDayBar").style.width =
           `${Math.min((data.minutes / data.targetMinutes) * 100, 100)}%`;
         document.querySelector("#validDayTitle").textContent =
           data.achieved ? "当日有效天 ✅" : "当日有效天";
+        if (document.querySelector('[data-period="today"].active')) renderPeriod("today");
       }
       function renderPeriod(period) {
         metrics.innerHTML = periodMetrics[period]

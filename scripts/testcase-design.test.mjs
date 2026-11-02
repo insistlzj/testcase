@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { COVERAGE_DIMENSIONS, caseFromRule, casesFromRule, evaluateCalculation, ruleBusinessKey, ruleDesignHash, validateCoverageExpansion, validateRuleDesign } from "./testcase-design.mjs";
+import { COVERAGE_DIMENSIONS, caseFromRule, casesFromRule, casesFromCatalog, evaluateCalculation, ruleBusinessKey, ruleDesignHash, validateCoverageExpansion, validateRuleDesign } from "./testcase-design.mjs";
 import { loadTestcaseLanguageRules } from "./validate-testcase-json.mjs";
 
 const language = await loadTestcaseLanguageRules();
@@ -13,6 +13,7 @@ function rule() {
     目标状态或可观察结果: "初始密码长度校验不通过", 证据引用: [{ 路径: "test-requirement.txt", 位置: "初始密码", 证明内容: "测试契约：至少 6 位" }],
     用例设计: { 场景: "验证初始密码为 5 位时提交账号资料", 验证子项: "初始密码最小长度", 用例类型: "异常用例", 优先级: "P1",
       优先级依据: "账号凭证的关键长度边界，影响账号安全校验",
+      优先级评估:{风险类型:'重大业务风险',冒烟:false,失败影响:'短密码绕过凭证长度约束造成安全风险',发生条件:'创建账号时提交五位初始密码',影响范围:'新建账号凭证与后续登录安全',恢复方式:'需要重置凭证并重新核验账号安全'},
       观察端: "公会App", 观察页面: "创建运营账号", 观察对象: "初始密码校验", 观察证据: [0], 计算: null,
       设计说明: "用 5 位输入验证 6 位最小长度下界，其他字段排除独立阻断原因。",
       步骤: [{ 执行角色: "公会长", 动作: "输入", 对象: "初始密码", 操作: "输入已准备的 5 位初始密码", 证据: [0] },
@@ -20,6 +21,18 @@ function rule() {
   };
 }
 const reviewed = (value) => ({ ...value, 设计复核: { 状态: "通过", 说明: "测试中显式完成语义复核", 设计SHA256: ruleDesignHash(value) } });
+
+test('源设计阶段即拒绝页面名包装的机械描述，不等到JSON导出才检查', () => {
+  const sample = rule();
+  sample.用例设计.场景 = '验证创建运营账号的初始密码最小长度';
+  assert.ok(validateRuleDesign(reviewed(sample),language).some(x=>x.includes('机械重复')));
+  sample.用例设计.场景 = '验证初始密码为5位时不能提交账号资料';
+  assert.deepEqual(validateRuleDesign(reviewed(sample),language),[]);
+  sample.功能结构 = '搜索结果（用户视角）';
+  sample.用例设计.观察页面 = '账号搜索';
+  sample.用例设计.场景 = '验证账号搜索的初始密码最小长度';
+  assert.ok(validateRuleDesign(reviewed(sample),language).some(x=>x.includes('机械重复')));
+});
 
 test('拒绝通用子项和没有依据的默认优先级，具体提示维度仍可使用', () => {
   for (const point of ['展示内容', '页面去向', '反馈文案']) {
@@ -172,4 +185,13 @@ test("一条业务规则按有效条件展开多个独立分支", () => {
   assert.equal(cases.length, 2);
   assert.ok(cases.every((item) => item.备注.includes("规则：BR-AUDIT-PASSWORD")));
   assert.notEqual(cases[0].备注.find((item) => item.startsWith("分支：")), cases[1].备注.find((item) => item.startsWith("分支：")));
+});
+
+test('局部隔离保留既有编号，新用例从现存最大编号后继续且不能跨模块沿用编号',()=>{
+  const directory={页面:[{端名:'公会App',功能模块:'运营工具'}]},a=rule(),b=rule();
+  a.固定用例编号='GUILD-01-0009';b.稳定规则标识='BR-NEW';
+  const catalog={目标范围:{端名:'公会App'},规则:[reviewed(a),reviewed(b)]};
+  assert.deepEqual(casesFromCatalog(catalog,{moduleDirectory:directory}).map(c=>c.用例编号),['GUILD-01-0009','GUILD-01-0010']);
+  catalog.规则[0].固定用例编号='GUILD-02-0009';catalog.规则[0]=reviewed(catalog.规则[0]);
+  assert.throws(()=>casesFromCatalog(catalog,{moduleDirectory:directory}),/端或模块不一致/);
 });

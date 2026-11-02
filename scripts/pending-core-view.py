@@ -21,12 +21,13 @@ def outline_pending(data, styles_data, shared):
     """Keep parent questions visible and child questions expandable after export."""
     sheet, styles = ET.fromstring(data), ET.fromstring(styles_data)
     tag = lambda name: '{' + NS['s'] + '}' + name
-    value = lambda c: shared[int(c.findtext('s:v', namespaces=NS))] if c.get('t') == 's' else ''.join(c.itertext())
+    value = lambda c: '' if c is None else shared[int(c.findtext('s:v', namespaces=NS))] if c.get('t') == 's' else ''.join(c.itertext())
     rows = sheet.findall('s:sheetData/s:row', NS)
     questions = []
     for row in rows[1:]:
         cells = {re.sub(r'\d+$', '', c.get('r')): c for c in row}
-        questions.append((value(cells['A']), value(cells['C']), row, cells['A']))
+        if value(cells.get('A')).strip():
+            questions.append((value(cells['A']), value(cells.get('C')), row, cells['A']))
     parents = {question: row for question, _, row, _ in questions}
     children = [(parent, row, cell) for _, parent, row, cell in questions if parent]
     if not children:
@@ -69,12 +70,15 @@ def core_view(data, title=None):
     with zipfile.ZipFile(io.BytesIO(data)) as source:
         workbook = ET.fromstring(source.read('xl/workbook.xml'))
         sheets = workbook.find('s:sheets', NS)
-        assert [s.get('name') for s in sheets] == ['产品决策概览', '功能测试用例', '需求待确认'], 'Unexpected sheet layout'
+        sheet_names = [s.get('name') for s in sheets]
+        core_names = sheet_names[:-1] if sheet_names[-1:] == ['待准备用例设计'] else sheet_names
+        assert core_names[:3] == ['产品决策概览', '功能测试用例', '需求待确认'] and core_names[3:] in ([], ['候选与待拆分'], ['候选与待拆分', '执行场景']), 'Unexpected sheet layout'
         relations = ET.fromstring(source.read('xl/_rels/workbook.xml.rels'))
         targets = {r.get('Id'): r.get('Target') for r in relations}
         parts = [targets[s.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')] for s in sheets]
         parts = [p.lstrip('/') if p.startswith('/') else 'xl/' + p for p in parts]
-        pending = source.read(parts[2]).decode('utf8')
+        pending_index = sheet_names.index('需求待确认')
+        pending = source.read(parts[pending_index]).decode('utf8')
         strings = ET.fromstring(source.read('xl/sharedStrings.xml')) if 'xl/sharedStrings.xml' in source.namelist() else []
         shared = [''.join(s.itertext()) for s in strings]
         cells = ET.fromstring(pending).find('s:sheetData/s:row', NS)
@@ -95,7 +99,7 @@ def core_view(data, title=None):
         revised_cols = re.sub(r'<(?:\w+:)?col\b[^>]*/>', hide, columns.group())
         assert seen == set(range(1, 21))
         revised = pending[:columns.start()] + revised_cols + pending[columns.end():]
-        changes = {parts[2]: revised.encode('utf8')}
+        changes = {parts[pending_index]: revised.encode('utf8')}
         assert revised.replace(revised_cols, columns.group(), 1) == pending
         changes[parts[2]], changes['xl/styles.xml'] = outline_pending(changes[parts[2]], source.read('xl/styles.xml'), shared)
         if title:

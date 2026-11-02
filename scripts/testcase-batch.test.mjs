@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {validateBatchAgreement, validateTestcaseBatch, validateWorkbookExportPaths, authorizeWorkbookExport, summarizeBatchCoverage, requireDeliverySatisfied, saveNewWorkbook} from './validate-testcase-delivery.mjs';
+import {validateBatchAgreement, validateTestcaseBatch, validateWorkbookExportPaths, authorizeWorkbookExport, summarizeBatchCoverage, requireDeliverySatisfied, saveNewWorkbook, coverageNextSteps, inspectBatchNextAction} from './validate-testcase-delivery.mjs';
 import {startTask, startStage, finishStage, finishTask, readMetrics, requiredStages} from './pipeline-metrics.mjs';
-import {textUnits, seedCoverage, reviewHash, validateCoverage} from './requirement-traceability.mjs';
+import {textUnits, seedCoverage, reviewHash, validateCoverage, requirementBranchHash, sealCoverageBranches} from './requirement-traceability.mjs';
 
 test('三端必须齐全、同项目、同需求版本和同共享状态，不能各自通过后直接拼接', async () => {
   const batch = {schemaVersion:'1.0',项目目录:'project',目标端:['用户App','公会App','管理后台'],交付要求:'完整覆盖',
@@ -98,10 +98,13 @@ test('导出只能使用登记的最终 JSON，不能覆盖既有文件或并发
 
 test('源条款、分支和转换缺口决定继续或等待；有效用例通过不等于满足完整要求',()=>{
   const units = textUnits('MainBasis/需求.md','提交后生成申请');
-  const report = seedCoverage(units), contract = {前置条件:['尚未申请'],操作步骤:['点击提交'],预期结果:['生成申请']};
+  const report = seedCoverage(units,{independentBranches:false}), contract = {前置条件:['尚未申请'],操作步骤:['点击提交'],预期结果:['生成申请']};
   Object.assign(report.逐项[0],{状态:'部分覆盖',说明:'成功分支已设计，限制规则待确认',分支:[
     {标识:'B1',状态:'已设计',说明:'提交成功',来源片段:'提交后生成申请',执行角色:'用户',目标端:'用户App',入口:'申请页',场景标识:'S1',用例编号:'C1',用例契约:contract},
     {标识:'B2',状态:'待确认',说明:'限制规则缺少业务决定',问题编号:'Q1'},
+  ],结果基线:[
+    {标识:'R1',来源片段:'提交后生成申请',结果说明:'提交后生成申请',分支标识:['B1']},
+    {标识:'R2',来源片段:'提交后生成申请',结果说明:'限制规则结果',分支标识:['B2']},
   ]});
   const evaluate = () => {
     report.语义复核={说明:'合成需求及缺口复核',内容SHA256:reviewHash(report)};
@@ -113,6 +116,7 @@ test('源条款、分支和转换缺口决定继续或等待；有效用例通�
   assert.equal(result.后续动作,'等待业务确认');
   assert.throws(()=>requireDeliverySatisfied(result),/不得标记任务完成/);
   report.逐项[0].分支.push({标识:'B3',状态:'未覆盖',说明:'明确的另一分支尚未设计'});
+  report.逐项[0].结果基线[1].分支标识.push('B3');
   coverage = evaluate();
   result = summarizeBatchCoverage(batch,[{端名:'用户App',需求覆盖:coverage}]);
   assert.equal(result.后续动作,'继续补齐生成缺口');
@@ -120,9 +124,40 @@ test('源条款、分支和转换缺口决定继续或等待；有效用例通�
   const partial = summarizeBatchCoverage({交付要求:'允许部分交付'},[{端名:'用户App',需求覆盖:coverage}]);
   assert.doesNotThrow(()=>requireDeliverySatisfied(partial));
   assert.equal(partial.交付性质,'部分覆盖');
-  report.逐项[0].分支.splice(1); report.逐项[0].状态='已覆盖'; report.交付性质='完整覆盖';
+  report.逐项[0].分支.splice(1); report.逐项[0].结果基线.splice(1); report.逐项[0].状态='已覆盖'; report.交付性质='完整覆盖';
   coverage = evaluate();
   assert.doesNotThrow(()=>requireDeliverySatisfied(summarizeBatchCoverage(batch,[{端名:'用户App',需求覆盖:coverage}])));
   coverage.交付性质='部分覆盖'; coverage.未完成项=[{状态转换标识:'T1',状态:'未覆盖',说明:'另一观察端未映射'}];
   assert.equal(summarizeBatchCoverage(batch,[{端名:'管理后台',需求覆盖:coverage}]).后续动作,'继续补齐生成缺口');
+  coverage.未完成项 = [{状态:'生成待复核'}, {状态:'待确认',问题编号:'Q1'}];
+  assert.equal(summarizeBatchCoverage(batch,[{端名:'管理后台',需求覆盖:coverage}]).后续动作,'继续补齐生成缺口');
+});
+
+test('先核销独立基线，再处理未设计分支；兄弟分支完成和业务待确认不能掩盖生成缺口', () => {
+  const units = textUnits('MainBasis/需求.md', '提交后生成申请'), report = seedCoverage(units);
+  assert.equal(coverageNextSteps(units, report).后续动作, '补齐并锁定独立需求分支');
+  const row = report.逐项[0], contract = {前置条件:['尚未申请'],操作步骤:['提交申请'],预期结果:['生成申请']};
+  row.分支基线 = ['B1', 'B2'].map(标识 => ({标识,来源片段:'提交后生成申请',执行角色:'用户',目标端:'用户App',入口:'申请页',用例契约:contract}));
+  row.结果基线 = [{标识:'R1', 来源片段:'提交后生成申请', 结果说明:'生成申请', 分支标识:['B1','B2']}];
+  row.分支 = [{标识:'B1',状态:'未覆盖'}, {标识:'B2',状态:'未覆盖'}];
+  row.分支基线复核 = {说明:'合成夹具独立分支复核', 内容SHA256:requirementBranchHash(units[0], row)};
+  sealCoverageBranches(units, report);
+  row.分支[0].状态 = '已设计';
+  report.状态转换处理 = [{状态转换标识:'T1', 状态:'待确认', 问题编号:'Q1'}];
+  const next = coverageNextSteps(units, report);
+  assert.equal(next.后续动作, '继续补齐生成缺口');
+  assert.equal(next.待处理数, 1);
+  assert.equal(next.定位[0].分支标识, 'B2');
+  row.分支[1].状态 = '已设计';
+  assert.equal(coverageNextSteps(units, report), null); // Must proceed to real delivery checks, not claim completion.
+});
+
+test('缺少任务登记时下一步是补登记，不能误报完成或业务待确认', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'batch-next-'));
+  try {
+    const result = await inspectBatchNextAction(path.join(root, 'work/task/batch.json'), root);
+    assert.equal(result.允许结束任务, false);
+    assert.match(result.后续动作, /批次范围/);
+    assert.equal(result.待处理.length, 1);
+  } finally { await fs.rm(root, {recursive:true, force:true}); }
 });

@@ -92,7 +92,7 @@
                   <div class="admin-form-row"><label for="sort">排序</label><input class="admin-input" id="sort" type="number" step="1" required /></div>
                   <div class="admin-form-row">
                     <label for="typeValue">套餐类型</label>
-                    <select class="admin-select" id="typeValue"><option value="regular">常规</option><option value="activity">活动</option></select>
+                    <select class="admin-select" id="typeValue"><option value="firstCharge">首充</option><option value="activity">活动</option><option value="regular">常规</option></select>
                   </div>
                 </div>
                 <div class="admin-media-upload-grid">
@@ -173,6 +173,7 @@
         editorCover = item.cover;
       const productCatalog = {
         ios: [
+          { id: "com.luma.coins.first", key: "first", name: "首充特惠包", price: 1.99, currency: "USD", region: "美国" },
           { id: "com.luma.coins.600", key: "starter", name: "入门金币包", price: 1.49, currency: "USD", region: "美国" },
           { id: "com.luma.coins.1250", key: "value", name: "超值金币包", price: 2.99, currency: "USD", region: "美国" },
           { id: "com.luma.coins.summer", key: "summer", name: "夏日金币包", price: 6.99, currency: "USD", region: "美国" },
@@ -180,6 +181,7 @@
           { id: "com.luma.coins.newcomer", key: "newcomer", name: "新人金币包", price: 3.99, currency: "USD", region: "美国" },
         ],
         android: [
+          { id: "coins_first", key: "first", name: "首充特惠包", price: 1.99, currency: "USD", region: "美国" },
           { id: "coins_600", key: "starter", name: "入门金币包", price: 1.49, currency: "USD", region: "美国" },
           { id: "coins_1250", key: "value", name: "超值金币包", price: 2.99, currency: "USD", region: "美国" },
           { id: "coins_summer", key: "summer", name: "夏日金币包", price: 6.99, currency: "USD", region: "美国" },
@@ -215,8 +217,10 @@
       }
       function syncType() {
         const activity = typeValue.value === "activity";
+        const firstCharge = typeValue.value === "firstCharge";
         purchaseLimit.classList.toggle("state-hide", !activity);
         purchaseLimitUnlimited.classList.toggle("state-hide", activity);
+        purchaseLimitUnlimited.textContent = firstCharge ? "1（首充资格）" : "不限";
         timeRange.classList.toggle("state-hide", !activity);
         timeUnlimited.classList.toggle("state-hide", activity);
         purchaseLimit.required = activity;
@@ -317,7 +321,7 @@
       });
       packageForm.onsubmit = (event) => {
         event.preventDefault();
-        const order = Number(sort.value), activity = typeValue.value === "activity";
+        const order = Number(sort.value), activity = typeValue.value === "activity", firstCharge = typeValue.value === "firstCharge";
         if (!Number.isInteger(order)) return Luma.toast("排序必须是整数");
         if (editorCover === "未上传") return Luma.toast("请上传套餐封面");
         if (activity && (!Number.isInteger(Number(purchaseLimit.value)) || Number(purchaseLimit.value) <= 0)) return Luma.toast("单用户限购次数必须是正整数");
@@ -337,7 +341,7 @@
           cover: editorCover,
           type: typeValue.value,
           price: item.price,
-          purchaseLimit: activity ? Number(purchaseLimit.value) : 0,
+          purchaseLimit: activity ? Number(purchaseLimit.value) : firstCharge ? 1 : 0,
           startAt: activity ? startAt.value.replace("T", " ") : "",
           endAt: activity ? endAt.value.replace("T", " ") : "",
           sort: order,
@@ -370,8 +374,9 @@
       );
       Luma.registerStates({
         当前配置: render,
-        常规套餐: () => { typeValue.value = "regular"; syncType(); },
+        首充套餐: () => { typeValue.value = "firstCharge"; syncType(); },
         活动套餐: () => { typeValue.value = "activity"; syncType(); },
+        常规套餐: () => { typeValue.value = "regular"; syncType(); },
       });
     </script>
   </body>

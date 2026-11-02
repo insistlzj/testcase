@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "业务输入": [
+    {
+      "路径": "liveshow-proto/context/01-用户主播App-项目需求清单.md",
+      "SHA-256": "c2b36d6187b1f57557f967253c33a7116f387be38ee23f3c18c8567b4ace635e"
+    },
+    {
+      "路径": "liveshow-proto/context/02-公会App-项目需求清单.md",
+      "SHA-256": "47a4e9b67f5805b6c526d1c794712dd99cb42c29be4315c06c5240fe1fc61f6d"
+    },
+    {
+      "路径": "liveshow-proto/context/03-管理后台-项目需求清单.md",
+      "SHA-256": "4e77b5e766b347aeb19e9a9e93e2aa721c5a7b0d6e4c7b56d09579e3c1cb2d4a"
+    },
+    {
+      "路径": "liveshow-proto/context/原型页面目录结构.md",
+      "SHA-256": "c52a71b657c3c6a44941f35cf47f330a2e1eda92aa242db199c39d0e5a175a10"
+    },
+    {
+      "路径": "liveshow-proto/context/系统概要 .md",
+      "SHA-256": "656bd9be7b8782b5c3d858e6563226513098c6ec1bf1b881bbc82bbbe6a7b41e"
+    }
+  ],
+  "变更": [
+    {
+      "路径": "liveshow-proto/MainBasis/统一需求文档.md",
+      "修改前SHA256": "580b35c36bd8c26ec703d774695d18f49024a20397ea9fea19addd447360aed2",
+      "修改后SHA256": "baaf551bcd5ab204cfdcd65145d7a98ddc90d89ab841044fbdc9577348c0054b",
+      "完整回退": "work/liveshow-full-261010-001/basis-v6/统一需求文档.md.before-rebuild.md"
+    },
+    {
+      "路径": "liveshow-proto/MainBasis/需求待确认清单.md",
+      "修改前SHA256": "d526bdc6ed3a07c3691f28713a364d66fee89c1252f6fca9e76d4a8701384cd1",
+      "修改后SHA256": "586539963072b75da765d14cab4dd289c9fa452c8bef8bc0f6866588755b5e46",
+      "完整回退": "work/liveshow-full-261010-001/basis-v6/需求待确认清单.md.before-rebuild.md"
+    }
+  ],
+  "待确认问题": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-005",
+    "Q-006",
+    "Q-007",
+    "Q-008"
+  ],
+  "已核销": [
+    "Q-004",
+    "Q-009"
+  ],
+  "局部变化": "Q-009改为用户确认的dd/mm/yyyy HH.mm；其他当前正文和决定保留"
+}

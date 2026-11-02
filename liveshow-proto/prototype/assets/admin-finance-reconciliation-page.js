@@ -52,12 +52,13 @@
     },
     monthlyViewerConsumption: {
       title: '用户消费汇总报表', file: 'admin-monthly-viewer-consumption.html', rows: DATA.monthlyViewerConsumption,
-      dateRange: true, groupKey: 'viewerId', sumFields: ['monthlyConsumption', 'normalGift', 'customGift', 'luckyGift', 'ticket'],
-      keywordLabel: '用户', keywordPlaceholder: '用户昵称/ID', minWidth: 1280,
+      dateRange: true, groupKey: 'viewerId', sumFields: ['monthlyConsumption', 'normalGift', 'customGift', 'luckyGift', 'ticket', 'appearance'],
+      keywordLabel: '用户', keywordPlaceholder: '用户昵称/ID', minWidth: 1400,
       columns: [
         ['所选日期', () => dateRangeText()], ['用户信息', (item) => entity(item.viewerName, item.viewerId)], ['累计消费', (item) => coins(item.monthlyConsumption)],
         ['普通礼物', (item) => coins(item.normalGift)], ['定制礼物', (item) => coins(item.customGift)],
-        ['幸运礼物', (item) => coins(item.luckyGift)], ['门票', (item) => coins(item.ticket)]
+        ['幸运礼物', (item) => coins(item.luckyGift)], ['门票', (item) => coins(item.ticket)],
+        ['购买装扮', (item) => coins(item.appearance)]
       ]
     },
     monthlyGiftSales: {

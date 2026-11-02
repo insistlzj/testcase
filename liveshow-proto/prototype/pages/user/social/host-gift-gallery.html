@@ -22,6 +22,7 @@
         text-decoration: none;
       }
       .summary {
+        position: relative;
         margin: 12px 16px 0;
         padding: 16px;
         background: var(--g7);
@@ -42,6 +43,15 @@
       .summary strong {
         color: var(--g1);
         font-size: 20px;
+      }
+      .gift-kinds {
+        position: absolute;
+        top: 18px;
+        right: 16px;
+        margin: 0 !important;
+        color: var(--g2) !important;
+        font-size: 16px !important;
+        font-weight: 700;
       }
       .gifts {
         display: grid;
@@ -100,8 +110,9 @@
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="nav"><a id="back" aria-label="返回">‹</a>礼物展馆</header>
       <section class="summary">
-        <b id="name"></b
-        ><span>累计收到 <strong id="giftTotal"></strong> 件礼物</span>
+        <b id="name"></b>
+        <span>累计收到 <strong id="giftTotal"></strong> 件礼物</span>
+        <span class="gift-kinds" id="giftKinds"></span>
       </section>
       <section class="gifts" id="gifts" aria-label="礼物图鉴"></section>
     </main>
@@ -114,6 +125,8 @@
         window.LUMA_MOCK.hostProfiles.sari;
       document.querySelector("#name").textContent = `${host.name} 的礼物展馆`;
       document.querySelector("#giftTotal").textContent = host.giftTotal;
+      document.querySelector("#giftKinds").textContent =
+        `${host.giftKindsReceived}/${host.giftKindsTotal}`;
       document.querySelector("#back").href =
         `host-home.html?host=${encodeURIComponent(host.key)}`;
       document.querySelector("#gifts").innerHTML = window.LUMA_MOCK.giftCatalog

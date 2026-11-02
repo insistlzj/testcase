@@ -115,7 +115,7 @@
         <button
           class="back"
           type="button"
-          onclick="location.href='host-center.html'"
+          id="backButton"
         >
           ‹</button
         >公会通知
@@ -129,7 +129,14 @@
     <div class="homebar"><i></i></div>
     <script>
       const noticeList = document.querySelector("#noticeList");
+      Luma.markMessageRead("guild");
+      document.querySelector("#backButton").onclick = () => {
+        if (new URLSearchParams(location.search).get("from") === "message-center") {
+          location.href = Luma.messageHref("../social/message-center.html");
+        } else Luma.goBack(Luma.messageHref("host-center.html"));
+      };
       const notifications = window.LUMA_MOCK.guildNotifications;
+      let selectedId = new URLSearchParams(location.search).get("notice");
       const bellIcon =
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
       function render() {
@@ -139,11 +146,12 @@
         }
         noticeList.innerHTML = notifications
           .map((item, index) => {
+            if (item.id === selectedId) item.expanded = true;
             const content = `<p class="notice-content ${item.expanded ? "" : "collapsed"}">${item.content}</p>`,
               body = item.image
                 ? `<div class="notice-media"><img src="../../../assets/${item.image}" alt="${item.imageAlt}">${content}</div>`
                 : content;
-            return `<article class="notice"><header class="notice-head"><i class="notice-icon">${bellIcon}</i><h2>${item.title}</h2>${item.unread ? '<i class="unread-dot" aria-label="未读"></i>' : ""}</header>${body}<button class="notice-toggle" type="button" data-index="${index}" aria-expanded="${Boolean(item.expanded)}">${item.expanded ? "收起" : "展开全文"}</button></article>`;
+            return `<article class="notice" data-id="${item.id || ""}"><header class="notice-head"><i class="notice-icon">${bellIcon}</i><h2>${item.title}</h2></header>${body}<button class="notice-toggle" type="button" data-index="${index}" aria-expanded="${Boolean(item.expanded)}">${item.expanded ? "收起" : "展开全文"}</button></article>`;
           })
           .join("");
         noticeList.querySelectorAll(".notice-toggle").forEach(
@@ -156,6 +164,8 @@
         );
       }
       render();
+      if (selectedId) requestAnimationFrame(() => noticeList.querySelector(`[data-id="${selectedId}"]`)?.scrollIntoView({ block: "center" }));
+      selectedId = null;
       window.parent.postMessage(
         { type: "luma-page", file: "host-guild-notifications.html" },
         "*",
