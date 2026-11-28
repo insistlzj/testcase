@@ -1,7 +1,34 @@
 (function () {
-  const hosts = window.LUMA_MOCK.guildPortal.guildHosts;
-  const formerHosts = window.LUMA_MOCK.guildPortal.formerGuildHosts.map(host => ({ ...host, category: '聊天', live: false }));
-  const allHosts = [...hosts, ...formerHosts];
+  const portal = window.LUMA_MOCK.guildPortal;
+  function readSession(key, fallback) {
+    try { return JSON.parse(sessionStorage.getItem(key)) || fallback; }
+    catch (error) { return fallback; }
+  }
+  const reviewResults = readSession('luma-guild-leave-review-results-v1', {});
+  const removedHosts = readSession('luma-guild-removed-hosts-v1', []);
+  const formerIds = new Set(portal.formerGuildHosts.map(host => host.id));
+  const hosts = [...new Map([...portal.guildHosts, ...portal.formerGuildHosts].map(host => [host.id, host])).values()].map(host => {
+    const application = portal.leaveApplications.find(item => item.id === host.id);
+    const review = { ...application, ...reviewResults[host.id] };
+    const removal = removedHosts.find(item => (typeof item === 'string' ? item : item.id) === host.id);
+    const departed = formerIds.has(host.id) || review.status === 'approved' || Boolean(removal);
+    const removalTime = typeof removal === 'string'
+      ? readSession(`luma-guild-host-operations-${host.id}`, []).find(item => item.action === '移除公会')?.time
+      : removal?.departedAt;
+    const departedAt = removalTime || (review.status === 'approved' && review.handledAt) || host.departedAt || '';
+    const followerCountAtDeparture = (typeof removal === 'object' ? removal.followerCountAtDeparture : null)
+      ?? review.followerCountAtDeparture ?? host.followerCountAtDeparture ?? null;
+    return { ...host, followerCountAtDeparture, category: host.category || '聊天', departed, departedAt, live: !departed && host.live, guildPermission: !departed && host.guildPermission };
+  });
+  const activeHosts = hosts.filter(host => !host.departed);
+
+  function wasInGuildOn(host, date) {
+    return date >= host.joinedAt.slice(0, 10) && (!host.departedAt || date <= host.departedAt.slice(0, 10));
+  }
+
+  function isInGuildAt(host, time) {
+    return time >= host.joinedAt && (!host.departedAt || time < host.departedAt);
+  }
   const profiles = {
     H102938: { ratio: 1, level: 'Lv.18' },
     H102954: { ratio: .88, level: 'Lv.16' },
@@ -43,6 +70,7 @@
     { id: 'GV26081201', hostId: 'H103006', sessionId: 'LS2608120006', reportedAt: '2026-08-12 21:26', type: '色情低俗', disposition: '警告' },
     { id: 'GV26081001', hostId: 'H102938', sessionId: 'LS2608100038', reportedAt: '2026-08-10 19:42', type: '涉及宗教政治', disposition: '封禁' },
     { id: 'GV26080301', hostId: 'H102954', sessionId: 'LS2608030054', reportedAt: '2026-08-03 23:12', type: '暴恐血腥', disposition: '警告' },
+    { id: 'GV26080801', hostId: 'H102711', sessionId: 'LS260808111', reportedAt: '2026-08-08 20:16', type: '其他', disposition: '警告' },
     { id: 'GV26072601', hostId: 'H102938', sessionId: 'LS2607260018', reportedAt: '2026-07-26 21:18', type: '其他', disposition: '' }
   ];
 
@@ -128,9 +156,11 @@
   }
 
   function getDay(hostId, date = '2026-08-15') {
-    const host = allHosts.find(item => item.id === hostId) || hosts[0];
+    const host = hosts.find(item => item.id === hostId) || hosts[0];
     let stats;
-    if (date === '2026-08-15') {
+    if (!wasInGuildOn(host, date)) {
+      stats = { sessionCount: 0, duration: 0, views: 0, fans: 0, coins: 0, gifts: 0, gifters: 0 };
+    } else if (date === '2026-08-15') {
       stats = { ...fixedDay[host.id] };
     } else if (profiles[host.id].ratio === 0) {
       stats = { sessionCount: 0, duration: 0, views: 0, fans: 0, coins: 0, gifts: 0, gifters: 0 };
@@ -152,8 +182,12 @@
         gifters: started ? Math.round((82 + seed * 4) * ratio) : 0
       };
     }
+    stats.sessions = buildSessions(host, date, stats).filter(session => isInGuildAt(host, `${session.date} ${session.start}`));
+    stats.sessionCount = stats.sessions.length;
+    for (const [field, sessionField] of Object.entries({ duration: 'duration', views: 'views', fans: 'fans', coins: 'coins', gifts: 'giftQuantity', gifters: 'gifters' })) {
+      stats[field] = stats.sessions.reduce((sum, session) => sum + session[sessionField], 0);
+    }
     stats.effective = stats.duration >= 180;
-    stats.sessions = buildSessions(host, date, stats);
     return { date, host, ...stats };
   }
 
@@ -196,7 +230,7 @@
     const totalCoins = selectedDate === '2026-08-15'
       ? 428620
       : Math.round((318000 + (seed % 7) * 17840 + (seed % 3) * 9620) / 10) * 10;
-    const hostContributions = hosts.map(host => {
+    const hostContributions = hosts.filter(host => wasInGuildOn(host, selectedDate)).map(host => {
       const day = getDay(host.id, selectedDate);
       return {
         host,
@@ -228,20 +262,23 @@
   }
 
   function getSession(sessionIdValue, hostId = 'H102938', date = '2026-08-15') {
-    const selected = getDay(hostId, date).sessions.find(item => item.id === sessionIdValue);
-    if (selected) return selected;
-    return getDay(hostId, date).sessions[0] || getDay('H102938', '2026-08-15').sessions[0];
+    const sessions = getDay(hostId, date).sessions;
+    return (sessionIdValue ? sessions.find(item => item.id === sessionIdValue) : sessions[0]) || null;
   }
 
   function getViolations(start = dates[dates.length - 1], end = start) {
     return violationRecords.filter(record => {
       const date = record.reportedAt.slice(0, 10);
-      return date >= start && date <= end;
+      const host = hosts.find(item => item.id === record.hostId);
+      return date >= start && date <= end && host && isInGuildAt(host, record.reportedAt);
     });
   }
 
   window.LUMA_GUILD_DATA = Object.freeze({
     hosts,
+    activeHosts,
+    wasInGuildOn,
+    isInGuildAt,
     profiles,
     dates,
     todaySummary: { hosts: 126, live: 18, effective: 48, started: 64, notStarted: 62 },

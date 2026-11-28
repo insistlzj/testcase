@@ -153,13 +153,12 @@
       const dataModel = LUMA_GUILD_DATA;
       const requestedId = params.get("id") || params.get("hostId");
       const guildHosts = LUMA_MOCK.guildPortal.guildHosts;
-      const formerGuildHosts = LUMA_MOCK.guildPortal.formerGuildHosts;
       const host =
-        [...guildHosts, ...formerGuildHosts].find(
+        dataModel.hosts.find(
           (item) => item.id === requestedId,
         ) || guildHosts[0];
       const hostIndex = guildHosts.findIndex((item) => item.id === host.id);
-      const isFormerHost = formerGuildHosts.some((item) => item.id === host.id);
+      const isFormerHost = host.departed;
       const totals = dataModel.getSummary(host.id);
       const allDates = dataModel.dates.slice().sort();
       const rangeStart = allDates[0];
@@ -175,7 +174,7 @@
         return !next;
       })();
       const fromRoster = ["roster", "members"].includes(params.get("from"));
-      const isDeparted = params.get("state") === "departed";
+      const isDeparted = isFormerHost || params.get("state") === "departed";
       let guildPermission = !isFormerHost && host.guildPermission !== false;
       let liveNow = host.live;
       let pendingAction = "";
@@ -270,15 +269,16 @@
       function renderHostSummary() {
         const level = dataModel.profiles[host.id]?.level || host.level || "";
         const roleTag = isFormerHost
-          ? '<em class="guild-host-former-tag">【退会】</em>'
+          ? '<em class="guild-host-former-tag">已退会</em>'
           : "";
         const levelText = level ? ` · ${level}` : "";
         hostSummary.innerHTML = `<div class="guild-host-summary-main"><span class="directory-avatar">${host.avatar}</span><span class="guild-host-summary-copy"><b class="guild-host-summary-name">${host.name}${roleTag}</b><span>${host.id}${levelText}</span></span></div>`;
       }
 
       function renderDataSummary() {
+        const followerCount = host.departed ? host.followerCountAtDeparture : host.followerCount;
         const metrics = [
-          ["粉丝数", LUMA_FORMAT.integer(totals.fans)],
+          ["粉丝数", followerCount == null ? "--" : LUMA_FORMAT.integer(followerCount)],
           [
             "总收益",
             `${coinIcon}${LUMA_FORMAT.coins(totals.coins)}`,
@@ -460,7 +460,7 @@
         backLink.setAttribute("aria-label", "返回入会申请详情");
       } else if (params.get("from") === "all-violations") {
         const returnParams = new URLSearchParams();
-        ["rangeStart", "rangeEnd", "shortcut", "hostId", "hostIds"].forEach(
+        ["rangeStart", "rangeEnd", "shortcut", "hostId", "hostIds", "scope"].forEach(
           (key) => {
             if (params.get(key)) returnParams.set(key, params.get(key));
           },
@@ -509,7 +509,10 @@
         } catch (error) {}
         sessionStorage.setItem(
           removalStorageKey,
-          JSON.stringify([...new Set([...removedIds, host.id])]),
+          JSON.stringify([
+            ...removedIds.filter(item => (typeof item === "string" ? item : item.id) !== host.id),
+            { id: host.id, departedAt: new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jakarta", hour12: false }), followerCountAtDeparture: host.followerCount ?? null },
+          ]),
         );
         const leaveStorageKey = "luma-guild-leave-review-results-v1";
         const leaveApplication = LUMA_MOCK.guildPortal.leaveApplications.find(

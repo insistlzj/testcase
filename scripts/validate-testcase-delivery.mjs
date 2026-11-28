@@ -9,6 +9,7 @@ import { verifyMainBasis } from './mainbasis.mjs';
 import { buildExecutionScenarios } from './execution-scenarios.mjs';
 import { assertStableDeliveryName, publishArtifact } from './publish-delivery-artifact.mjs';
 import {validateDesignCoverage} from './design-coverage.mjs';
+import {similarCaseReviewIssues} from './similar-case-review.mjs';
 
 const hashFile = async (file) => crypto.createHash("sha256").update(await fs.readFile(file)).digest("hex");
 const read = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
@@ -199,6 +200,8 @@ export async function validateTestcaseDelivery(taskDir, repoRoot, { phase = "fin
     const dedup = await readRegistered("semantic-dedup-review.json");
     requirePass(dedup.候选SHA256 === candidateHash && Array.isArray(dedup.待人工复核) && !dedup.待人工复核.length, "语义去重复核缺失、未完成或已失效");
     requirePass(Array.isArray(dedup.复核结果) && dedup.复核结果.length > 0, "语义去重复核缺少逐规则判定，空报告不能放行");
+    const similarIssues = similarCaseReviewIssues(candidate.测试用例, dedup.相似组复核);
+    requirePass(!similarIssues.length, similarIssues.join('；'));
     const reviewed = new Set();
     const currentIds = new Set(candidate.测试用例.map((item) => item.用例编号));
     const outcomes = new Set(["保留", "合并", "实现变体", "用户指定覆盖"]);

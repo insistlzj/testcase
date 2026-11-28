@@ -228,7 +228,7 @@
         <i class="avatar">S</i
         ><span
           ><b>Sari 的粉丝团 <i class="club-level">Lv.8</i></b
-          ><span id="memberCount">184 名成员</span></span
+          ><span id="memberCount">356 名成员</span></span
         >
       </section>
       <nav class="sort-tabs" aria-label="成员排序">
@@ -340,7 +340,7 @@
       let editing = false,
         target = null,
         pendingAction = "remove",
-        count = 184;
+        count = 356;
       document.querySelectorAll(".remove").forEach((button) => {
         button.classList.add("member-action");
         button.insertAdjacentHTML(
@@ -440,7 +440,7 @@
       ].join("");
       function renderMemberTotal() {
         if (memberTotal.querySelector(".member-icon")) return;
-        const value = memberTotal.textContent.match(/\d+/)?.[0] || "184";
+        const value = memberTotal.textContent.match(/\d+/)?.[0] || "356";
         memberTotal.textContent = value + "人";
         memberTotal.prepend(memberIcon.cloneNode());
       }

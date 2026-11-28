@@ -236,6 +236,42 @@ window.Luma = {
     el.classList.add('show');
     clearTimeout(window.__lumaToast); window.__lumaToast = setTimeout(() => el.classList.remove('show'), 1600);
   },
+  createRoomShareSheet(room, fanGroup) {
+    const sheet = document.createElement('section');
+    sheet.className = 'room-share-sheet state-hide';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', '转发直播间');
+    sheet.innerHTML = `<header><b>转发直播间</b><button type="button" data-close-share aria-label="关闭转发">×</button></header>
+      <label class="room-share-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="搜索用户名" aria-label="搜索好友用户名" autocomplete="off"></label>
+      <div class="room-share-list">
+        ${fanGroup?.name ? `<button type="button" class="room-share-row" data-share-to="${fanGroup.name}"><i>群</i><span><b>我的粉丝团</b><small>${fanGroup.name} · ${fanGroup.memberCount} 人</small></span><span class="room-share-arrow">›</span></button>` : ''}
+        <div data-share-friends></div>
+      </div>`;
+    room.append(sheet);
+    const search = sheet.querySelector('input');
+    const friendList = sheet.querySelector('[data-share-friends]');
+    const renderFriends = () => {
+      const keyword = search.value.trim().toLowerCase();
+      const friends = window.LUMA_MOCK.friends.filter((friend) => friend.name.toLowerCase().includes(keyword));
+      friendList.innerHTML = friends.length
+        ? friends.map((friend) => `<button type="button" class="room-share-row" data-share-to="${friend.name}"><i>${friend.avatar}</i><span><b>${friend.name}</b><small>${friend.level}</small></span><span class="room-share-arrow">›</span></button>`).join('')
+        : '<p class="room-share-empty">未找到好友</p>';
+    };
+    search.oninput = renderFriends;
+    sheet.querySelector('[data-close-share]').onclick = () => sheet.classList.add('state-hide');
+    sheet.onclick = (event) => {
+      const recipient = event.target.closest('[data-share-to]');
+      if (!recipient) return;
+      sheet.classList.add('state-hide');
+      window.Luma.toast(`已发送至${recipient.dataset.shareTo}`);
+    };
+    return () => {
+      search.value = '';
+      renderFriends();
+      sheet.classList.remove('state-hide');
+    };
+  },
   stateRegistry: {},
   registerStates(states) {
     const grouped = Object.values(states).every((value) => value && typeof value === 'object');
@@ -618,6 +654,10 @@ window.LUMA_GUILD_CONTEXT = (() => {
 
 (() => {
   const groups = {
+    '公会管理': [
+      ['../guild/admin-guild-list.html', '公会列表'],
+      ['../guild/admin-guild-accounts.html', '管理账号']
+    ],
     '运营配置': [
       ['../operations/admin-placement-config.html', '展位配置'],
       ['../operations/admin-push-management.html', '推送管理'],
@@ -627,7 +667,8 @@ window.LUMA_GUILD_CONTEXT = (() => {
       ['../operations/admin-live-type.html', '直播类型'],
       ['../operations/admin-feature-switch.html', '直播房型'],
       ['../operations/admin-sensitive-words.html', '敏感词库'],
-      ['../operations/admin-level-config.html', '等级配置']
+      ['../operations/admin-level-config.html', '等级配置'],
+      ['../operations/admin-customer-service.html', '客服配置']
     ],
     '举报处理': [
       ['../content/admin-account-violation.html', '账号违规'],
@@ -662,7 +703,7 @@ window.LUMA_GUILD_CONTEXT = (() => {
   };
   const currentFile = location.pathname.split('/').pop();
   const currentCategory = location.pathname.split('/').slice(-2, -1)[0];
-  const categoryByGroup = { '运营配置': 'operations', '订单管理': 'orders', '财务分成': 'finance', '数据分析': 'analytics', '运营账号': 'accounts', '系统配置': 'system' };
+  const categoryByGroup = { '公会管理': 'guild', '运营配置': 'operations', '订单管理': 'orders', '财务分成': 'finance', '数据分析': 'analytics', '运营账号': 'accounts', '系统配置': 'system' };
   const reportFiles = ['admin-account-violation.html', 'admin-report-handling.html', 'admin-report-detail.html', 'admin-violation-types.html', 'admin-violation-type-detail.html'];
 
   function groupName(trigger) {
@@ -804,11 +845,35 @@ window.LUMA_GUILD_CONTEXT = (() => {
         trigger.insertAdjacentElement('afterend', submenu);
       }
 
+      if (name === '公会管理') {
+        groups[name].forEach(([href, label]) => {
+          if (submenu.querySelector(`a[href$="${href.split('/').pop()}"]`)) return;
+          const link = document.createElement('a');
+          link.className = 'admin-nav-sub';
+          link.href = href;
+          link.textContent = label;
+          submenu.appendChild(link);
+        });
+        const parentFile = currentFile === 'admin-guild-account-detail.html'
+          ? 'admin-guild-accounts.html'
+          : currentFile === 'admin-guild-detail.html' ? 'admin-guild-list.html' : currentFile;
+        submenu.querySelectorAll('a').forEach((link) => link.classList.toggle('active', link.href.split('/').pop() === parentFile));
+      }
+
       if (name === '运营配置' && !submenu.querySelector('a[href$="admin-level-config.html"]')) {
         const link = document.createElement('a');
         link.className = 'admin-nav-sub';
         link.href = '../operations/admin-level-config.html';
         link.textContent = '等级配置';
+        submenu.appendChild(link);
+      }
+
+      if (name === '运营配置' && !submenu.querySelector('a[href$="admin-customer-service.html"]')) {
+        const link = document.createElement('a');
+        link.className = 'admin-nav-sub';
+        link.href = '../operations/admin-customer-service.html';
+        link.textContent = '客服配置';
+        link.classList.toggle('active', currentFile === 'admin-customer-service.html');
         submenu.appendChild(link);
       }
 
@@ -899,7 +964,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chatMore.className = 'chat-more'; chatMore.textContent = '...'; chatMore.setAttribute('aria-label', '聊天设置');
     chatMore.onclick = () => {
       const peer = new URLSearchParams(location.search).get('peer') || 'sari';
-      location.href = window.Luma.messageHref(`chat-settings.html?peer=${encodeURIComponent(peer)}`);
+      location.href = window.Luma.messageHref(`chat-settings.html?peer=${encodeURIComponent(peer)}${window.Luma.isDirectMessagePeerDeleted?.() ? "&peerDeleted=1" : ""}`);
     };
     document.querySelector('.chat-head').append(chatMore);
   }
@@ -1059,6 +1124,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const roomChat = document.querySelector('.room #chat');
   if (roomChat) {
+    const hostName = window.LUMA_MOCK.liveRoom.host;
+    const hostView = Boolean(document.querySelector('.room [data-host-pk]'));
     roomChat.querySelector('.system')?.remove();
     const roomNotice = document.createElement('div');
     roomNotice.className = 'room-notice';
@@ -1072,7 +1139,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = meta?.querySelector('b');
       if (meta && name) {
         const outfits = [...meta.querySelectorAll('.wealth,.lamp,.new-badge')];
+        const speakerRole = item.dataset.speakerRole ?? (name.textContent === hostName ? '主播' : window.LUMA_MOCK.hostCenter.managers.some((user) => user.name === name.textContent) ? '房管' : '');
+        item.dataset.speakerRole = speakerRole;
         meta.replaceChildren(...outfits, name);
+        if (speakerRole) {
+          const icon = document.createElement('i');
+          icon.className = `room-speaker-icon ${speakerRole === '主播' ? 'is-host' : 'is-moderator'}`;
+          icon.setAttribute('role', 'img');
+          icon.setAttribute('aria-label', speakerRole);
+          icon.title = speakerRole;
+          icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${speakerRole === '主播' ? '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>' : '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/>'}</svg>`;
+          name.before(icon);
+        }
       }
       item.classList.add('text-chat-item');
     };
@@ -1127,6 +1205,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }, pending.length < 10 ? 500 : 200);
     };
     const addMessage = (item) => {
+      if (item.classList.contains('chat-item')) compactComment(item);
       history.push(item);
       messageList.append(item);
       item.classList.add('room-comment-enter');
@@ -1150,9 +1229,10 @@ document.addEventListener('DOMContentLoaded', () => {
       item.querySelector('span').textContent = `${gift}*${count}`;
       addMessage(item);
     };
-    const addComment = (name, text) => {
+    const addComment = (name, text, role) => {
       const item = document.createElement('article');
       item.className = 'chat-item text-chat-item';
+      if (role !== undefined) item.dataset.speakerRole = role;
       item.innerHTML = '<div class="chat-body"><div class="chat-meta"><b></b></div><p></p></div>';
       item.querySelector('b').textContent = name;
       item.querySelector('p').textContent = text;
@@ -1180,14 +1260,16 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!value) return;
       if (Date.now() - lastCommentAt < 2000) return window.Luma.toast('每 2 秒最多发送 1 条');
       lastCommentAt = Date.now();
-      addComment('Andi', value);
+      const role = ['房管', '管理员'].includes(window.__roomRole) ? '房管' : hostView ? '主播' : '';
+      addComment(role === '主播' ? hostName : 'Andi', value, role);
       input.value = '';
       commentForm.querySelector('#send').disabled = true;
       window.Luma.toast('评论已发送');
     };
     addGiftLine('Maya', '鲜花', 1);
+    addComment(hostName, '欢迎大家来到我的直播间！', '主播');
     sizeList();
-    messageList.scrollTop = 0;
+    bottom();
     window.Luma.roomFeed = {
       addComment,
       addGiftLine,
@@ -1284,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hostSheet.setAttribute('role', 'dialog');
     hostSheet.setAttribute('aria-modal', 'true');
     hostSheet.setAttribute('aria-label', '主播信息');
-    hostSheet.innerHTML = '<header><i class="avatar">S</i><div><b>Sari</b><span>ID: 102938</span></div><button type="button" class="profile-report" data-host-report aria-label="举报">!</button></header><div class="host-badges"><i>Lv.20</i><i>音乐勋章</i></div><p class="host-intro">每晚 9 点，和 Sari 一起听歌聊天。</p><dl class="host-stats"><div><dd>1.8K</dd><dt>粉丝团</dt></div><div><dd>3.26K</dd><dt>本场礼物</dt></div><div><dd>48.7K</dd><dt>粉丝</dt></div></dl><footer><button type="button" class="host-sheet-follow" data-host-follow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.6z"/></svg><span>关注</span></button><button type="button" data-host-gift aria-label="送礼" title="送礼"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8v12M4 12h16M8 8C6 8 5 6.8 5 5.5S6.3 3 7.5 3 12 5 12 8c0-3 3-5 4.5-5S21 4.3 21 5.5 20 8 18 8"/></svg><span>送礼</span></button><button type="button" data-host-message aria-label="私信" title="私信"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>私信</span></button><button type="button" data-host-at aria-label="@Ta" title="@Ta"><span>@</span><em>@Ta</em></button></footer>';
+    hostSheet.innerHTML = '<header><i class="avatar">S</i><div><b>Sari</b><span>ID: 102938</span></div><button type="button" class="profile-report" data-host-report aria-label="举报">!</button></header><div class="host-badges"><i>Lv.20</i><i>音乐勋章</i></div><p class="host-intro">每晚 9 点，和 Sari 一起听歌聊天。</p><dl class="host-stats"><div><dd>356</dd><dt>粉丝团</dt></div><div><dd>3.26K</dd><dt>本场礼物</dt></div><div><dd>18.6K</dd><dt>粉丝</dt></div></dl><footer><button type="button" class="host-sheet-follow" data-host-follow><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.6z"/></svg><span>关注</span></button><button type="button" data-host-gift aria-label="送礼" title="送礼"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8v12M4 12h16M8 8C6 8 5 6.8 5 5.5S6.3 3 7.5 3 12 5 12 8c0-3 3-5 4.5-5S21 4.3 21 5.5 20 8 18 8"/></svg><span>送礼</span></button><button type="button" data-host-message aria-label="私信" title="私信"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>私信</span></button><button type="button" data-host-at aria-label="@Ta" title="@Ta"><span>@</span><em>@Ta</em></button></footer>';
     document.querySelector('.room').append(hostSheet);
     const closeHostSheet = () => hostSheet.classList.add('state-hide');
     const openHostSheet = (event) => {
@@ -1581,9 +1663,9 @@ document.addEventListener('DOMContentLoaded', () => {
       cohostStyle.textContent = `
         .cohost-sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;height:470px;max-height:82%;box-sizing:border-box;padding:16px 16px 20px;border-top:1px solid var(--g5);border-radius:12px 12px 0 0;background:var(--g7);box-shadow:0 -10px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;overflow:hidden}
         .cohost-sheet.state-hide{display:none!important}
-        .cohost-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cohost-sheet-head b{font-size:17px}.cohost-sheet-close{width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--g2);font:26px/1 inherit;cursor:pointer}
-        .cohost-search{display:flex;align-items:center;height:42px;padding:0 12px;border-radius:8px;background:var(--g6);color:var(--g3)}.cohost-search span{margin-right:7px;font-size:16px}.cohost-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--g1);font:14px inherit}.cohost-search input::placeholder{color:var(--g4)}
-        .cohost-default-content{min-height:0;flex:1;overflow:auto}.cohost-section{margin-top:18px}.cohost-section h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px}.cohost-section h2 small{color:var(--g3);font-size:11px;font-weight:400}.cohost-search-results,.cohost-search-history{position:absolute;top:120px;right:16px;bottom:20px;left:16px;z-index:2;margin:0;background:var(--g7);overflow:auto}.cohost-history-head{display:flex;align-items:center;min-height:30px;margin-bottom:8px}.cohost-history-head h2{margin:0}.cohost-history-edit{width:30px;height:30px;margin-left:auto;padding:0;border:0;background:transparent;color:var(--g2);font:18px/1 inherit;cursor:pointer}.cohost-history-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}.cohost-history-row{display:inline-flex;align-items:center;max-width:100%;min-height:32px;border-radius:8px;background:var(--g6)}.cohost-history-keyword{min-width:0;max-width:100%;padding:7px 10px;border:0;background:transparent;color:var(--g2);font:13px inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.cohost-history-delete{width:28px;height:28px;flex:none;padding:0;border:0;background:transparent;color:var(--g3);font:18px/1 inherit;cursor:pointer}.cohost-history-actions{display:flex;gap:12px;margin-left:auto}.cohost-history-actions button{padding:0;border:0;background:transparent;color:var(--g2);font:13px inherit;cursor:pointer}.cohost-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 0;border-bottom:1px solid var(--g6)}.cohost-row:last-child{border-bottom:0}.cohost-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--g5);color:var(--g1);display:grid;place-items:center;font-size:13px;font-style:normal}.cohost-copy{min-width:0;flex:1}.cohost-copy b{display:block;overflow:hidden;font-size:14px;white-space:nowrap;text-overflow:ellipsis}.cohost-copy small{display:block;margin-top:3px;color:var(--g3);font-size:11px}.cohost-action{height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--g1);color:var(--g7);font:12px inherit;cursor:pointer}.cohost-action.secondary{background:var(--g6);color:var(--g2)}.cohost-action.icon{width:30px;padding:0;border-radius:50%;font:18px/1 inherit}.cohost-action.is-unavailable{background:var(--g5);color:var(--g4);cursor:not-allowed}.cohost-invite-actions{display:flex;gap:7px}.cohost-empty{width:100%;margin:14px 0 0;color:var(--g3);font-size:13px;text-align:center}[data-host-pk].is-disabled{background:var(--g5);color:var(--g4);cursor:not-allowed}
+        .cohost-sheet-head{display:flex;align-items:center;gap:4px;flex:none;margin-bottom:12px}.cohost-sheet-head b{flex:1;font-size:17px}.cohost-sheet-back,.cohost-sheet-close{width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;color:var(--g2);font:26px/1 inherit;cursor:pointer}.cohost-sheet-back svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+        .cohost-search{display:flex;align-items:center;flex:none;height:44px;padding:0 12px;border-radius:8px;background:var(--g6);color:var(--g3)}.cohost-search span{margin-right:7px;font-size:16px}.cohost-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--g1);font:14px inherit}.cohost-search input::placeholder{color:var(--g4)}.cohost-search input::-webkit-search-cancel-button{display:none}.cohost-search-clear{width:44px;height:44px;flex:none;margin-right:-12px;padding:0;border:0;background:transparent;color:var(--g3);font:20px/1 inherit;cursor:pointer}
+        .cohost-default-content{min-height:0;flex:1;overflow:auto}.cohost-section{margin-top:18px}.cohost-section h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px}.cohost-section h2 small{color:var(--g3);font-size:11px;font-weight:400}.cohost-search-results,.cohost-search-history{min-height:0;flex:1;margin:18px 0 0;overflow:auto}.cohost-history-head{display:flex;align-items:center;min-height:30px;margin-bottom:8px}.cohost-history-head h2{margin:0}.cohost-history-edit{width:30px;height:30px;margin-left:auto;padding:0;border:0;background:transparent;color:var(--g2);font:18px/1 inherit;cursor:pointer}.cohost-history-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}.cohost-history-row{display:inline-flex;align-items:center;max-width:100%;min-height:32px;border-radius:8px;background:var(--g6)}.cohost-history-keyword{min-width:0;max-width:100%;padding:7px 10px;border:0;background:transparent;color:var(--g2);font:13px inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.cohost-history-delete{width:28px;height:28px;flex:none;padding:0;border:0;background:transparent;color:var(--g3);font:18px/1 inherit;cursor:pointer}.cohost-history-actions{display:flex;gap:12px;margin-left:auto}.cohost-history-actions button{padding:0;border:0;background:transparent;color:var(--g2);font:13px inherit;cursor:pointer}.cohost-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 0;border-bottom:1px solid var(--g6)}.cohost-row:last-child{border-bottom:0}.cohost-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--g5);color:var(--g1);display:grid;place-items:center;font-size:13px;font-style:normal}.cohost-copy{min-width:0;flex:1}.cohost-copy b{display:block;overflow:hidden;font-size:14px;white-space:nowrap;text-overflow:ellipsis}.cohost-copy small{display:block;margin-top:3px;color:var(--g3);font-size:11px}.cohost-action{height:30px;padding:0 12px;border:0;border-radius:8px;background:var(--g1);color:var(--g7);font:12px inherit;cursor:pointer}.cohost-action.secondary{background:var(--g6);color:var(--g2)}.cohost-action.icon{width:30px;padding:0;border-radius:50%;font:18px/1 inherit}.cohost-action.is-unavailable{background:var(--g5);color:var(--g4);cursor:not-allowed}.cohost-invite-actions{display:flex;gap:7px}.cohost-empty{width:100%;margin:14px 0 0;color:var(--g3);font-size:13px;text-align:center}[data-host-pk].is-disabled{background:var(--g5);color:var(--g4);cursor:not-allowed}
       `;
       document.head.append(cohostStyle);
       const cohostSheet = document.createElement('section');
@@ -1592,8 +1674,8 @@ document.addEventListener('DOMContentLoaded', () => {
       cohostSheet.setAttribute('aria-modal', 'true');
       cohostSheet.setAttribute('aria-label', '连麦主播');
       cohostSheet.innerHTML = `
-        <header class="cohost-sheet-head"><b>连麦主播</b><button type="button" class="cohost-sheet-close" data-close-cohost aria-label="关闭连麦主播">×</button></header>
-        <label class="cohost-search"><span>⌕</span><input type="search" data-cohost-search placeholder="查询普通房中的主播" aria-label="查询普通房中的主播"></label>
+        <header class="cohost-sheet-head"><button type="button" class="cohost-sheet-back state-hide" data-back-cohost aria-label="返回连麦列表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b data-cohost-title>连麦主播</b><button type="button" class="cohost-sheet-close" data-close-cohost aria-label="关闭连麦主播">×</button></header>
+        <div class="cohost-search"><span aria-hidden="true">⌕</span><input type="search" data-cohost-search placeholder="查询普通房中的主播" aria-label="查询普通房中的主播"><button type="button" class="cohost-search-clear state-hide" data-clear-cohost-search aria-label="清空搜索关键词">×</button></div>
         <section class="cohost-section cohost-search-results state-hide" data-cohost-search-results><div data-cohost-search-hosts></div></section>
         <section class="cohost-section cohost-search-history state-hide" data-cohost-search-history><header class="cohost-history-head"><h2>搜索历史</h2><button type="button" class="cohost-history-edit" data-edit-cohost-history aria-label="编辑搜索历史" title="编辑">✎</button><span class="cohost-history-actions state-hide" data-cohost-history-actions><button type="button" data-clear-cohost-history>清空</button><button type="button" data-done-cohost-history>完成</button></span></header><div class="cohost-history-list" data-cohost-history-list></div></section>
         <div class="cohost-default-content"><section class="cohost-section" data-cohost-outgoing-section><h2>发出的请求</h2><div data-cohost-outgoing></div></section>
@@ -1611,6 +1693,12 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Fajar', id: '69736281', avatar: 'F', eligible: false }
       ];
       let outgoingInvite = { name: 'Sinta', id: '69427158', avatar: 'S' };
+      const cohostSearchInput = cohostSheet.querySelector('[data-cohost-search]');
+      const cohostBackButton = cohostSheet.querySelector('[data-back-cohost]');
+      const cohostSearchClear = cohostSheet.querySelector('[data-clear-cohost-search]');
+      const defaultContent = cohostSheet.querySelector('.cohost-default-content');
+      let cohostView = 'default';
+      let defaultScrollTop = 0;
       const searchResults = cohostSheet.querySelector('[data-cohost-search-results]');
       const searchHostList = cohostSheet.querySelector('[data-cohost-search-hosts]');
       const searchHistoryPanel = cohostSheet.querySelector('[data-cohost-search-history]');
@@ -1642,28 +1730,56 @@ document.addEventListener('DOMContentLoaded', () => {
         cohostSheet.querySelector('[data-edit-cohost-history]').classList.toggle('state-hide', editingSearchHistory);
         searchHistoryActions.classList.toggle('state-hide', !editingSearchHistory);
       };
-      const showSearchHistory = () => {
-        if (cohostSheet.querySelector('[data-cohost-search]').value.trim()) return;
-        renderSearchHistory();
-        searchResults.classList.add('state-hide');
-        outgoingSection.classList.add('state-hide');
-        inviteSection.classList.add('state-hide');
-        searchHistoryPanel.classList.remove('state-hide');
+      const setCohostView = (view) => {
+        if (cohostView === 'default' && view !== 'default') defaultScrollTop = defaultContent.scrollTop;
+        if (cohostView !== view) editingSearchHistory = false;
+        cohostView = view;
+        cohostSheet.dataset.cohostView = view;
+        cohostBackButton.classList.toggle('state-hide', view === 'default');
+        cohostBackButton.setAttribute('aria-label', view === 'results' ? '返回搜索历史' : '返回连麦列表');
+        const title = view === 'default' ? '连麦主播' : '搜索主播';
+        cohostSheet.querySelector('[data-cohost-title]').textContent = title;
+        cohostSheet.setAttribute('aria-label', title);
+        cohostSearchClear.classList.toggle('state-hide', !cohostSearchInput.value);
+        defaultContent.classList.toggle('state-hide', view !== 'default');
+        searchResults.classList.toggle('state-hide', view !== 'results');
+        searchHistoryPanel.classList.toggle('state-hide', view !== 'history');
       };
-      const renderInvites = (keyword = '') => {
+      const showSearchHistory = () => {
+        if (cohostSearchInput.value.trim()) return;
+        setCohostView('history');
+        renderSearchHistory();
+      };
+      const renderInvites = (keyword = '', view = keyword.trim() ? 'results' : 'default') => {
         const normalized = keyword.trim().toLowerCase();
+        const scrollTop = cohostView === 'default' ? defaultContent.scrollTop : defaultScrollTop;
+        setCohostView(view);
         const items = incomingInvites.filter((host) => !normalized || host.name.toLowerCase().includes(normalized) || host.id.includes(normalized));
         const outgoingMatches = outgoingInvite && (!normalized || outgoingInvite.name.toLowerCase().includes(normalized) || outgoingInvite.id.includes(normalized));
         const matchedHosts = normalized ? searchableHosts.filter((host) => host.eligible && (host.name.toLowerCase().includes(normalized) || host.id.includes(normalized))) : [];
-        searchHistoryPanel.classList.add('state-hide');
-        searchResults.classList.toggle('state-hide', !normalized);
         outgoingSection.classList.toggle('state-hide', Boolean(normalized));
         inviteSection.classList.toggle('state-hide', Boolean(normalized));
         searchHostList.innerHTML = matchedHosts.length ? matchedHosts.map((host) => `<article class="cohost-row"><i class="cohost-avatar">${host.avatar}</i><span class="cohost-copy"><b>${host.name}</b><small>ID：${host.id}</small></span><button type="button" class="cohost-action icon${outgoingInvite ? ' is-unavailable' : ''}" data-start-cohost="${host.name}" aria-label="向 ${host.name} 发起连麦${outgoingInvite ? '，已有发出请求，请先取消' : ''}" aria-disabled="${Boolean(outgoingInvite)}" title="${outgoingInvite ? '已有发出请求，请先取消' : '发起连麦'}">↗</button></article>`).join('') : '<p class="cohost-empty">查询结果为空或主播未在普通房直播</p>';
         outgoingList.innerHTML = outgoingMatches ? `<article class="cohost-row"><i class="cohost-avatar">${outgoingInvite.avatar}</i><span class="cohost-copy"><b>${outgoingInvite.name}</b><small>ID：${outgoingInvite.id}</small></span><button type="button" class="cohost-action secondary" data-cancel-outgoing>取消</button></article>` : '<p class="cohost-empty">暂无发出的请求</p>';
         inviteList.innerHTML = items.length ? items.map((host) => `<article class="cohost-row"><i class="cohost-avatar">${host.avatar}</i><span class="cohost-copy"><b>${host.name}</b><small>ID：${host.id}</small></span><span class="cohost-invite-actions"><button type="button" class="cohost-action secondary" data-decline-invite="${host.name}">拒绝</button><button type="button" class="cohost-action" data-accept-invite="${host.name}">接受</button></span></article>`).join('') : '<p class="cohost-empty">暂无收到的邀请</p>';
+        if (!normalized) defaultContent.scrollTop = scrollTop;
       };
-      const closeCohostSheet = () => cohostSheet.classList.add('state-hide');
+      window.Luma.invalidateOutgoingCohostInvite = () => {
+        if (!outgoingInvite) return;
+        outgoingInvite = null;
+        renderInvites(cohostSearchInput.value, cohostView);
+        window.Luma.toast('连麦失效，再试一下吧～');
+      };
+      const showCohostList = () => {
+        cohostSearchInput.value = '';
+        cohostSearchInput.blur();
+        renderInvites();
+      };
+      const closeCohostSheet = () => {
+        cohostSearchInput.blur();
+        cohostSheet.classList.add('state-hide');
+        pkButton.focus({ preventScroll: true });
+      };
       if (isPasswordHostRoom) {
         pkButton.classList.add('is-disabled');
         pkButton.setAttribute('aria-disabled', 'true');
@@ -1671,17 +1787,35 @@ document.addEventListener('DOMContentLoaded', () => {
         pkButton.title = '密码房无法发起连麦';
         pkButton.onclick = () => window.Luma.toast('密码房无法发起连麦');
       } else {
-        pkButton.onclick = () => { editingSearchHistory = false; renderInvites(); cohostSheet.querySelector('[data-cohost-search]').value = ''; cohostSheet.classList.remove('state-hide'); };
+        pkButton.onclick = () => { cohostSheet.classList.remove('state-hide'); showCohostList(); };
       }
       cohostSheet.querySelector('[data-close-cohost]').onclick = closeCohostSheet;
-      const cohostSearchInput = cohostSheet.querySelector('[data-cohost-search]');
+      cohostBackButton.onclick = () => {
+        if (cohostView === 'results') {
+          rememberSearch(cohostSearchInput.value);
+          cohostSearchInput.value = '';
+          showSearchHistory();
+          cohostSearchInput.focus({ preventScroll: true });
+        } else {
+          showCohostList();
+          pkButton.focus({ preventScroll: true });
+        }
+      };
+      cohostSearchClear.onpointerdown = (event) => event.preventDefault();
+      cohostSearchClear.onclick = () => {
+        cohostSearchInput.value = '';
+        showSearchHistory();
+        cohostSearchInput.focus({ preventScroll: true });
+      };
       cohostSearchInput.onfocus = showSearchHistory;
       cohostSearchInput.oninput = (event) => event.currentTarget.value.trim() ? renderInvites(event.currentTarget.value) : showSearchHistory();
       cohostSearchInput.onkeydown = (event) => {
         if (event.key !== 'Enter') return;
         event.preventDefault();
+        if (!event.currentTarget.value.trim()) { showSearchHistory(); return; }
         rememberSearch(event.currentTarget.value);
         renderInvites(event.currentTarget.value);
+        cohostSearchInput.blur();
       };
       cohostSheet.querySelector('[data-edit-cohost-history]').onclick = () => { editingSearchHistory = true; renderSearchHistory(); };
       searchHistoryList.onclick = (event) => {
@@ -1710,19 +1844,14 @@ document.addEventListener('DOMContentLoaded', () => {
           window.Luma.toast('已有发出请求，请先取消');
           return;
         }
-        rememberSearch(cohostSheet.querySelector('[data-cohost-search]').value);
+        rememberSearch(cohostSearchInput.value);
         outgoingInvite = host;
-        const searchInput = cohostSheet.querySelector('[data-cohost-search]');
-        searchInput.value = '';
-        renderInvites();
+        showCohostList();
         window.Luma.toast(`已向 ${host.name} 发起连麦请求`);
       };
       outgoingList.onclick = (event) => {
         if (!event.target.closest('[data-cancel-outgoing]') || !outgoingInvite) return;
-        const name = outgoingInvite.name;
-        outgoingInvite = null;
-        renderInvites(cohostSheet.querySelector('[data-cohost-search]').value);
-        window.Luma.toast(`已取消向 ${name} 发出的连麦请求`);
+        window.Luma.invalidateOutgoingCohostInvite();
       };
       inviteList.onclick = (event) => {
         const button = event.target.closest('[data-accept-invite],[data-decline-invite]');
@@ -1737,10 +1866,18 @@ document.addEventListener('DOMContentLoaded', () => {
       window.Luma.registerStates({
         连麦主播: {
           搜索结果: () => {
-            const searchInput = cohostSheet.querySelector('[data-cohost-search]');
-            searchInput.value = 'Zara';
-            renderInvites(searchInput.value);
+            cohostSearchInput.value = 'Zara';
+            renderInvites(cohostSearchInput.value);
             cohostSheet.classList.remove('state-hide');
+          },
+          搜索历史: () => {
+            cohostSearchInput.value = '';
+            showSearchHistory();
+            cohostSheet.classList.remove('state-hide');
+          },
+          邀请失效: () => {
+            outgoingInvite ||= { name: 'Sinta', id: '69427158', avatar: 'S' };
+            window.Luma.invalidateOutgoingCohostInvite();
           }
         }
       });
@@ -1758,7 +1895,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" class="host-settings-close" data-close-host-settings aria-label="关闭设置">×</button>
           <div class="host-settings-grid">
             <button type="button" data-host-setting="beauty"><i>美</i><span>美颜设置</span></button>
-            <button type="button" data-host-setting="muted"><i>禁</i><span>禁言列表</span></button>
+            <button type="button" data-host-setting="muted"><i>禁</i><span>禁言用户</span></button>
             <button type="button" data-host-setting="password"><i>密</i><span>房间密码</span></button>
             ${isPasswordHostRoom ? '<button type="button" data-host-setting="scope"><i>限</i><span>访问范围</span></button>' : ''}
             <button type="button" data-host-setting="clear"><i>清</i><span>清屏</span></button>
@@ -1774,8 +1911,8 @@ document.addEventListener('DOMContentLoaded', () => {
         mutedUsersSheet.className = 'muted-users-sheet state-hide';
         mutedUsersSheet.setAttribute('role', 'dialog');
         mutedUsersSheet.setAttribute('aria-modal', 'true');
-        mutedUsersSheet.setAttribute('aria-label', '禁用用户');
-        mutedUsersSheet.innerHTML = '<header><b>禁用用户</b><button type="button" data-close-muted-users aria-label="关闭禁用用户">×</button></header><section data-muted-user-list></section><div class="muted-users-empty state-hide">暂无禁用用户</div>';
+        mutedUsersSheet.setAttribute('aria-label', '禁言用户');
+        mutedUsersSheet.innerHTML = '<header><b>禁言用户</b><button type="button" data-close-muted-users aria-label="关闭禁言用户">×</button></header><section data-muted-user-list></section><div class="muted-users-empty state-hide">暂无被禁言用户</div>';
         const mutedUsersStyle = document.createElement('style');
         mutedUsersStyle.textContent = '.muted-users-sheet{position:absolute;left:0;right:0;bottom:0;z-index:25;min-height:360px;padding:16px;border-top:1px solid var(--g5);border-radius:12px 12px 0 0;background:var(--g7);box-shadow:0 -10px 24px rgba(0,0,0,.12)}.muted-users-sheet.state-hide{display:none!important}.muted-users-sheet header{height:34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--g6)}.muted-users-sheet header b{font-size:17px}.muted-users-sheet header button{width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--g2);font:26px/1 inherit;cursor:pointer}.muted-user-row{min-height:62px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--g6)}.muted-user-row .avatar{width:38px;height:38px;font-size:13px}.muted-user-row span{min-width:0;flex:1}.muted-user-row span b{display:block;font-size:14px}.muted-user-row button{height:30px;padding:0 11px;border:1px solid var(--g5);border-radius:15px;background:var(--g7);color:var(--g2);font:12px inherit;white-space:nowrap;cursor:pointer}.muted-users-empty{padding:46px 0;color:var(--g3);font-size:14px;text-align:center}.muted-users-empty.state-hide{display:none!important}';
         document.head.append(mutedUsersStyle);
@@ -1805,45 +1942,15 @@ document.addEventListener('DOMContentLoaded', () => {
         fanGroupSetting.dataset.hostSetting = 'share';
         fanGroupSetting.innerHTML = '<i>转</i><span>转发</span>';
         hostSettingsSheet.querySelector('.host-settings-grid').append(fanGroupSetting);
-        const fanGroupLiveCard = window.LUMA_MOCK?.fanGroupLiveRoomCard?.live || {};
-        const fanGroupCoverUrl = new URL(`../../../assets/${fanGroupLiveCard.coverAsset || 'live-room-cover.svg'}`, location.href).href;
-        const fanGroupForwardConfirm = document.createElement('section');
-        fanGroupForwardConfirm.className = 'fan-group-forward-confirm state-hide';
-        fanGroupForwardConfirm.setAttribute('role', 'dialog');
-        fanGroupForwardConfirm.setAttribute('aria-modal', 'true');
-        fanGroupForwardConfirm.setAttribute('aria-label', '转发确认');
-        fanGroupForwardConfirm.innerHTML = `<div><p class="fan-group-forward-title">转发至粉丝群</p><article class="fan-group-forward-card"><span class="fan-group-forward-cover"><img src="${fanGroupCoverUrl}" alt="${fanGroupLiveCard.host || 'Sari'} 的直播间封面"><i>${fanGroupLiveCard.status || '直播中'}</i></span><span class="fan-group-forward-copy"><b>${fanGroupLiveCard.title || '今晚唱到你睡着'}</b><span>${fanGroupLiveCard.host || 'Sari'} 的直播间</span></span></article><footer><button type="button" data-cancel-fan-group-forward>取消</button><button type="button" data-confirm-fan-group-forward>发送</button></footer></div>`;
-        const fanGroupForwardStyle = document.createElement('style');
-        fanGroupForwardStyle.textContent = '.fan-group-forward-confirm{position:absolute;inset:0;z-index:28;display:grid;place-items:center;background:color-mix(in srgb,var(--g1) 36%,transparent)}.fan-group-forward-confirm.state-hide{display:none!important}.fan-group-forward-confirm>div{width:290px;padding:20px 16px 16px;box-sizing:border-box;border-radius:8px;background:var(--g7);text-align:center}.fan-group-forward-title{margin:0 0 16px;color:var(--g3);font-size:13px}.fan-group-forward-card{width:168px;overflow:hidden;margin:0 auto;border:1px solid var(--g5);border-radius:8px;background:var(--g7);color:var(--g1);text-align:left}.fan-group-forward-cover{position:relative;display:block;width:100%;height:158px;background:var(--g5)}.fan-group-forward-cover img{display:block;width:100%;height:100%;object-fit:cover}.fan-group-forward-cover i{position:absolute;top:7px;left:7px;max-width:calc(100% - 14px);padding:3px 6px;border-radius:5px;background:var(--danger);color:var(--g7);font-size:10px;font-style:normal;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fan-group-forward-copy{display:block;padding:8px 9px 9px}.fan-group-forward-copy b,.fan-group-forward-copy span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fan-group-forward-copy b{font-size:12px;line-height:1.3}.fan-group-forward-copy span{margin-top:3px;color:var(--g4);font-size:10px}.fan-group-forward-confirm footer{display:flex;gap:10px;margin-top:20px}.fan-group-forward-confirm footer button{height:38px;flex:1;border:0;border-radius:8px;font:14px inherit;cursor:pointer}.fan-group-forward-confirm [data-cancel-fan-group-forward]{background:var(--g6);color:var(--g2)}.fan-group-forward-confirm [data-confirm-fan-group-forward]{background:var(--g1);color:var(--g7)}';
-        document.head.append(fanGroupForwardStyle);
-        cohostRoom.append(fanGroupForwardConfirm);
-        const shareRecipientSheet = document.createElement('section');
-        shareRecipientSheet.className = 'share-recipient-sheet state-hide';
-        shareRecipientSheet.setAttribute('role', 'dialog');
-        shareRecipientSheet.setAttribute('aria-modal', 'true');
-        shareRecipientSheet.setAttribute('aria-label', '选择分享对象');
-        shareRecipientSheet.innerHTML = '<header><b>选择分享对象</b><button type="button" data-close-share-recipient aria-label="关闭选择分享对象">×</button></header><button type="button" class="share-recipient-row fan-group" data-share-recipient="Sari 粉丝团"><i>群</i><span><b>Sari 粉丝团</b><small>356 人</small></span></button><button type="button" class="share-recipient-row" data-share-recipient="Rina"><i>R</i><span><b>Rina</b><small>财富 Lv.18</small></span></button><button type="button" class="share-recipient-row" data-share-recipient="Maya"><i>M</i><span><b>Maya</b><small>财富 Lv.15</small></span></button><button type="button" class="share-recipient-row" data-share-recipient="Dewi"><i>D</i><span><b>Dewi</b><small>财富 Lv.12</small></span></button>';
-        const shareRecipientStyle = document.createElement('style');
-        shareRecipientStyle.textContent = '.share-recipient-sheet{position:absolute;right:0;bottom:0;left:0;z-index:27;min-height:520px;max-height:86%;padding:16px 16px 20px;border-top:1px solid var(--g5);border-radius:12px 12px 0 0;background:var(--g7);box-shadow:0 -10px 24px rgba(0,0,0,.12);overflow:auto}.share-recipient-sheet.state-hide{display:none!important}.share-recipient-sheet header{display:flex;align-items:center;justify-content:space-between;height:32px;margin-bottom:12px}.share-recipient-sheet header b{font-size:17px}.share-recipient-sheet header button{width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--g2);font:26px/1 inherit;cursor:pointer}.share-recipient-row{display:flex;width:100%;min-height:58px;align-items:center;gap:10px;padding:8px 0;border:0;border-bottom:1px solid var(--g6);background:transparent;color:var(--g1);font:14px inherit;text-align:left;cursor:pointer}.share-recipient-row.fan-group{margin-bottom:8px;padding:8px;border:1px solid var(--g5);border-radius:8px;background:var(--g6)}.share-recipient-row>i{display:grid;width:38px;height:38px;flex:none;border-radius:50%;background:var(--g5);color:var(--g2);place-items:center;font-size:13px;font-style:normal}.share-recipient-row>span{min-width:0;flex:1}.share-recipient-row b,.share-recipient-row small{display:block}.share-recipient-row b{overflow:hidden;font-size:14px;white-space:nowrap;text-overflow:ellipsis}.share-recipient-row small{margin-top:3px;color:var(--g3);font-size:11px}.share-recipient-row:hover{background:var(--g6)}';
-        document.head.append(shareRecipientStyle);
-        cohostRoom.append(shareRecipientSheet);
-        let shareRecipient = fanGroupLiveCard.fanGroupName || 'Sari 粉丝团';
-        const openShareConfirm = (recipient) => {
-          shareRecipient = recipient;
-          fanGroupForwardConfirm.querySelector('.fan-group-forward-title').textContent = `转发至 ${recipient}`;
-          fanGroupForwardConfirm.setAttribute('aria-label', `转发至 ${recipient} 确认`);
-          fanGroupForwardConfirm.classList.remove('state-hide');
-        };
-        fanGroupForwardConfirm.querySelector('[data-cancel-fan-group-forward]').onclick = () => fanGroupForwardConfirm.classList.add('state-hide');
-        fanGroupForwardConfirm.querySelector('[data-confirm-fan-group-forward]').onclick = () => {
-          fanGroupForwardConfirm.classList.add('state-hide');
-          window.Luma.toast(`已转发至 ${shareRecipient}`);
-        };
-        shareRecipientSheet.querySelector('[data-close-share-recipient]').onclick = () => shareRecipientSheet.classList.add('state-hide');
-        shareRecipientSheet.querySelectorAll('[data-share-recipient]').forEach((item) => {
-          item.onclick = () => {
-            shareRecipientSheet.classList.add('state-hide');
-            openShareConfirm(item.dataset.shareRecipient);
+        const openRoomShare = window.Luma.createRoomShareSheet(cohostRoom, {
+          name: window.LUMA_MOCK.fanGroupLiveRoomCard.live.fanGroupName,
+          memberCount: window.LUMA_MOCK.hostProfiles.sari.fanClubMemberCount
+        });
+        cohostRoom.querySelectorAll('[data-share-room]').forEach((button) => {
+          button.onclick = () => {
+            cohostRoom.querySelector('.all-actions')?.classList.add('state-hide');
+            hostSettingsSheet.classList.add('state-hide');
+            openRoomShare();
           };
         });
         const passwordSetting = hostSettingsSheet.querySelector('[data-host-setting="password"]');
@@ -1889,7 +1996,7 @@ document.addEventListener('DOMContentLoaded', () => {
               return;
             }
             if (item.dataset.hostSetting === 'share') {
-              shareRecipientSheet.classList.remove('state-hide');
+              openRoomShare();
               return;
             }
             if (item.dataset.hostSetting === 'muted') {
@@ -2290,7 +2397,7 @@ window.addEventListener('load', () => {
 
   const style = document.createElement('style');
   style.dataset.viewerManagerProfile = '';
-  style.textContent = '.viewer-manager-confirm{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.28)}.viewer-manager-confirm.state-hide{display:none!important}.viewer-manager-confirm>div{width:276px;padding:20px 16px 16px;border-radius:8px;background:var(--g7);text-align:center}.viewer-manager-confirm b{display:block;font-size:17px}.viewer-manager-confirm p{margin:8px 0 18px;color:var(--g3);font-size:13px}.viewer-manager-confirm footer{display:flex;gap:10px}.viewer-manager-confirm footer button{flex:1;height:38px;border:0;border-radius:8px;font:14px inherit;cursor:pointer}.viewer-manager-confirm [data-cancel-viewer-manager]{background:var(--g6);color:var(--g2)}.viewer-manager-confirm [data-confirm-viewer-manager]{background:var(--g1);color:var(--g7)}.viewer-muted-state{margin:4px 0 0;color:var(--danger);font-size:12px}.room-user-muted{opacity:.58}.room-user-muted .chat-meta b:after,.audience-row.room-user-muted span>b:after{content:" 禁言";margin-left:4px;color:var(--danger);font-size:10px;font-weight:500}.room-comment-muted input{background:var(--g5)!important;color:var(--g4)!important;cursor:not-allowed}.room-comment-muted input::placeholder{color:var(--g4)}.profile-more [data-viewer-manager-actions].state-hide{display:none!important}';
+  style.textContent = '.viewer-manager-confirm{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.28)}.viewer-manager-confirm.state-hide{display:none!important}.viewer-manager-confirm>div{width:276px;padding:20px 16px 16px;border-radius:8px;background:var(--g7);text-align:center}.viewer-manager-confirm b{display:block;font-size:17px}.viewer-manager-confirm p{margin:8px 0 18px;color:var(--g3);font-size:13px}.viewer-manager-confirm footer{display:flex;gap:10px}.viewer-manager-confirm footer button{flex:1;height:38px;border:0;border-radius:8px;font:14px inherit;cursor:pointer}.viewer-manager-confirm [data-cancel-viewer-manager]{background:var(--g6);color:var(--g2)}.viewer-manager-confirm [data-confirm-viewer-manager]{background:var(--g1);color:var(--g7)}.viewer-muted-state{margin:4px 0 0;color:var(--danger);font-size:12px}.audience-row.room-user-muted{opacity:.58}.audience-row.room-user-muted span>b:after{content:" 禁言";margin-left:4px;color:var(--danger);font-size:10px;font-weight:500}.room-comment-muted input{background:var(--g5)!important;color:var(--g4)!important;cursor:not-allowed}.room-comment-muted input::placeholder{color:var(--g4)}.profile-more [data-viewer-manager-actions].state-hide{display:none!important}';
   document.head.append(style);
   const managerStyle = document.createElement('style');
   managerStyle.textContent = '.host-profile-actions-scroll{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;padding:14px 16px 2px!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:none}.host-profile-actions-scroll::-webkit-scrollbar{display:none}.host-profile-actions-scroll button{box-sizing:border-box!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:34px!important;padding:0 10px!important;white-space:nowrap!important}.host-profile-actions-scroll .viewer-profile-manager-action.state-hide{display:none!important}.host-profile-actions-scroll .viewer-profile-manager-action b{font-size:13px!important}';
@@ -2318,7 +2425,7 @@ window.addEventListener('load', () => {
       const itemName = item.matches('.people i') ? item.textContent.trim() : item.querySelector('b')?.textContent.trim();
       if (itemName !== name) return;
       if (removedUsers.has(name)) item.remove();
-      else item.classList.toggle('room-user-muted', mutedUsers.has(name));
+      else item.classList.toggle('room-user-muted', item.matches('.audience-row') && mutedUsers.has(name));
     });
   }
 
@@ -2434,4 +2541,28 @@ window.addEventListener('load', () => {
     const name = document.querySelector('[data-user-name]')?.textContent.trim() || 'Andi';
     location.href = `live-room-user-report.html?name=${encodeURIComponent(name)}`;
   }, true);
+});
+
+// 注销只移除上榜账号，本场礼物和历史消费明细继续保留。
+window.addEventListener('load', () => {
+  const list = document.querySelector('.session-donor-list');
+  if (!list) return;
+  const rows = [...list.children];
+  const first = rows.find(row => row.querySelector('em') && !row.classList.contains('session-self'));
+  if (!first) return;
+  const ranks = new Map(rows.map(row => [row, row.querySelector('em')?.textContent]));
+  const deletedRank = Number(ranks.get(first));
+  const render = (deleted) => {
+    list.replaceChildren(...rows.filter(row => !deleted || row !== first));
+    rows.forEach(row => {
+      const rank = row.querySelector('em');
+      if (rank) rank.textContent = deleted && Number(ranks.get(row)) > deletedRank
+        ? Number(ranks.get(row)) - 1 : ranks.get(row);
+    });
+    list.closest('.session-gift-sheet')?.classList.remove('state-hide');
+  };
+  window.Luma.registerStates({ '账号注销': {
+    '正常': () => render(false),
+    '上榜用户注销后': () => render(true)
+  } });
 });

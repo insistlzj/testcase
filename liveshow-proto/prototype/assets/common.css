@@ -57,6 +57,7 @@ body:has(.room) .fan-club-name{display:flex;align-items:center;gap:6px}body:has(
 body:has(.room) .fan-club-count{padding:2px 6px;border-radius:5px;background:var(--g6);color:var(--g2);font-size:11px}
 body:has(.room) .user-profile-sheet{position:absolute;left:0;right:0;bottom:0;min-height:292px;padding:20px;background:var(--g7);border-top:1px solid var(--g5);z-index:7;text-align:center}body:has(.room) .user-profile-close{position:absolute;top:12px;right:14px;width:30px;height:30px;padding:0;border:0;background:none;color:var(--g2);font:28px/1 inherit;cursor:pointer}body:has(.room) .user-profile-avatar{width:68px;height:68px;margin:4px auto 10px;background:var(--g5);color:var(--g2);font-size:24px}body:has(.room) .user-profile-name{margin:0;color:var(--g1);font-size:18px;font-weight:600}body:has(.room) .user-profile-outfits{display:flex;justify-content:center;gap:6px;margin:10px 0 28px}body:has(.room) .user-profile-outfits i{padding:3px 6px;border-radius:5px;background:var(--g6);color:var(--g2);font-size:11px;font-style:normal}body:has(.room) .user-profile-actions{display:flex;justify-content:center;gap:44px;border-top:1px solid var(--g6);padding-top:14px}body:has(.room) .user-profile-actions button{width:58px;height:48px;padding:0;border:0;background:transparent;color:var(--g2);font:13px inherit;cursor:pointer}body:has(.room) .user-profile-actions b{display:block;margin-bottom:4px;color:var(--g1);font-size:20px;line-height:1;font-weight:500}
 body:has(.room) #chat .chat-meta b{pointer-events:auto;cursor:pointer}
+body:has(.room) #chat .room-speaker-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;padding:2px;box-sizing:border-box;border-radius:4px;background:var(--g5);color:var(--g1);font-style:normal}body:has(.room) #chat .room-speaker-icon.is-host{background:var(--g1);color:var(--g7)}body:has(.room) #chat .room-speaker-icon svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body:has(.room) .user-profile-id{margin:5px 0 0;color:var(--g3);font-size:12px}body:has(.room) .user-profile-outfits{margin:12px 0 30px}body:has(.room) .user-profile-outfits i{padding:5px 9px;font-size:13px;font-weight:600}body:has(.room) .user-profile-actions{gap:34px}body:has(.room) .user-profile-actions button{width:42px;height:42px}body:has(.room) .user-profile-actions b{margin:0;font-size:22px}
 body:has(.room) .host-sheet footer,body:has(.room) .user-profile-actions{justify-content:center;gap:8px}body:has(.room) .host-sheet footer button,body:has(.room) .user-profile-actions button{width:auto;height:34px;padding:0 10px;border:1px solid var(--g5);border-radius:17px;background:var(--g7);color:var(--g1);display:flex;align-items:center;justify-content:center;gap:4px;font:13px inherit;cursor:pointer}body:has(.room) .host-sheet footer .host-sheet-follow{background:var(--g7);color:var(--g1)}body:has(.room) .host-sheet footer .host-sheet-follow.followed{background:var(--g6);color:var(--g2)}body:has(.room) .host-sheet footer svg{width:15px;height:15px}body:has(.room) .host-sheet footer em,body:has(.room) .user-profile-actions span{font-style:normal}body:has(.room) .user-profile-actions b{display:inline;margin:0;font-size:16px}
 body:has(.room) .profile-report{position:absolute;top:14px;right:16px;height:28px;padding:0 9px;border:1px solid var(--g5);border-radius:14px;background:var(--g7);color:var(--g2);font:700 14px/1 inherit;cursor:pointer}body:has(.room) .report-confirm{position:absolute;inset:0;z-index:10;background:var(--g5);display:grid;place-items:center}body:has(.room) .report-confirm-card{width:280px;padding:20px 16px 16px;border-radius:8px;background:var(--g7);text-align:center}body:has(.room) .report-confirm-card b{font-size:17px}body:has(.room) .report-confirm-card p{margin:8px 0 18px;color:var(--g3);font-size:13px}body:has(.room) .report-confirm-card div{display:flex;gap:10px}body:has(.room) .report-confirm-card button{flex:1;height:38px;border:0;border-radius:8px;font:14px inherit;cursor:pointer}body:has(.room) .report-confirm-card [data-cancel-report]{background:var(--g6);color:var(--g2)}body:has(.room) .report-confirm-card [data-confirm-report]{background:var(--g1);color:var(--g7)}
@@ -71,4 +72,35 @@ body:has(.room) .wealth::before{content:none!important}
 body:has(.hero) .task .claim{min-height:32px;padding:0 10px;border:0!important;border-radius:16px!important;background:var(--g6)!important;color:var(--g2)!important;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}body:has(.hero) .task .claim:not(.sub){background:var(--g1)!important;color:var(--g7)!important}body:has(.hero) .task .claim .coin{color:currentColor}
 body:has(.hero) .task .claim .coin{width:auto!important;height:auto!important;padding:0!important;border-radius:0!important;background:none!important;display:inline-flex!important}
 body:has(.room) .gift-feed{transition:transform .32s ease,opacity .32s ease}body:has(.room) .gift-feed.leaving{opacity:0;transform:translateX(-120%)}
+.room-share-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 27;
+  height: min(540px, 80%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 22px;
+  border-radius: 8px 8px 0 0;
+  background: var(--g7);
+  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.16);
+}
+.room-share-sheet.state-hide { display: none; }
+.room-share-sheet header { display: flex; align-items: center; justify-content: space-between; height: 34px; margin-bottom: 12px; }
+.room-share-sheet header b { font-size: 17px; }
+.room-share-sheet header button { width: 32px; height: 32px; border: 0; background: none; color: var(--g2); font: 24px/1 inherit; cursor: pointer; }
+.room-share-search { display: flex; align-items: center; gap: 8px; height: 40px; flex: none; padding: 0 12px; border-radius: 8px; background: var(--g6); color: var(--g3); }
+.room-share-search svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.room-share-search input { width: 100%; border: 0; outline: 0; background: none; color: var(--g1); font: 14px inherit; }
+.room-share-list { flex: 1; min-height: 0; margin-top: 10px; overflow: auto; }
+.room-share-row { display: flex; align-items: center; gap: 11px; width: 100%; height: 60px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--g6); background: none; color: var(--g1); text-align: left; cursor: pointer; }
+.room-share-row > i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--g5); color: var(--g2); font: 15px inherit; }
+.room-share-row > span:nth-child(2) { min-width: 0; flex: 1; }
+.room-share-row b, .room-share-row small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.room-share-row b { font-size: 14px; }
+.room-share-row small { margin-top: 3px; color: var(--g3); font-size: 11px; }
+.room-share-arrow { color: var(--g4); font-size: 20px; }
+.room-share-empty { padding: 32px 0; color: var(--g3); font-size: 13px; text-align: center; }
 body:has(.room) .gift-drawer{min-height:370px}body:has(.room) .gift-drawer-close{position:absolute;top:12px;right:14px;width:30px;height:30px;padding:0;border:0;background:none;color:var(--g2);font:28px/1 inherit;cursor:pointer;z-index:1}body:has(.room) .gift-tabs{padding-right:36px}body:has(.room) .gift-list{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}body:has(.room) .gift-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,96px);gap:8px;scroll-snap-align:start}body:has(.room) .gift-list .gift-item{width:100%;height:96px}

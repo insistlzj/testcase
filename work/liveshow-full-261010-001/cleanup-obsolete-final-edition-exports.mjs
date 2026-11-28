@@ -1,7 +1,0 @@
-import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {fingerprint} from '../../scripts/requirement-traceability.mjs';
-const family='work/liveshow-full-261010-001',out='outputs/Luma Live-case',batch=JSON.parse(await fs.readFile(family+'/batch.json')),removed=[],moved=[];
-for(const end of batch.端任务){const final=await fs.readFile(end.工作簿),check=JSON.parse(await fs.readFile(end.任务目录+'/delivery-verification.json'));assert.equal(check.状态,'通过');assert.equal(check.导出用途,'正式交付');assert.equal(fingerprint(final),check.工作簿SHA256);
- const obsolete=path.join(out,'阶段性-'+end.端名+'-全部模块-261014-022.xlsx'),bytes=await fs.readFile(obsolete);removed.push({路径:obsolete,SHA256:fingerprint(bytes),原因:'本轮用户要求清理旧生成数据；当前正式最终版已导出并回读通过，不删除需求证据、历史审查或归档'});await fs.unlink(obsolete);
- for(const file of (await fs.readdir(out)).filter(n=>n.startsWith(path.basename(end.工作簿)+'.')&&n.endsWith('.tmp.xlsx.inspect.ndjson'))){const from=path.join(out,file),to=path.join(end.任务目录,'previews',file),bytes=await fs.readFile(from);await fs.rename(from,to);assert.equal(fingerprint(await fs.readFile(to)),fingerprint(bytes));moved.push({原路径:from,工具输出路径:to,SHA256:fingerprint(bytes)});}
-}
-await fs.writeFile(family+'/obsolete-export-cleanup-final.json',JSON.stringify({时间:new Date().toISOString(),删除旧工作簿:removed,移出工具日志:moved},null,2)+'\n');console.log(JSON.stringify({删除旧工作簿:removed.length,移出工具日志:moved.length}));

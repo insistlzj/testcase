@@ -224,13 +224,21 @@
     <div class="homebar"><i></i></div>
     <script>
       const peerKey = new URLSearchParams(location.search).get("peer") || "sari";
+      const peerDeleted = new URLSearchParams(location.search).get("peerDeleted") === "1";
       const host = LUMA_MOCK.hostProfiles[peerKey];
       const peer = host || LUMA_MOCK.userProfile;
-      document.querySelector("#backLink").href = Luma.messageHref(`direct-message.html?peer=${encodeURIComponent(peerKey)}`);
+      document.querySelector("#backLink").href = Luma.messageHref(`direct-message.html?peer=${encodeURIComponent(peerKey)}${peerDeleted ? "&peerDeleted=1" : ""}`);
       document.querySelector(".user").href = host ? `host-home.html?host=${encodeURIComponent(peerKey)}` : `user-home.html?user=${encodeURIComponent(peerKey)}`;
       document.querySelector(".user .avatar").textContent = peer.avatar;
       document.querySelector(".user-name").textContent = peer.name;
       document.querySelector(".user-tags .tag").textContent = host ? host.hostLevel : peer.wealthLevel;
+      if (peerDeleted) {
+        const profile = document.querySelector(".user");
+        profile.removeAttribute("href");
+        profile.setAttribute("aria-disabled", "true");
+        document.querySelector("#blacklist").hidden = true;
+        document.querySelector("#report").hidden = true;
+      }
       const action = {
         title: `确认拉黑 ${peer.name}？`,
         detail: "确认后解除双方关注及粉丝团关系；好友关系保留，但暂不能私信。",

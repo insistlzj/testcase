@@ -132,7 +132,7 @@
         const hostChoices = visible
           .map((host) => {
             const selected = selectedHostIds.has(host.id);
-            return `<button class="guild-host-choice ${selected ? "selected" : ""}" data-id="${host.id}" type="button" role="checkbox" aria-checked="${selected}"><span class="directory-avatar${host.live ? " is-live" : ""}"${host.live ? ' aria-label="直播中"' : ""}>${host.avatar}</span><span class="guild-host-choice-copy"><b>${host.name}</b><small>${host.id}</small></span><i aria-hidden="true">${selected ? "✓" : ""}</i></button>`;
+            return `<button class="guild-host-choice ${selected ? "selected" : ""}" data-id="${host.id}" type="button" role="checkbox" aria-checked="${selected}"><span class="directory-avatar${host.live ? " is-live" : ""}"${host.live ? ' aria-label="直播中"' : ""}>${host.avatar}</span><span class="guild-host-choice-copy"><span class="guild-host-name-line"><b>${host.name}</b>${host.departed ? '<i class="guild-host-former-tag">已退会</i>' : ""}</span><small>${host.id}</small></span><i aria-hidden="true">${selected ? "✓" : ""}</i></button>`;
           })
           .join("");
         hostList.innerHTML =

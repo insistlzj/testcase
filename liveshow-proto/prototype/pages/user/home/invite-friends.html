@@ -218,7 +218,7 @@
       }
       .share-options {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 10px;
         margin: 18px 0;
       }
@@ -370,8 +370,6 @@
         <div class="share-options">
           <button data-share="复制邀请链接">
             <i>⌁</i><span>复制链接</span></button
-          ><button data-share="发送邀请卡片">
-            <i>↗</i><span>发送给好友</span></button
           ><button data-share="保存图片"><i>▣</i><span>保存图片</span></button>
         </div>
         <button class="share-cancel" id="shareCancel">取消</button>
@@ -546,14 +544,6 @@
         } catch (_) {
           Luma.toast("复制失败，请重试");
         }
-      };
-      document.querySelector('[data-share="发送邀请卡片"]').onclick = async () => {
-        closeShare();
-        try {
-          if (navigator.share)
-            await navigator.share({ title: "加入 Luma Live", text: "Andi 邀请你加入 Luma Live", url: inviteLink });
-          else Luma.toast("已打开系统分享");
-        } catch (_) {}
       };
       document.querySelector('[data-share="保存图片"]').onclick = () => {
         closeShare();

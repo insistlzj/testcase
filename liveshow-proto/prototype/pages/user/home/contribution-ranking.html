@@ -197,18 +197,21 @@
     </main>
     <script>
       const rankings = window.LUMA_MOCK.platformContributionRanking;
+      let deletedAccount = "";
+      let currentPeriod = "day";
       const podium = document.querySelector("#podium");
       const rankingList = document.querySelector("#rankingList");
       const userHome = (name) =>
         `../social/user-home.html?user=${encodeURIComponent(name.toLowerCase())}`;
       const render = (period) => {
-        const data = rankings[period].slice(0, 30);
+        currentPeriod = period;
+        const data = rankings[period].filter((item) => !item.deletedAt && item.name !== deletedAccount).map((item, index) => ({ ...item, rank: index + 1 })).slice(0, 30);
         const topOrder = [data[1], data[0], data[2]];
         const podiumClass = ["second", "first", "third"];
         podium.innerHTML = topOrder
           .map(
             (user, index) =>
-              `<a class="podium-item ${podiumClass[index]}" href="${userHome(user.name)}"><span class="avatar-wrap"><i class="avatar">${user.avatar}</i><i class="medal">${user.rank}</i></span><b>${user.name}</b><small>◆ ${user.contribution}</small><div class="podium-base"></div></a>`,
+              user ? `<a class="podium-item ${podiumClass[index]}" href="${userHome(user.name)}"><span class="avatar-wrap"><i class="avatar">${user.avatar}</i><i class="medal">${user.rank}</i></span><b>${user.name}</b><small>◆ ${user.contribution}</small><div class="podium-base"></div></a>` : "",
           )
           .join("");
         rankingList.innerHTML = data
@@ -234,6 +237,10 @@
             render(tab.dataset.period);
           }),
       );
+      Luma.registerStates({ 账号注销: {
+        正常: () => { deletedAccount = ""; render(currentPeriod); },
+        用户注销后: () => { deletedAccount = "Rina"; render(currentPeriod); },
+      } });
       render("day");
     </script>
   </body>

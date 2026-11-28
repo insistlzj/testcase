@@ -97,12 +97,23 @@ window.LUMA_MOCK = {
     ]
   },
   settings: { phone: '+62 812****3107', email: 'an***@mail.com', language: 'id', liveReminder: true, coins: '12.580' },
+  accountSecurity: {
+    phone: { value: '81264373107', dialCode: '+62', masked: '+62 812****3107', nextChangeAt: null },
+    email: { value: 'andi.pratama@example.com', masked: 'an***@example.com', nextChangeAt: null },
+    hasPassword: true,
+    providers: {
+      google: { name: 'Google', account: null, candidate: 'andi.pratama@example.com', subject: 'google-andi-88231007' },
+      apple: { name: 'Apple', account: null, candidate: 'a***@privaterelay.appleid.com', subject: 'apple-andi-88231007' },
+      tiktok: { name: 'TikTok', account: '@andi.live', candidate: '@andi.live', subject: 'tiktok-andi-88231007' },
+      facebook: { name: 'Facebook', account: null, candidate: 'Andi Pratama', subject: 'facebook-andi-88231007' }
+    }
+  },
   liveRoom: {
     host: 'Sari',
     hostId: '62010001',
     title: '今晚唱到你睡着',
     viewers: '12.4K',
-    fanCount: '1.8K',
+    fanCount: '356',
     roomType: '普通房',
     reportReasons: window.LUMA_REPORT_TYPES,
     mutedUsers: [
@@ -118,12 +129,20 @@ window.LUMA_MOCK = {
     ]
   },
   hosts: [
-    { name: 'Sari', title: '今晚唱到你睡着', meta: '唱歌 · 雅加达', visits: '12.4K' },
-    { name: 'Dewi', title: '聊聊今天的事', meta: '聊天', visits: '8.2K' },
-    { name: 'Maya', title: '专场演出', meta: '才艺', visits: '3.1K' },
-    { name: 'Ayu', title: '新人报到', meta: '跳舞 · 万隆', visits: '892', blocked: true },
-    { name: 'Intan', title: '随机舞蹈', meta: '跳舞', visits: '5.6K', ticket: '10' },
-    { name: 'Lala', title: '粉丝专属夜', meta: '粉丝团成员可进入', visits: '—', locked: true, fanClubOnly: true, password: '123456' }
+    { id: '62010001', name: 'Sari', firstHostApprovedAt: '2026-06-01T10:00:00+07:00', live: true, accountStatus: 'normal', title: '今晚唱到你睡着', meta: '唱歌 · 雅加达', visits: '12.4K' },
+    { id: '62010002', name: 'Dewi', firstHostApprovedAt: '2026-06-12T14:00:00+07:00', live: true, accountStatus: 'normal', title: '聊聊今天的事', meta: '聊天', visits: '8.2K' },
+    { id: '62010003', name: 'Maya', firstHostApprovedAt: '2026-07-03T09:30:00+07:00', live: false, accountStatus: 'normal', title: '专场演出', meta: '才艺', visits: '3.1K' },
+    { id: '88231004', name: 'Ayu', firstHostApprovedAt: '2026-07-16T11:00:00+07:00', live: false, accountStatus: 'normal', title: '新人报到', meta: '跳舞 · 万隆', visits: '892', blocked: true },
+    { id: '88231005', name: 'Intan', firstHostApprovedAt: '2026-07-21T15:00:00+07:00', live: true, accountStatus: 'normal', title: '随机舞蹈', meta: '跳舞', visits: '5.6K', ticket: '10' },
+    { id: '88231006', name: 'Lala', firstHostApprovedAt: '2026-07-25T16:00:00+07:00', live: true, accountStatus: 'normal', title: '粉丝专属夜', meta: '粉丝团成员可进入', visits: '—', locked: true, plazaVisible: true, fanClubOnly: true, password: '123456' },
+    { id: '88231008', name: 'Tika', firstHostApprovedAt: '2026-08-20T10:00:00+07:00', live: true, accountStatus: 'normal', title: '午后听歌', meta: '唱歌', visits: '326' },
+    { id: '88231009', name: 'Wulan', firstHostApprovedAt: '2026-08-20T10:00:00+07:00', live: true, accountStatus: 'normal', title: '朋友小聚', meta: '聊天', locked: true, plazaVisible: false, password: '246810' },
+    { id: '88231010', name: 'Fitri', firstHostApprovedAt: '2026-08-19T14:30:00+07:00', live: true, accountStatus: 'normal', title: '聊聊周末', meta: '聊天', visits: '281' },
+    { id: '88231011', name: 'Eka', firstHostApprovedAt: '2026-08-19T14:30:00+07:00', live: true, accountStatus: 'normal', title: '一起跳舞', meta: '跳舞', visits: '468' },
+    { id: '88231012', name: 'Yuni', firstHostApprovedAt: '2026-08-18T09:00:00+07:00', live: false, accountStatus: 'normal', title: '晚间音乐', meta: '唱歌', visits: '192' },
+    { id: '88231013', name: 'Hana', firstHostApprovedAt: '2026-08-17T18:00:00+07:00', live: true, accountStatus: 'normal', title: '今天的好心情', meta: '聊天', visits: '537' },
+    { id: '88231014', name: 'Zahra', firstHostApprovedAt: '2026-08-16T13:00:00+07:00', live: true, accountStatus: 'normal', title: '唱首喜欢的歌', meta: '唱歌', visits: '419' },
+    { id: '88231015', name: 'Olive', firstHostApprovedAt: '2026-08-15T11:00:00+07:00', live: true, accountStatus: 'normal', title: '才艺时间', meta: '才艺', visits: '305' }
   ],
   platformHostRanking: {
     day: [
@@ -255,41 +274,57 @@ window.LUMA_MOCK = {
     { id: 'G10072', name: 'Surabaya Rhythm Agency', logo: 'SR', description: '为新主播提供直播培训与日常运营支持。', hosts: '52', applicationState: 'apply', status: 'enabled' },
     { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply', status: 'enabled' }
   ],
-  // User-facing guild-related pages use the platform-configured directory only.
+  // 公会中心使用 configuredGuilds；本目录同时保留历史申请与状态示例所需的公会资料。
   guilds: [
     { id: 'G10021', name: 'Jakarta Star Agency', logo: 'JS', description: '陪伴新人主播成长，打造高质量直播内容。', hosts: '126', applicationState: 'pending', status: 'enabled' },
     { id: 'G10036', name: 'Bali Live Agency', logo: 'BL', description: '汇聚音乐与生活方式主播的创作社群。', hosts: '84', applicationState: 'joined', status: 'enabled' },
     { id: 'G10058', name: 'Bandung Voice Agency', logo: 'BV', description: '专注声音互动与才艺直播的主播公会。', hosts: '63', applicationState: 'apply', status: 'enabled' },
     { id: 'G10072', name: 'Surabaya Rhythm Agency', logo: 'SR', description: '为新主播提供直播培训与日常运营支持。', hosts: '52', applicationState: 'apply', status: 'enabled' },
-    { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply', status: 'enabled' }
+    { id: 'G10089', name: 'Medan Spark Agency', logo: 'MS', description: '发现本地特色内容，连接更多直播观众。', hosts: '41', applicationState: 'apply', status: 'enabled' },
+    { id: 'G10103', name: 'Yogyakarta Aurora Agency', logo: 'YA', description: '陪伴音乐与才艺主播共同成长。', hosts: '68', applicationState: 'joined', status: 'enabled' },
+    { id: 'G10116', name: 'Semarang Breeze Agency', logo: 'SB', description: '为主播提供日常运营与内容支持。', hosts: '57', applicationState: 'joined', status: 'enabled' },
+    { id: 'G10128', name: 'Malang Horizon Agency', logo: 'MH', description: '为才艺主播提供内容与运营支持。', hosts: '46', applicationState: 'apply', status: 'enabled' }
   ],
   guildApplications: [
     { guild: 'Jakarta Star Agency', appliedAt: '2026-08-05 10:24', status: '申请中' }
   ],
   guildMemberships: {
-    pending: { guild: 'Jakarta Star Agency', status: '申请中', appliedAt: '2026-08-05 10:24' },
-    joined: { guild: 'Jakarta Star Agency', status: '已加入', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42' },
-    leaving: { guild: 'Jakarta Star Agency', status: '申请退出', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42', exitAppliedAt: '2026-08-15 09:41' },
-    exited: { guild: 'Jakarta Star Agency', status: '已退出', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42', exitedAt: '2026-08-02 18:10' },
-    rejected: { guild: 'Bandung Voice Agency', status: '已拒绝', appliedAt: '2026-05-30 11:06', reviewedAt: '2026-06-01 09:20', rejectionReason: '请补充清晰的认证材料' }
+    pending: { guild: 'Jakarta Star Agency', status: '入会审核中', appliedAt: '2026-08-05 10:24' },
+    joined: { guild: 'Jakarta Star Agency', status: '已入会', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42' },
+    leaving: { guild: 'Jakarta Star Agency', status: '退会审核中', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42', exitAppliedAt: '2026-08-15 09:41' },
+    exited: { guild: 'Jakarta Star Agency', status: '已退会', appliedAt: '2026-07-10 09:18', joinedAt: '2026-07-13 15:42', exitedAt: '2026-08-02 18:10' },
+    rejected: { guild: 'Bandung Voice Agency', status: '入会被驳回', appliedAt: '2026-05-30 11:06', reviewedAt: '2026-06-01 09:20', rejectionReason: '请补充清晰的认证材料' }
   },
   guildHistory: [
-    { guild: 'Bandung Voice Agency', status: '已拒绝', appliedAt: '2026-05-30 11:06', reviewedAt: '2026-06-01 09:20' },
-    { guild: 'Bali Live Agency', status: '已退出', appliedAt: '2026-04-16 16:08', joinedAt: '2026-04-18 14:30', exitedAt: '2026-05-26 20:15' }
+    { guild: 'Bandung Voice Agency', status: '入会被驳回', appliedAt: '2026-05-30 11:06', reviewedAt: '2026-06-01 09:20' },
+    { guild: 'Bali Live Agency', status: '已退会', appliedAt: '2026-04-16 16:08', joinedAt: '2026-04-18 14:30', exitedAt: '2026-05-26 20:15' }
   ],
   guildRelationOrders: [
-    { guildId: 'G10089', relationStatus: '已失效', orders: [
+    { guildId: 'G10103', relationStatus: '已入会', orders: [
+      { type: '加入申请单', status: '已通过', submittedAt: '2026-07-22 10:15', processedAt: '2026-07-24 14:30', application: {
+        name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
+        portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
+      } }
+    ] },
+    { guildId: 'G10116', relationStatus: '退会审核中', orders: [
+      { type: '加入申请单', status: '已通过', submittedAt: '2026-06-08 11:10', processedAt: '2026-06-10 15:20', application: {
+        name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
+        portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
+      } },
+      { type: '退出申请单', status: '申请中', submittedAt: '2026-08-12 16:40', reason: '近期工作安排调整，申请退出公会。' }
+    ] },
+    { guildId: 'G10089', relationStatus: '入会已失效', orders: [
       { type: '加入申请单', status: '已失效', submittedAt: '2026-06-29 09:30', processedAt: '2026-06-30 11:20', invalidReason: '申请公会已停用', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP', portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
       } }
     ] },
-    { guildId: 'G10072', relationStatus: '申请中', orders: [
+    { guildId: 'G10072', relationStatus: '入会审核中', orders: [
       { type: '加入申请单', status: '申请中', submittedAt: '2026-08-10 09:30', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
         portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
       } }
     ] },
-    { guildId: 'G10021', relationStatus: '已加入', orders: [
+    { guildId: 'G10021', relationStatus: '退会被驳回', orders: [
       { type: '加入申请单', status: '已驳回', submittedAt: '2026-06-24 14:16', processedAt: '2026-06-26 10:08', rejectionReason: '认证材料信息不完整，请补充后重新提交。', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
         portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
@@ -300,18 +335,26 @@ window.LUMA_MOCK = {
       } },
       { type: '退出申请单', status: '已驳回', submittedAt: '2026-08-08 18:24', processedAt: '2026-08-09 09:30', reason: '近期直播安排变更，暂不继续在公会开展直播。', rejectionReason: '存在待结算的主播收益，请完成结算后再申请退出。' }
     ] },
-    { guildId: 'G10058', relationStatus: '已驳回', orders: [
+    { guildId: 'G10058', relationStatus: '入会被驳回', orders: [
       { type: '加入申请单', status: '已驳回', submittedAt: '2026-05-30 11:06', processedAt: '2026-06-01 09:20', rejectionReason: '请补充清晰的认证材料', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
         portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
       } }
     ] },
-    { guildId: 'G10036', relationStatus: '已退出', orders: [
+    { guildId: 'G10036', relationStatus: '已退会', orders: [
       { type: '加入申请单', status: '已通过', submittedAt: '2026-04-16 16:08', processedAt: '2026-04-18 14:30', application: {
         name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
         portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
       } },
-      { type: '退出申请单', status: '已失效', submittedAt: '2026-05-24 11:30', processedAt: '2026-05-26 20:15', invalidReason: '主播已被公会移除', reason: '近期直播安排变更，暂不继续在公会开展直播。' }
+      { type: '退出申请单', status: '已失效', submittedAt: '2026-05-24 11:30', processedAt: '2026-05-26 20:15', invalidReason: '主播已被公会移除', reason: '近期直播安排变更，暂不继续在公会开展直播。' },
+      { type: '公会移除记录', submittedAt: '2026-05-26 20:15', processedAt: '2026-05-26 20:15' }
+    ] },
+    { guildId: 'G10128', relationStatus: '已退会', orders: [
+      { type: '加入申请单', status: '已通过', submittedAt: '2026-07-02 10:15', processedAt: '2026-07-04 14:30', application: {
+        name: 'Andi', phone: '+62 812 7310 6207', documentType: 'KTP',
+        portrait: 'Andi-本人照片.jpg', documentFront: 'KTP-Andi-正面.jpg', documentBack: 'KTP-Andi-反面.jpg'
+      } },
+      { type: '公会移除记录', submittedAt: '2026-08-20 10:20', processedAt: '2026-08-20 10:20' }
     ] }
   ],
   guildDetailPendingExit: {
@@ -321,7 +364,7 @@ window.LUMA_MOCK = {
     type: '退出申请单', status: '已通过', submittedAt: '2026-08-12 10:30', processedAt: '2026-08-13 11:20', reason: '计划调整直播方向。'
   },
   guildDetailRemovalEvent: {
-    type: '公会关系', status: '已移除', submittedAt: '2026-05-26 20:15', processedAt: '2026-05-26 20:15', invalidReason: '公会主动移除'
+    type: '公会移除记录', submittedAt: '2026-08-20 10:20', processedAt: '2026-08-20 10:20'
   },
   myFanClubs: [
     { id: 'sari', host: 'Sari', avatar: 'S', name: 'Sari 的粉丝团', fanClubLevel: 'Lv.8', fanLevel: 'Lv.10', intimacy: '12.560', totalContribution: '36.820', intimacyRank: '18', leaders: ['R', 'M', 'D'], fanRank: '26', joined: '2026.07.11', live: true },
@@ -402,7 +445,6 @@ window.LUMA_MOCK = {
     voice: { label: '语音', duration: '00:08' },
     image: { hint: '演示图片' }
   },
-  newcomerHosts: ['Ayu', 'Tika', 'Wulan', 'Fitri', 'Eka', 'Yuni', 'Hana', 'Zahra', 'Olive'],
   recharge: {
     activity: { type: 'firstCharge', sort: 120, coins: '3.000', bonus: '3.000', badge: '首充特惠', price: '$1.99' },
     limited: { type: 'activity', sort: 80, coins: '1.000', bonus: '1.000', badge: '00:29:31', price: '$2.99' },
@@ -514,17 +556,17 @@ window.LUMA_MOCK = {
       { id: 'H102711', name: 'Nadia', avatar: 'N', joinedAt: '2026-01-08', appliedAt: '2026-08-08 12:16', reason: '个人原因。', unsettled: '$0', live: false, status: 'approved', handledAt: '2026-08-09 09:10' }
     ],
     guildHosts: [
-      { id: 'H102938', name: 'Sari', avatar: 'S', live: true, category: '唱歌', duration: '28.6 h', income: '$18.620', viewers: '86.420', joinedAt: '2026-02-06', platformPermission: true, guildPermission: true },
-      { id: 'H102954', name: 'Dewi', avatar: 'D', live: true, category: '聊天', duration: '24.8 h', income: '$15.840', viewers: '72.180', joinedAt: '2026-03-18', platformPermission: true, guildPermission: true },
-      { id: 'H103006', name: 'Maya', avatar: 'M', live: false, category: '才艺', duration: '22.3 h', income: '$13.260', viewers: '64.950', joinedAt: '2026-04-09', platformPermission: true, guildPermission: true },
-      { id: 'H103121', name: 'Ayu', avatar: 'A', live: true, category: '舞蹈', duration: '18.6 h', income: '$9.840', viewers: '48.620', joinedAt: '2026-06-11', platformPermission: true, guildPermission: true },
-      { id: 'H103208', name: 'Intan', avatar: 'I', live: false, category: '舞蹈', duration: '16.2 h', income: '$8.560', viewers: '39.180', joinedAt: '2026-07-03', platformPermission: true, guildPermission: true },
-      { id: 'U90326542', name: 'Fajar', avatar: 'F', live: false, category: '日常', duration: '0 h', income: '$0', viewers: '0', joinedAt: '2026-08-10', platformPermission: false, guildPermission: true }
+      { id: 'H102938', name: 'Sari', avatar: 'S', followerCount: 18600, live: true, category: '唱歌', duration: '28.6 h', income: '$18.620', viewers: '86.420', joinedAt: '2026-02-06', platformPermission: true, guildPermission: true },
+      { id: 'H102954', name: 'Dewi', avatar: 'D', followerCount: 12400, live: true, category: '聊天', duration: '24.8 h', income: '$15.840', viewers: '72.180', joinedAt: '2026-03-18', platformPermission: true, guildPermission: true },
+      { id: 'H103006', name: 'Maya', avatar: 'M', followerCount: 9800, live: false, category: '才艺', duration: '22.3 h', income: '$13.260', viewers: '64.950', joinedAt: '2026-04-09', platformPermission: true, guildPermission: true },
+      { id: 'H103121', name: 'Ayu', avatar: 'A', followerCount: 3200, live: true, category: '舞蹈', duration: '18.6 h', income: '$9.840', viewers: '48.620', joinedAt: '2026-06-11', platformPermission: true, guildPermission: true },
+      { id: 'H103208', name: 'Intan', avatar: 'I', followerCount: 2400, live: false, category: '舞蹈', duration: '16.2 h', income: '$8.560', viewers: '39.180', joinedAt: '2026-07-03', platformPermission: true, guildPermission: true },
+      { id: 'U90326542', name: 'Fajar', avatar: 'F', followerCount: 0, live: false, category: '日常', duration: '0 h', income: '$0', viewers: '0', joinedAt: '2026-08-10', platformPermission: false, guildPermission: true }
     ],
     formerGuildHosts: [
-      { id: 'H102711', name: 'Nadia', avatar: 'N', level: 'Lv.8', income: '$7.240', joinedAt: '2026-01-08', live: false, platformPermission: true, guildPermission: false },
-      { id: 'H102682', name: 'Putri', avatar: 'P', level: 'Lv.7', income: '$5.680', joinedAt: '2025-12-16', live: false, platformPermission: true, guildPermission: false },
-      { id: 'H102645', name: 'Lala', avatar: 'L', level: 'Lv.6', income: '$3.960', joinedAt: '2025-11-28', live: false, platformPermission: true, guildPermission: false }
+      { id: 'H102711', name: 'Nadia', avatar: 'N', level: 'Lv.8', income: '$7.240', joinedAt: '2026-01-08', departedAt: '2026-08-09 09:10', followerCount: 1540, followerCountAtDeparture: 1286, live: false, platformPermission: true, guildPermission: false },
+      { id: 'H102682', name: 'Putri', avatar: 'P', level: 'Lv.7', income: '$5.680', joinedAt: '2025-12-16', departedAt: '2026-08-12 23:00', followerCount: 1120, followerCountAtDeparture: 974, live: false, platformPermission: true, guildPermission: false },
+      { id: 'H102645', name: 'Lala', avatar: 'L', level: 'Lv.6', income: '$3.960', joinedAt: '2025-11-28', departedAt: '2026-08-14 23:00', followerCount: 830, followerCountAtDeparture: 642, live: false, platformPermission: true, guildPermission: false }
     ]
   }
 };

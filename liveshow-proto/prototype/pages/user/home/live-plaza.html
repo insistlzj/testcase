@@ -113,6 +113,12 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
       }
+      .plaza-empty {
+        margin: 72px 16px 0;
+        color: var(--g3);
+        font-size: 14px;
+        text-align: center;
+      }
       .card {
         background: var(--g7);
         border-radius: 12px;
@@ -451,6 +457,7 @@
       </div>
       <div class="chips" id="chips"></div>
       <div class="grid" id="grid"></div>
+      <p class="plaza-empty state-hide" id="empty" role="status">暂无直播</p>
     </main>
     <section
       class="notification-mask state-hide"
@@ -498,7 +505,8 @@
     <script>
       const d = window.LUMA_MOCK,
         grid = document.querySelector("#grid"),
-        chips = document.querySelector("#chips");
+        chips = document.querySelector("#chips"),
+        empty = document.querySelector("#empty");
       if (new URLSearchParams(location.search).get("guest") === "1") {
         Luma.setGuestMode(true);
       }
@@ -572,15 +580,21 @@
             `<div class="person tap" onclick="Luma.requireLogin() && Luma.toast('进入 ${x} 的直播间')"><i class="avatar">${x[0]}</i>${x}</div>`,
         )
         .join("");
-      function render(kind = "hot") {
-        const arr = kind === "new" ? d.newcomerHosts : d.hosts;
+      function render(kind = "hot", hosts = d.hosts) {
+        const visibleHosts = hosts.filter((h) =>
+          h.live && h.accountStatus === "normal" && !h.blocked &&
+          (!h.locked || h.plazaVisible !== false),
+        );
+        const arr = kind === "new"
+          ? visibleHosts.sort((a, b) =>
+              Date.parse(b.firstHostApprovedAt) - Date.parse(a.firstHostApprovedAt) ||
+              Number(a.id) - Number(b.id),
+            ).slice(0, 30)
+          : visibleHosts;
         grid.className = "grid " + (kind === "new" ? "new" : "");
+        empty.classList.toggle("state-hide", arr.length > 0);
         grid.innerHTML = arr
-          .map((x) => {
-            let h =
-              typeof x === "string"
-                ? { name: x, title: "新人主播", meta: "新人" }
-                : x;
+          .map((h) => {
             let badge = h.ticket
               ? `<i class="room-badge ticket"><b>◆</b>${h.ticket}</i>`
               : h.locked
@@ -616,7 +630,7 @@
                   : ""}
               </div>
               <div class="meta">
-                <b>${h.name}${h.title ? " · " + h.title : ""}</b>${kind ===
+                <b>${h.name}${kind === "new" ? " · 新人主播" : h.title ? " · " + h.title : ""}</b>${kind ===
                 "hot"
                   ? `<span>${h.meta}</span>`
                   : ""}
@@ -650,6 +664,10 @@
         新人: () => {
           document.querySelector("[data-tab=new]").click();
         },
+        新人空态: () => {
+          document.querySelector("[data-tab=new]").click();
+          render("new", []);
+        },
         首次登录通知说明: openNotificationIntro,
         系统通知授权弹窗: openSystemPermission,
       });
@@ -677,8 +695,8 @@
         };
         thirdRoom.replaceWith(operationBanner);
       }
-      render = function (kind) {
-        plazaRender(kind);
+      render = function (kind, hosts) {
+        plazaRender(kind, hosts);
         placeOperationBanner(kind);
       };
       placeOperationBanner("hot");

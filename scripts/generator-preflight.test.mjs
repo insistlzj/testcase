@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {runGeneratorPreflight, assertGeneratorPreflightCurrent} from './generator-preflight.mjs';
+import {runGeneratorPreflight, assertGeneratorPreflightCurrent, generatorPreflightTests} from './generator-preflight.mjs';
 
-const names = ['generator-quality.test.mjs', 'precondition-quality.test.mjs', 'validate-testcase-json.test.mjs',
-  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'source-granularity.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs'];
+const names = generatorPreflightTests;
 async function fixture() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'generator-preflight-'));
   await fs.mkdir(path.join(root, 'scripts'));
@@ -22,7 +21,7 @@ test('公共反例先通过才放行，绑定传递依赖，版本变化不复�
   const root = await fixture();
   try {
     const first = await runGeneratorPreflight(root);
-    assert.equal(first.状态, '通过'); assert.equal(first.测试数, 8);
+    assert.equal(first.状态, '通过'); assert.equal(first.测试数, names.length);
     assert(first.输入版本.some(v => v.路径 === 'scripts/fixture-guard.mjs'));
     const originalHash = first.内容SHA256;
     await assertGeneratorPreflightCurrent(root, first);

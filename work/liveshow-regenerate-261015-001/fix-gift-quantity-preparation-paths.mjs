@@ -1,7 +1,0 @@
-import fs from 'node:fs/promises';
-import {refineContracts} from './refine-source-contracts.mjs';
-import {fingerprint} from '../../scripts/requirement-traceability.mjs';
-const base='work/liveshow-regenerate-261015-001',script=base+'/fix-gift-quantity-preparation-paths.mjs',src=base+'/user/test-data/gift-quantities',dst=base+'/admin/test-data/gift-quantities';await fs.mkdir(dst,{recursive:true});
-for(const n of ['README.md','execution-record-template.json']){const raw=await fs.readFile(src+'/'+n);try{const old=await fs.readFile(dst+'/'+n);if(fingerprint(old)!==fingerprint(raw))throw Error('不覆盖已存在的不同准备文件');}catch(e){if(e.code!=='ENOENT')throw e;await fs.writeFile(dst+'/'+n,raw);} }
-console.log(await refineContracts('admin',p=>{const before=JSON.stringify(p.用例契约.备注);p.用例契约.备注=p.用例契约.备注.map(s=>s.replace(src,dst));if(before!==JSON.stringify(p.用例契约.备注))return '后台用例仅引用其本端工作目录内的相同准备说明，逐场景动作和预期保持原设计；本端文件是执行准备，不定义业务规则。';}));
-const mp=base+'/admin/generation-input-manifest.json',m=JSON.parse(await fs.readFile(mp));m.输入文件=m.输入文件.filter(e=>!e.路径.startsWith(src+'/'));for(const n of ['README.md','execution-record-template.json'])if(!m.输入文件.some(e=>e.路径===dst+'/'+n))m.输入文件.push({路径:dst+'/'+n,角色:'本次派生产物',内容类型:'本轮后台数量规则正常准备说明及空执行记录',允许定义业务规则:false});if(!m.输入文件.some(e=>e.路径===script))m.输入文件.push({路径:script,角色:'执行工具',内容类型:'本轮后台准备文件任务目录隔离修正工具',允许定义业务规则:false});for(const e of m.输入文件)e['SHA-256']=fingerprint(await fs.readFile(e.路径));await fs.writeFile(mp,JSON.stringify(m,null,2)+'\n');

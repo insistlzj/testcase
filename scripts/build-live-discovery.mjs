@@ -16,7 +16,7 @@ if (await mainBasisConfig(root, 'liveshow-proto')) throw new Error('本项目已
 const task = 'work/liveshow-user-live-discovery-260910-006';
 const finalName = '用户App-直播模块-测试用例-260910-004.json';
 const taskDir = path.join(root, task);
-const tools = ['AGENTS.md', 'Cem Kaner.txt', 'scripts/build-live-discovery.mjs', 'scripts/liveshow-evidence.mjs', 'scripts/parse-prototype-html.py', 'scripts/evidence-discovery.mjs', 'scripts/scenario-design.mjs', 'scripts/evidence-dependencies.mjs', 'scripts/validate-testcase-json.mjs', 'scripts/validate-discovery.mjs', 'scripts/validate-generation-input.mjs', 'scripts/validate-testcase-delivery.mjs', 'work/liveshow-user-live-profile-260910-003/build-live-workbook.mjs'];
+const tools = ['AGENTS.md', 'Cem Kaner.md', 'scripts/build-live-discovery.mjs', 'scripts/liveshow-evidence.mjs', 'scripts/parse-prototype-html.py', 'scripts/evidence-discovery.mjs', 'scripts/scenario-design.mjs', 'scripts/evidence-dependencies.mjs', 'scripts/validate-testcase-json.mjs', 'scripts/validate-discovery.mjs', 'scripts/validate-generation-input.mjs', 'scripts/validate-testcase-delivery.mjs', 'work/liveshow-user-live-profile-260910-003/build-live-workbook.mjs'];
 const read = async name => JSON.parse(await fs.readFile(path.join(taskDir, name), 'utf8'));
 const write = async (name, value) => fs.writeFile(path.join(taskDir, name), JSON.stringify(value, null, 2) + '\n');
 const now = () => new Date().toISOString();

@@ -17,7 +17,7 @@ test('MainBasis 同步发布、版本漂移及共用入口隔离', async () => {
   const json = async (file, data) => save(file, JSON.stringify(data));
   const read = async file => JSON.parse(await fs.readFile(path.join(root, file), 'utf8'));
   try {
-    for (const file of ['AGENTS.md', 'Cem Kaner.txt', '全局证据扫描指令.md', '原型与需求清单同步指令.md', '流程追溯文件说明.md', 'scripts/mainbasis.mjs', 'scripts/requirement-traceability.mjs']) await save(file, 'workflow-v1');
+    for (const file of ['AGENTS.md', 'Cem Kaner.md', '全局证据扫描指令.md', '原型与需求清单同步指令.md', '流程追溯文件说明.md', 'scripts/mainbasis.mjs', 'scripts/requirement-traceability.mjs']) await save(file, 'workflow-v1');
     await json('project/需求来源策略.json', { 来源策略: 'prototype-primary', 生成前同步: true, 用例生成模式: '全新生成', 历史比较: false, 派生需求清单: ['context/用户.md'], MainBasis: { 生成前更新: true, 正式需求: 'MainBasis/统一需求文档.md', 风险清单: 'MainBasis/需求待确认清单.md' } });
     await save('project/context/概要.md', '账号启用后可登录');
     await save('project/context/用户.md', '账号启用后可登录；重试时限待确认');

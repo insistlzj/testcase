@@ -126,6 +126,7 @@
       const badge = (count) => count ? `<span class="dot">${count}</span>` : "";
       const clock = (time) => time.slice(-5);
       let friendState = sessionStorage.getItem("luma-demo-friend-state") || "never";
+      let deletedPeer = new URLSearchParams(location.search).get("deletedPeer") || "";
       function render() {
         const system = [...LUMA_MOCK.systemNotifications].sort((a, b) => b.time.localeCompare(a.time));
         const interactions = [...LUMA_MOCK.interactionNotifications.recipient].sort((a, b) => b.time.localeCompare(a.time));
@@ -152,14 +153,14 @@
         const otherRows = categories.slice(1).map((item, index) => ({ node: chat.children[index + 1], time: item.items[0].time, key: item.key }));
         const direct = LUMA_MOCK.directConversations;
         for (const item of direct) {
-          if (item.key === "sari" && friendState === "deletedByMe") continue;
+          if (item.key === "sari" && friendState === "deletedByMe" && deletedPeer !== item.key) continue;
           const summary = item.key === "sari" && friendState === "pending" ? "好友申请处理中，暂不能发送消息"
             : item.key === "sari" && friendState === "deletedByOther" ? "好友关系已解除，暂不能发送消息"
             : item.key === "sari" && friendState.startsWith("reconnected") ? "你们已重新成为好友"
             : params.get(`last${item.name}`) || item.preview;
           const count = seen.has(`dm-${item.key}`) ? 0 : item.unread;
           unread += count;
-          chat.insertAdjacentHTML("beforeend", `<a class="conv" href="${Luma.messageHref(`direct-message.html?peer=${item.key}&from=message-center`, `dm-${item.key}`)}"><i class="avatar">${item.avatar}</i><div class="body"><b>${item.name}${item.label ? ` <span class="tag line">${item.label}</span>` : ""}</b><p></p></div><time class="time">${clock(params.get(`lastTime${item.name}`) || item.time)}${badge(count)}</time></a>`);
+          chat.insertAdjacentHTML("beforeend", `<a class="conv" href="${Luma.messageHref(`direct-message.html?peer=${item.key}&from=message-center${deletedPeer === item.key ? "&peerDeleted=1" : ""}`, `dm-${item.key}`)}"><i class="avatar">${item.avatar}</i><div class="body"><b>${item.name}${item.label ? ` <span class="tag line">${item.label}</span>` : ""}</b><p></p></div><time class="time">${clock(params.get(`lastTime${item.name}`) || item.time)}${badge(count)}</time></a>`);
           chat.lastElementChild.querySelector("p").textContent = summary;
           otherRows.push({ node: chat.lastElementChild, time: params.get(`lastTime${item.name}`) || item.time, key: `dm-${item.key}` });
         }
@@ -200,6 +201,10 @@
         .querySelectorAll("[data-pane]")
         .forEach((x) => (x.onclick = () => pane(x.dataset.pane)));
       Luma.registerStates({
+        对方账号: {
+          正常: () => { deletedPeer = ""; render(); },
+          已注销: () => { deletedPeer = "sari"; pane("chat"); render(); },
+        },
         消息: {
           正常: () => { pane("chat"); setFriendState("never"); },
           粉丝团: () => pane("fans"),

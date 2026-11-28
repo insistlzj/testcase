@@ -14,6 +14,11 @@ export function priorityIssues(design) {
   if (!assessment || typeof assessment !== 'object') return [...issues, '缺少逐条优先级评估'];
   for (const field of ['失败影响','发生条件','影响范围','恢复方式'])
     if (!concrete(assessment[field])) issues.push(`优先级评估缺少具体${field}`);
+  for (const field of ['验证结果','影响对应说明'])
+    if (!concrete(assessment[field])) issues.push(`优先级评估缺少${field}，须说明本条实际断言如何支持失败影响`);
+  const results = design.用例契约?.预期结果;
+  if (results && (results.length !== 1 || assessment.验证结果 !== results[0]))
+    issues.push('优先级评估的验证结果与本条唯一预期不一致；提示或展示不能代替实际授权、资产或关系断言');
   if (levels[design.优先级] !== assessment.风险类型) issues.push('优先级与明确评估的风险类型不一致；异常或查询不得机械定级');
   if (typeof assessment.冒烟 !== 'boolean' || assessment.冒烟 !== (design.优先级 === 'P0')) issues.push('P0须明确属于最小冒烟集，其他等级不得冒充冒烟');
   return issues;

@@ -13,6 +13,7 @@
     />
     <script src="../../../assets/common.js?v=20260818-id-date-time-v1"></script>
     <script src="../../../assets/mock.js?v=20260818-person-id-v1"></script>
+    <script src="../../../assets/guild-data-model.js"></script>
   </head>
   <body>
     <main class="guild-sub-screen">
@@ -64,42 +65,10 @@
     </main>
     <div class="guild-homebar"><i></i></div>
     <script>
-      const currentHosts = LUMA_MOCK.guildPortal.guildHosts;
-      const formerHosts = LUMA_MOCK.guildPortal.formerGuildHosts;
-      const approvedDepartures = LUMA_MOCK.guildPortal.leaveApplications
-        .filter((item) => item.status === "approved")
-        .map((item) => ({
-          ...item,
-          departedAt: item.handledAt,
-        }));
-      let removedHostIds = new Set();
-      try {
-        removedHostIds = new Set(
-          JSON.parse(
-            sessionStorage.getItem("luma-guild-removed-hosts-v1") || "[]",
-          ),
-        );
-      } catch (error) {}
+      const hosts = LUMA_GUILD_DATA.hosts;
       let activeStatus = "active";
-      function departedIds() {
-        return new Set([
-          ...approvedDepartures.map((item) => item.id),
-          ...formerHosts.map((item) => item.id),
-          ...removedHostIds,
-        ]);
-      }
       function statusHosts() {
-        const ids = departedIds();
-        if (activeStatus === "active")
-          return currentHosts.filter((item) => !ids.has(item.id));
-        const departed = new Map(
-          formerHosts.map((item) => [item.id, item]),
-        );
-        approvedDepartures.forEach((item) => departed.set(item.id, item));
-        currentHosts
-          .filter((item) => ids.has(item.id))
-          .forEach((item) => departed.set(item.id, item));
-        return [...departed.values()];
+        return hosts.filter(item => item.departed === (activeStatus === "departed"));
       }
       function filteredHosts() {
         const query = memberSearch.value.trim().toLowerCase();
@@ -114,11 +83,8 @@
       }
       function renderList() {
         const items = filteredHosts();
-        const ids = departedIds();
-        activeCount.textContent = String(
-          currentHosts.filter((item) => !ids.has(item.id)).length,
-        );
-        departedCount.textContent = String(statusHostsForCount(ids).size);
+        activeCount.textContent = String(hosts.filter(item => !item.departed).length);
+        departedCount.textContent = String(hosts.filter(item => item.departed).length);
         memberList.innerHTML = items.length
           ? items
               .map((item) => {
@@ -143,13 +109,6 @@
               })
               .join("")
           : `<div class="guild-page-empty"><b>${memberSearch.value.trim() ? "未找到主播" : activeStatus === "active" ? "暂无在会主播" : "暂无已退会主播"}</b>${memberSearch.value.trim() ? "<span>请调整搜索词</span>" : ""}</div>`;
-      }
-      function statusHostsForCount(ids) {
-        return new Set([
-          ...formerHosts.map((item) => item.id),
-          ...approvedDepartures.map((item) => item.id),
-          ...currentHosts.filter((item) => ids.has(item.id)).map((item) => item.id),
-        ]);
       }
       memberSearch.oninput = renderList;
       document

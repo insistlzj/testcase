@@ -48,7 +48,7 @@ test('目录按端和原型分组提取，详情保留、同页视图不冒充�
 test('模块归属绑定本端观察页面；公共规则可归属实际页面，编号按模块连续',()=>{
   const directory=extractPrototypeDirectory(index,source), scope={端名:'用户App',模块名称:'全部模块'};
   const rule=(moduleName,page,n)=>{
-    const value={稳定规则标识:`R${n}`,功能模块:moduleName,功能结构:'提交',可生成正式用例:true,模块归属说明:'通过当前页面观察业务结果',必要条件:['已准备有效账号'],目标状态或可观察结果:'申请进入待审核',证据引用:[],用例设计:{观察页面路径:page,场景:'提交申请',验证子项:'申请状态',用例类型:'功能需求',优先级:'P1',优先级依据:'申请进入审核是后续处理的必要入口',优先级评估:{风险类型:'重大业务风险',冒烟:false,失败影响:'申请未进入待审核使后续资格审核流程阻断',发生条件:'有效申请人在申请页面提交申请',影响范围:'当前申请状态及后续审核处理入口',恢复方式:'需核对并纠正申请记录后再处理审核'},步骤:[{操作:'点击提交'}]}};
+    const value={稳定规则标识:`R${n}`,功能模块:moduleName,功能结构:'提交',可生成正式用例:true,模块归属说明:'通过当前页面观察业务结果',必要条件:['已准备有效账号'],目标状态或可观察结果:'申请进入待审核',证据引用:[],用例设计:{观察页面路径:page,场景:'提交申请',验证子项:'申请状态',用例类型:'功能需求',优先级:'P1',优先级依据:'申请进入审核是后续处理的必要入口',优先级评估:{验证结果:'申请进入待审核',影响对应说明:'直接核对申请进入审核状态，未进入会阻断该申请后续处理',风险类型:'重大业务风险',冒烟:false,失败影响:'申请未进入待审核使后续资格审核流程阻断',发生条件:'有效申请人在申请页面提交申请',影响范围:'当前申请状态及后续审核处理入口',恢复方式:'需核对并纠正申请记录后再处理审核'},步骤:[{操作:'点击提交'}]}};
     value.设计复核={状态:'通过',设计SHA256:ruleDesignHash(value)}; return value;
   };
   const rules=[rule('系统入口','project/prototype/pages/user/login.html',1),rule('钱包与账单','project/prototype/pages/user/wallet.html',2),rule('系统入口','project/prototype/pages/user/login.html',3)];
@@ -72,7 +72,7 @@ test('首次自动建目录、不变不重写；context 回读后传入 MainBasi
   const read=async file=>JSON.parse(await fs.readFile(path.join(root,file),'utf8'));
   const policy={来源策略:'prototype-primary',原型目录:'prototype',生成前同步:true,用例生成模式:'全新生成',历史比较:false,派生需求清单:['context/需求.md','context/目录.md'],原型目录结构:{入口:'prototype/index.html',输出:'context/目录.md'},MainBasis:{生成前更新:true,正式需求:'MainBasis/需求.md',风险清单:'MainBasis/风险.md'}};
   try {
-    for(const file of ['AGENTS.md','Cem Kaner.txt','全局证据扫描指令.md','原型与需求清单同步指令.md','流程追溯文件说明.md','scripts/mainbasis.mjs','scripts/requirement-traceability.mjs','scripts/prototype-directory.mjs']) await save(file,'synthetic-workflow');
+    for(const file of ['AGENTS.md','Cem Kaner.md','全局证据扫描指令.md','原型与需求清单同步指令.md','流程追溯文件说明.md','scripts/mainbasis.mjs','scripts/requirement-traceability.mjs','scripts/prototype-directory.mjs']) await save(file,'synthetic-workflow');
     await save('project/需求来源策略.json',policy); await save(source,index);
     const directory=extractPrototypeDirectory(index,source);
     for(const row of directory.页面) await save(row.页面路径,'<p>合成页面</p>');

@@ -291,7 +291,7 @@
 
       function renderHostPicker() {
         if (isSingleHost) {
-          hostSwitchLink.innerHTML = `<span><b>${host.name}</b><small>${host.id}</small></span><strong class="guild-selected-host-count">已选1人</strong><em aria-hidden="true">›</em>`;
+          hostSwitchLink.innerHTML = `<span><span class="guild-host-name-line"><b>${host.name}</b>${host.departed ? '<i class="guild-host-former-tag">已退会</i>' : ""}</span><small>${host.id}</small></span><strong class="guild-selected-host-count">已选1人</strong><em aria-hidden="true">›</em>`;
           hostSwitchLink.setAttribute(
             "aria-label",
             `选择主播，当前${host.name}，${host.id}，已选1人`,
@@ -451,7 +451,7 @@
           <img src="../../../assets/${coverAsset}" alt="${session.theme}直播封面">
           <div class="guild-host-live-record-copy">
             <div class="guild-host-live-record-title"><b>${session.theme}</b>${roomIcons[session.room] ? `<i title="${session.room}" aria-label="${session.room}">${roomIcons[session.room]}</i>` : ""}</div>
-            ${!isSingleHost ? `<span class="guild-host-record-owner">${session.host.name} · ${session.host.id}</span>` : ""}
+            ${!isSingleHost ? `<span class="guild-host-record-owner guild-host-name-line">${session.host.name}${session.host.departed ? '<i class="guild-host-former-tag">已退会</i>' : ""} · ${session.host.id}</span>` : ""}
             <span class="guild-host-record-meta" aria-label="开始时间 ${startedAt}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>${startedAt}</span>
             <span class="guild-host-record-meta" aria-label="时长 ${dataModel.formatDuration(session.duration)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6M16 5l2-2"></path></svg>${dataModel.formatDuration(session.duration)}</span>
           </div>

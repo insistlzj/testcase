@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Luma Live · 产品原型</title>
-  <script src="assets/annotation-review-changes.js?v=20260922-wallet-v2"></script>
+  <script src="assets/annotation-review-changes.js?v=20261110-balance-time-sort-v1"></script>
   <script src="assets/annotations.js?v=20260909-p014-application-notes-v2"></script>
-  <script src="annotations/user.js?v=20261013-main-rules"></script>
+  <script src="annotations/user.js?v=20261110-balance-time-sort-v1"></script>
   <script>window.USER_PROTO_ANNOTATIONS = window.PROTO_ANNOTATIONS;</script>
-  <script src="annotations/guild.js?v=20261013-main-rules"></script>
+  <script src="annotations/guild.js?v=20261106-account-deletion-v1"></script>
   <script>window.GUILD_PROTO_ANNOTATIONS = window.PROTO_ANNOTATIONS;</script>
-  <script src="annotations/admin.js?v=20261013-main-rules"></script>
+  <script src="annotations/admin.js?v=20261109-customer-service-v1"></script>
   <style>
     :root{--g1:#333333;--g2:#555555;--g3:#7F7F7F;--g4:#AAAAAA;--g5:#D7D7D7;--g6:#F2F2F2;--g7:#FFFFFF;--success:#2E8B57;--success-soft:#DFF7E6;--success-ink:#166534;--danger:#B42318}
     *{box-sizing:border-box}
@@ -171,6 +171,9 @@
       { file: 'auth-email-login.html', title: '邮箱登录', type: 'mobile' },
       { file: 'profile-edit.html', title: '资料编辑', type: 'mobile' },
       { file: 'settings.html', title: '设置', type: 'mobile' },
+      { file: 'account-phone.html', title: '手机号', type: 'mobile' },
+      { file: 'account-email.html', title: '邮箱', type: 'mobile' },
+      { file: 'account-security-verify.html', title: '安全验证', type: 'mobile' },
       { file: 'account-password-set.html', title: '设置密码', type: 'mobile' },
       { file: 'account-password-change.html', title: '修改密码', type: 'mobile' },
       { file: 'account-password-reset.html', title: '忘记密码', type: 'mobile' }
@@ -193,6 +196,7 @@
       { file: 'guild-operation-accounts.html', title: '运营账号', type: 'mobile' },
       { file: 'guild-operation-account-compose.html', title: '创建运营账号', type: 'mobile' },
       { file: 'guild-operation-account-detail.html', title: '运营账号主页', type: 'mobile' },
+      { file: 'guild-operation-account-password.html', title: '重置运营账号密码', type: 'mobile' },
       { file: 'guild-operation-gift-records.html', title: '送礼记录', type: 'mobile' },
       { file: 'guild-operation-account-select.html', title: '选择运营账号（多选）', type: 'mobile' },
       { file: 'guild-profile.html', title: '公会资料', type: 'mobile' },
@@ -211,7 +215,7 @@
     const guildPageGroups = [
       { title: '登录与首页', pageFiles: ['guild-login.html', 'guild-switch.html', 'guild-home.html', 'guild-notifications.html', 'guild-notification-detail.html'] },
       { title: '主播管理', pageFiles: ['guild-join-review.html', 'guild-join-review-detail.html', 'guild-leave-review.html', 'guild-leave-review-detail.html', 'guild-member-list.html', 'guild-host-list.html', 'guild-host-summary.html', 'guild-host-detail.html'] },
-      { title: '运营工具', pageFiles: ['guild-messages.html', 'guild-message-compose.html', 'guild-host-select.html', 'guild-message-detail.html', 'guild-operation-accounts.html', 'guild-operation-account-compose.html', 'guild-operation-account-detail.html', 'guild-operation-gift-records.html', 'guild-operation-account-select.html'] },
+      { title: '运营工具', pageFiles: ['guild-messages.html', 'guild-message-compose.html', 'guild-host-select.html', 'guild-message-detail.html', 'guild-operation-accounts.html', 'guild-operation-account-compose.html', 'guild-operation-account-detail.html', 'guild-operation-account-password.html', 'guild-operation-gift-records.html', 'guild-operation-account-select.html'] },
       { title: '公会管理', pageFiles: ['guild-profile.html', 'guild-settings.html', 'guild-password.html'] },
       { title: '数据与收益', pageFiles: ['guild-income.html', 'guild-income-day-detail.html', 'guild-host-data.html', 'guild-live-gift-detail.html', 'guild-all-violations.html', 'guild-violation-host-select.html'] }
     ];
@@ -234,6 +238,8 @@
       { file: 'admin-violation-type-detail.html', title: '违规类型编辑', type: 'desktop' },
       { file: 'admin-guild-list.html', title: '公会列表', type: 'desktop' },
       { file: 'admin-guild-detail.html', title: '公会详情', type: 'desktop' },
+      { file: 'admin-guild-accounts.html', title: '管理账号', type: 'desktop' },
+      { file: 'admin-guild-account-detail.html', title: '编辑管理账号', type: 'desktop' },
       { file: 'admin-settlement-record.html', title: '主播分成记录', type: 'desktop' },
       { file: 'admin-settlement-record-detail.html', title: '主播分成记录详情', type: 'desktop' },
       { file: 'admin-host-account-balance.html', title: '主播账户余额', type: 'desktop' },
@@ -273,6 +279,7 @@
       { file: 'admin-ticket-price-level-detail.html', title: '门票价格档位编辑', type: 'desktop' },
       { file: 'admin-sensitive-words.html', title: '敏感词库', type: 'desktop' },
       { file: 'admin-sensitive-words-detail.html', title: '敏感词编辑', type: 'desktop' },
+      { file: 'admin-customer-service.html', title: '客服配置', type: 'desktop' },
       { file: 'admin-report-center.html', title: '报表中心', type: 'desktop' },
       { file: 'admin-data-overview.html', title: '数据概览', type: 'desktop' },
       { file: 'admin-daily-statistics.html', title: '每日统计', type: 'desktop' },
@@ -305,17 +312,17 @@
       { title: '用户管理', pageFiles: ['admin-user-list.html'], allFiles: ['admin-user-list.html', 'admin-user-detail.html'] },
       { title: '主播管理', pageFiles: ['admin-host-review.html', 'admin-host-list.html', 'admin-live-management.html', 'admin-content-audit.html'], allFiles: ['admin-host-review.html', 'admin-host-review-detail.html', 'admin-host-list.html', 'admin-host-detail.html', 'admin-live-management.html', 'admin-live-detail.html', 'admin-content-audit.html', 'admin-content-audit-detail.html'] },
       { title: '举报处理', pageFiles: ['admin-account-violation.html', 'admin-report-handling.html', 'admin-violation-types.html'], allFiles: ['admin-account-violation.html', 'admin-report-handling.html', 'admin-report-detail.html', 'admin-violation-types.html', 'admin-violation-type-detail.html'] },
-      { title: '公会管理', pageFiles: ['admin-guild-list.html'], allFiles: ['admin-guild-list.html', 'admin-guild-detail.html'] },
+      { title: '公会管理', pageFiles: ['admin-guild-list.html', 'admin-guild-accounts.html'], allFiles: ['admin-guild-list.html', 'admin-guild-detail.html', 'admin-guild-accounts.html', 'admin-guild-account-detail.html'] },
       { title: '礼物道具', pageFiles: ['admin-gift-list.html', 'admin-custom-gift.html', 'admin-lucky-gift-config.html', 'admin-prop-list.html', 'admin-gift-send-count-rules.html'], allFiles: ['admin-gift-list.html', 'admin-gift-detail.html', 'admin-custom-gift.html', 'admin-lucky-gift-config.html', 'admin-lucky-gift-detail.html', 'admin-prop-list.html', 'admin-prop-detail.html', 'admin-gift-send-count-rules.html', 'admin-gift-send-count-rule-detail.html'] },
-      { title: '运营配置', pageFiles: ['admin-placement-config.html', 'admin-push-management.html', 'admin-recharge-package.html', 'admin-task-config.html', 'admin-guild-recommendation.html', 'admin-live-type.html', 'admin-feature-switch.html', 'admin-sensitive-words.html', 'admin-level-config.html'], allFiles: ['admin-placement-config.html', 'admin-placement-detail.html', 'admin-push-management.html', 'admin-push-detail.html', 'admin-recharge-package.html', 'admin-recharge-package-detail.html', 'admin-task-config.html', 'admin-task-detail.html', 'admin-guild-recommendation.html', 'admin-guild-recommendation-detail.html', 'admin-live-type.html', 'admin-feature-switch.html', 'admin-ticket-price-level.html', 'admin-ticket-price-level-detail.html', 'admin-sensitive-words.html', 'admin-sensitive-words-detail.html', 'admin-level-config.html'] },
+      { title: '运营配置', pageFiles: ['admin-placement-config.html', 'admin-push-management.html', 'admin-recharge-package.html', 'admin-task-config.html', 'admin-guild-recommendation.html', 'admin-live-type.html', 'admin-feature-switch.html', 'admin-sensitive-words.html', 'admin-level-config.html', 'admin-customer-service.html'], allFiles: ['admin-placement-config.html', 'admin-placement-detail.html', 'admin-push-management.html', 'admin-push-detail.html', 'admin-recharge-package.html', 'admin-recharge-package-detail.html', 'admin-task-config.html', 'admin-task-detail.html', 'admin-guild-recommendation.html', 'admin-guild-recommendation-detail.html', 'admin-live-type.html', 'admin-feature-switch.html', 'admin-ticket-price-level.html', 'admin-ticket-price-level-detail.html', 'admin-sensitive-words.html', 'admin-sensitive-words-detail.html', 'admin-level-config.html', 'admin-customer-service.html'] },
       { title: '订单管理', pageFiles: ['admin-recharge-order.html', 'admin-consumption-order.html', 'admin-refund-order.html'], allFiles: ['admin-recharge-order.html', 'admin-recharge-order-detail.html', 'admin-consumption-order.html', 'admin-consumption-order-detail.html', 'admin-refund-order.html'] },
       { title: '财务分成', pageFiles: ['admin-settlement-record.html', 'admin-host-account-balance.html', 'admin-guild-settlement-record.html', 'admin-guild-account-balance.html'], allFiles: ['admin-settlement-record.html', 'admin-settlement-record-detail.html', 'admin-host-account-balance.html', 'admin-host-balance-change-record.html', 'admin-guild-settlement-record.html', 'admin-guild-settlement-record-detail.html', 'admin-guild-account-balance.html', 'admin-guild-balance-change-record.html'] },
       { title: '数据分析', pageFiles: ['admin-report-center.html', 'admin-data-overview.html', 'admin-daily-statistics.html', 'admin-user-active-statistics.html', 'admin-host-statistics.html', 'admin-live-statistics.html', 'admin-host-live-record-report.html', 'admin-recharge-statistics.html', 'admin-user-activity-statistics.html', 'admin-monthly-income-expense.html', 'admin-monthly-host-share.html', 'admin-monthly-host-earnings.html', 'admin-monthly-viewer-consumption.html', 'admin-monthly-gift-sales.html', 'admin-consumption-order-detail-report.html', 'admin-refund-order-detail-report.html', 'admin-recharge-order-detail-report.html'], allFiles: ['admin-report-center.html', 'admin-data-overview.html', 'admin-daily-statistics.html', 'admin-user-active-statistics.html', 'admin-host-statistics.html', 'admin-live-statistics.html', 'admin-host-live-record-report.html', 'admin-recharge-statistics.html', 'admin-user-activity-statistics.html', 'admin-monthly-income-expense.html', 'admin-monthly-host-share.html', 'admin-monthly-host-earnings.html', 'admin-monthly-viewer-consumption.html', 'admin-monthly-gift-sales.html', 'admin-consumption-order-detail-report.html', 'admin-refund-order-detail-report.html', 'admin-recharge-order-detail-report.html'] },
       { title: '运营账号', pageFiles: ['admin-operation-accounts.html', 'admin-operation-issue-records.html', 'admin-operation-gift-records.html', 'admin-operation-guild-controls.html'], allFiles: ['admin-operation-accounts.html', 'admin-operation-account-detail.html', 'admin-operation-issue-records.html', 'admin-operation-gift-records.html', 'admin-operation-guild-controls.html'] },
       { title: '系统配置', pageFiles: ['admin-system-account.html', 'admin-system-role.html'], allFiles: ['admin-system-account.html', 'admin-system-account-detail.html', 'admin-system-role.html', 'admin-system-role-detail.html'] }
     ];
-    const adminNumberingOrder = adminPageGroups.flatMap((group) => group.pageFiles).filter((file) => file !== 'admin-level-config.html');
-    adminNumberingOrder.push('admin-level-config.html');
+    const adminNumberingOrder = adminPageGroups.flatMap((group) => group.pageFiles).filter((file) => !['admin-level-config.html', 'admin-customer-service.html'].includes(file));
+    adminNumberingOrder.push('admin-level-config.html', 'admin-customer-service.html');
     adminNumberingOrder.forEach((file, index) => {
       const page = adminPages.find((item) => item.file === file);
       if (page) page.title = `${page.title}-${String(index + 1).padStart(2, '0')}`;
@@ -333,6 +340,7 @@
       ,'guild-message-detail.html': 'guild-messages.html'
       ,'guild-operation-account-compose.html': 'guild-operation-accounts.html'
       ,'guild-operation-account-detail.html': 'guild-operation-accounts.html'
+      ,'guild-operation-account-password.html': 'guild-operation-account-detail.html'
       ,'guild-operation-account-select.html': 'guild-operation-gift-records.html'
       ,'guild-password.html': 'guild-settings.html'
       ,'guild-switch.html': 'guild-home.html'
@@ -349,6 +357,7 @@
       'admin-report-detail.html': 'admin-report-handling.html',
       'admin-violation-type-detail.html': 'admin-violation-types.html',
       'admin-guild-detail.html': 'admin-guild-list.html',
+      'admin-guild-account-detail.html': 'admin-guild-accounts.html',
       'admin-ticket-price-level.html': 'admin-feature-switch.html',
       'admin-ticket-price-level-detail.html': 'admin-feature-switch.html',
       'admin-settlement-record-detail.html': 'admin-settlement-record.html',
@@ -377,7 +386,7 @@
       'user-home.html', 'host-home.html', 'host-gift-gallery.html', 'friend-list.html', 'interaction-notifications.html', 'blacklist-management.html', 'guild-management.html', 'guild-application-form.html',
       'guild-application-records.html', 'guild-detail.html', 'guild-leave-application.html', 'system-notifications.html', 'live-notifications.html', 'live-session-detail.html'
     ];
-    const userPageOrder = ['auth-login-register.html', 'auth-profile-completion.html', 'auth-phone-login.html', 'auth-country-select.html', 'auth-email-login.html', ...baseUserPageOrder.slice(0, 12), 'profile-edit.html', 'settings.html', 'account-password-set.html', 'account-password-change.html', 'account-password-reset.html', ...baseUserPageOrder.slice(12)].flatMap((file) => file === 'welfare-center.html' ? [file, 'all-tasks.html'] : file === 'friend-list.html' ? [file, 'follower-list.html'] : [file]);
+    const userPageOrder = ['auth-login-register.html', 'auth-profile-completion.html', 'auth-phone-login.html', 'auth-country-select.html', 'auth-email-login.html', ...baseUserPageOrder.slice(0, 12), 'profile-edit.html', 'settings.html', 'account-phone.html', 'account-email.html', 'account-security-verify.html', 'account-password-set.html', 'account-password-change.html', 'account-password-reset.html', ...baseUserPageOrder.slice(12)].flatMap((file) => file === 'welfare-center.html' ? [file, 'all-tasks.html'] : file === 'friend-list.html' ? [file, 'follower-list.html'] : [file]);
     const userPageCodes = {
       'auth-login-register.html': 'A001',
       'auth-phone-login.html': 'A002',
@@ -407,7 +416,10 @@
       'settings.html': 'P011-3',
       'account-password-set.html': 'P011-3-1',
       'account-password-change.html': 'P011-3-2',
-      'account-password-reset.html': 'P011-3-3'
+      'account-password-reset.html': 'P011-3-3',
+      'account-phone.html': 'P011-3-4',
+      'account-email.html': 'P011-3-5',
+      'account-security-verify.html': 'P011-3-7'
       ,'my-following.html': 'P034-1'
       ,'host-home.html': 'P035-1'
       ,'host-gift-gallery.html': 'P035-2'
@@ -469,6 +481,9 @@
   "my-decoration.html": "user/profile/my-decoration.html",
   "profile-edit.html": "user/profile/profile-edit.html",
   "settings.html": "user/profile/settings.html",
+  "account-phone.html": "user/profile/account-phone.html",
+  "account-email.html": "user/profile/account-email.html",
+  "account-security-verify.html": "user/profile/account-security-verify.html",
   "account-password-set.html": "user/profile/account-password-set.html",
   "account-password-change.html": "user/profile/account-password-change.html",
   "account-password-reset.html": "user/profile/account-password-reset.html",
@@ -516,6 +531,7 @@
   "guild-operation-accounts.html": "guild/operations/guild-operation-accounts.html",
   "guild-operation-account-compose.html": "guild/operations/guild-operation-account-compose.html",
   "guild-operation-account-detail.html": "guild/operations/guild-operation-account-detail.html",
+  "guild-operation-account-password.html": "guild/operations/guild-operation-account-password.html",
   "guild-operation-gift-records.html": "guild/operations/guild-operation-gift-records.html",
   "guild-operation-account-select.html": "guild/operations/guild-operation-account-select.html",
   "guild-profile.html": "guild/management/guild-profile.html",
@@ -542,6 +558,8 @@
   "admin-live-detail.html": "admin/host/admin-live-detail.html",
   "admin-guild-list.html": "admin/guild/admin-guild-list.html",
   "admin-guild-detail.html": "admin/guild/admin-guild-detail.html",
+  "admin-guild-accounts.html": "admin/guild/admin-guild-accounts.html",
+  "admin-guild-account-detail.html": "admin/guild/admin-guild-account-detail.html",
   "admin-gift-list.html": "admin/gifts/admin-gift-list.html",
   "admin-gift-detail.html": "admin/gifts/admin-gift-detail.html",
   "admin-custom-gift.html": "admin/gifts/admin-custom-gift.html",
@@ -575,6 +593,7 @@
   "admin-ticket-price-level-detail.html": "admin/operations/admin-ticket-price-level-detail.html",
   "admin-sensitive-words.html": "admin/operations/admin-sensitive-words.html",
   "admin-sensitive-words-detail.html": "admin/operations/admin-sensitive-words-detail.html",
+  "admin-customer-service.html": "admin/operations/admin-customer-service.html",
   "admin-recharge-order.html": "admin/orders/admin-recharge-order.html",
   "admin-recharge-order-detail.html": "admin/orders/admin-recharge-order-detail.html",
   "admin-consumption-order.html": "admin/orders/admin-consumption-order.html",
@@ -645,6 +664,7 @@
     const panelScopedStateFiles = new Set(['live-room.html', 'live-room-host.html', 'live-room-host-password.html', 'live-room-cohost-active.html']);
     const liveReviewViews = {
       'live-room.html': [
+        { id: 'state:账号注销:上榜用户注销后', title: '视图-上榜用户注销后', state: { group: '账号注销', name: '上榜用户注销后' } },
         { id: 'cohost-active', title: '视图-连麦中', selectors: ['[data-cohost-toggle]'] },
         { id: 'gift', file: 'views/live-room/gift.html', title: '视图-礼物', selectors: ['#gift'] },
         { id: 'gift:recharge', file: 'views/live-room/gift-recharge.html', title: '视图-充值', selectors: ['#gift', '[data-recharge]'] },
@@ -688,10 +708,11 @@
         }
       ],
       'live-room-host.html': [
+        { id: 'state:账号注销:上榜用户注销后', title: '视图-上榜用户注销后', state: { group: '账号注销', name: '上榜用户注销后' } },
         { id: 'contribution:rank', file: 'views/live-room-host/contribution-rank.html', title: '视图-本场贡献-贡献榜', selectors: ['.quick button:first-child', '[data-session-tab="contribution"]'] },
         { id: 'audience:viewers', file: 'views/live-room-host/audience-viewers.html', title: '视图-在线观众-观众列表', selectors: ['.watch-chip', '[data-audience-tab="viewers"]'] },
         {
-          id: 'muted-users', file: 'views/live-room-host/muted-users.html', title: '视图-禁用用户', selectors: ['#moreActions', '[data-host-setting="muted"]'],
+          id: 'muted-users', file: 'views/live-room-host/muted-users.html', title: '视图-禁言用户', selectors: ['#moreActions', '[data-host-setting="muted"]'],
           children: [
             { id: 'restore-speaking-confirm', file: 'views/live-room-host/restore-speaking-confirm.html', title: '视图-恢复发言确认', selectors: ['#moreActions', '[data-host-setting="muted"]', '[data-restore-user]'] }
           ]
@@ -709,22 +730,27 @@
           title: '视图-连麦主播',
           selectors: ['[data-host-pk]'],
           children: [
+            { id: 'cohost-hosts:search-history', file: 'views/live-room-host/cohost-hosts-search-history.html', title: '视图-连麦主播-搜索历史', state: { group: '连麦主播', name: '搜索历史' } },
             { id: 'cohost-hosts:search-result', file: 'views/live-room-host/cohost-hosts-search-result.html', title: '视图-连麦主播-搜索结果', state: { group: '连麦主播', name: '搜索结果' } }
           ]
         },
         { id: 'cohost-invite-notice', file: 'views/live-room-host/cohost-invite-notice.html', title: '视图-收到连麦邀请', state: { group: '连麦邀请提示', name: '收到连麦邀请' } },
         { id: 'moderation-warning', title: '视图-警告', state: { group: '举报处置通知', name: '警告' }, selectors: ['#moderationNotice'] },
         { id: 'moderation-force-close', title: '视图-强制关播', previewFile: 'live-end-host.html', previewQuery: '?moderation=force-close', selectors: ['#moderationNotice'] },
-        { id: 'share-recipient', file: 'views/live-room-host/share-recipient.html', title: '视图-选择分享对象', selectors: ['#moreActions', '[data-host-setting="share"]'] },
+        { id: 'share-recipient', file: 'views/live-room-host/share-recipient.html', title: '视图-转发直播间', selectors: ['#moreActions', '[data-host-setting="share"]'] },
         { id: 'more-actions', file: 'views/live-room-host/more-actions.html', title: '视图-更多功能', selectors: ['#moreActions'] },
         { id: 'end-confirm', file: 'views/live-room-host/end-confirm.html', title: '视图-结束直播确认', selectors: ['#exit'] }
       ],
       'live-room-host-password.html': [
+        { id: 'state:账号注销:上榜用户注销后', title: '视图-上榜用户注销后', state: { group: '账号注销', name: '上榜用户注销后' } },
+        { id: 'share-recipient', file: 'views/live-room-host/share-recipient.html', title: '视图-转发直播间', selectors: ['#moreActions', '[data-host-setting="share"]'] },
         { id: 'more-actions', file: 'views/live-room-host-password/more-actions.html', title: '视图-更多功能', selectors: ['#moreActions'] },
         { id: 'room-password', file: 'views/live-room-host-password/room-password.html', title: '视图-房间密码', selectors: ['#moreActions', '[data-host-setting="password"]'] },
         { id: 'access-scope', file: 'views/live-room-host-password/access-scope.html', title: '视图-访问范围', selectors: ['#moreActions', '[data-host-setting="scope"]'] }
       ],
       'live-room-cohost-active.html': [
+        { id: 'state:账号注销:上榜用户注销后', title: '视图-上榜用户注销后', state: { group: '账号注销', name: '上榜用户注销后' } },
+        { id: 'share-recipient', file: 'views/live-room-host/share-recipient.html', title: '视图-转发直播间', selectors: ['#moreActions', '[data-host-setting="share"]'] },
         { id: 'more-actions', file: 'views/live-room-cohost-active/more-actions.html', title: '视图-更多功能', selectors: ['#moreActions'] },
         { id: 'cohost-exit-confirm', file: 'views/live-room-cohost-active/cohost-exit-confirm.html', title: '视图-退出连麦确认', selectors: ['[data-host-pk]'] }
       ]
@@ -791,6 +817,10 @@
     };
     const guildReviewFiles = new Set(Object.keys(guildReviewViews));
     const staticPageViews = {
+      'admin-customer-service.html': [
+        { id: 'configured', title: '视图-已配置', state: { group: '页面状态', name: '已配置' } },
+        { id: 'unconfigured', title: '视图-未配置', state: { group: '页面状态', name: '未配置' } }
+      ],
       'group-manage-owner.html': [
         { id: 'edit-notice', title: '视图-编辑公告', state: { group: '页面状态', name: '编辑公告' } }
       ],
@@ -803,14 +833,15 @@
         { id: 'insufficient', file: 'views/my-decoration/insufficient.html', title: '视图-金币不足', selectors: ['[data-decoration-tab="store"]', '[data-product-id="shop-frame-galaxy"]', '[data-buy-decoration]'] }
       ],
       'guild-detail.html': [
-        { id: 'state:页面状态:入会申请中', title: '视图-入会申请中', state: { group: '页面状态', name: '入会申请中' } },
-        { id: 'state:页面状态:已加入', title: '视图-已加入', state: { group: '页面状态', name: '已加入' } },
-        { id: 'state:页面状态:入会已驳回', title: '视图-入会已驳回', state: { group: '页面状态', name: '入会已驳回' } },
+        { id: 'state:页面状态:入会审核中', title: '视图-入会审核中', state: { group: '页面状态', name: '入会审核中' } },
+        { id: 'state:页面状态:已入会', title: '视图-已入会', state: { group: '页面状态', name: '已入会' } },
+        { id: 'state:页面状态:入会被驳回', title: '视图-入会被驳回', state: { group: '页面状态', name: '入会被驳回' } },
         { id: 'state:页面状态:入会已失效', title: '视图-入会已失效', state: { group: '页面状态', name: '入会已失效' } },
-        { id: 'state:页面状态:退会申请中', title: '视图-退会申请中', state: { group: '页面状态', name: '退会申请中' } },
-        { id: 'state:页面状态:退会已驳回', title: '视图-退会已驳回', state: { group: '页面状态', name: '退会已驳回' } },
+        { id: 'state:页面状态:退会审核中', title: '视图-退会审核中', state: { group: '页面状态', name: '退会审核中' } },
+        { id: 'state:页面状态:退会被驳回', title: '视图-退会被驳回', state: { group: '页面状态', name: '退会被驳回' } },
         { id: 'state:页面状态:退会已失效', title: '视图-退会已失效', state: { group: '页面状态', name: '退会已失效' } },
-        { id: 'state:页面状态:已退出', title: '视图-已退出', state: { group: '页面状态', name: '已退出' } }
+        { id: 'state:页面状态:已退会', title: '视图-已退会', state: { group: '页面状态', name: '已退会' } },
+        { id: 'state:页面状态:直接被公会移除', title: '视图-直接被公会移除', state: { group: '页面状态', name: '直接被公会移除' } }
       ],
       'fan-group-chat.html': [
         { id: 'state:发言状态:正常', title: '视图-正常', state: { group: '发言状态', name: '正常' } },
@@ -819,6 +850,7 @@
         { id: 'state:直播房间:直播中', title: '视图-直播房间-直播中', state: { group: '直播房间', name: '直播中' } }
       ],
       'direct-message.html': [
+        { id: 'state:对方账号:已注销', title: '视图-对方账号已注销', state: { group: '对方账号', name: '已注销' } },
         { id: 'state:关系状态:从未成为好友', title: '视图-从未成为好友', state: { group: '关系状态', name: '从未成为好友' } },
         { id: 'state:关系状态:好友', title: '视图-好友', state: { group: '关系状态', name: '好友' } },
         { id: 'state:关系状态:好友申请中', title: '视图-好友申请中', state: { group: '关系状态', name: '好友申请中' } },
@@ -846,6 +878,7 @@
         { id: 'deletion-cooling', file: 'views/auth-login-register/deletion-cooling.html', title: '视图-注销冷静期', state: { group: '登录结果', name: '注销冷静期' } }
       ],
       'live-plaza.html': [
+        { id: 'state:页面状态:新人空态', title: '视图-新人空态', state: { group: '页面状态', name: '新人空态' } },
         { id: 'notification-intro', file: 'views/live-plaza/notification-intro.html', title: '视图-首次登录通知说明', state: { group: '页面状态', name: '首次登录通知说明' } },
         { id: 'notification-permission', file: 'views/live-plaza/notification-permission.html', title: '视图-系统通知授权弹窗', state: { group: '页面状态', name: '系统通知授权弹窗' } }
       ],
@@ -862,7 +895,11 @@
         { id: 'state:页面状态:邀请好友选项', file: 'views/invite-friends/share-options.html', title: '视图-邀请好友-选项', state: { group: '页面状态', name: '邀请好友选项' } },
         { id: 'state:页面状态:邀请海报', file: 'views/invite-friends/poster-preview.html', title: '视图-邀请海报', state: { group: '页面状态', name: '邀请海报' } }
       ],
+      'host-ranking.html': [{ id: 'state:账号注销:主播注销后', title: '视图-主播注销后', state: { group: '账号注销', name: '主播注销后' } }],
+      'contribution-ranking.html': [{ id: 'state:账号注销:用户注销后', title: '视图-用户注销后', state: { group: '账号注销', name: '用户注销后' } }],
+      'fan-contribution-ranking.html': [{ id: 'state:账号注销:成员注销后', title: '视图-成员注销后', state: { group: '账号注销', name: '成员注销后' } }],
       'message-center.html': [
+        { id: 'state:对方账号:已注销', title: '视图-对方账号已注销', state: { group: '对方账号', name: '已注销' } },
         { id: 'state:消息:粉丝团', file: 'views/message-center/fan-group.html', title: '视图-粉丝团群聊', state: { group: '消息', name: '粉丝团' } },
         { id: 'state:消息:好友申请中', title: '视图-好友申请中', state: { group: '消息', name: '好友申请中' } },
         { id: 'state:消息:已删除好友', title: '视图-已删除好友', state: { group: '消息', name: '已删除好友' } },
@@ -900,7 +937,28 @@
         { id: 'notification-default', file: 'views/settings/notification-default.html', title: '视图-系统通知-从未申请', state: { group: '页面状态', name: '系统通知-从未申请' }, selectors: ['#systemNotification'] },
         { id: 'notification-denied', file: 'views/settings/notification-denied.html', title: '视图-系统通知-已拒绝', state: { group: '页面状态', name: '系统通知-已拒绝' }, selectors: ['#systemNotification'] },
         { id: 'notification-granted', file: 'views/settings/notification-granted.html', title: '视图-系统通知-已授权', state: { group: '页面状态', name: '系统通知-已授权' } },
-        { id: 'state:密码状态:未设置', file: 'views/settings/password-not-set.html', title: '视图-未设置密码', state: { group: '密码状态', name: '未设置' } }
+        { id: 'state:密码状态:未设置', file: 'views/settings/password-not-set.html', title: '视图-未设置密码', state: { group: '密码状态', name: '未设置' } },
+        { id: 'state:账号绑定:仅TikTok', title: '视图-仅TikTok登录', state: { group: '账号绑定', name: '仅TikTok' } },
+        { id: 'state:账号绑定:仅手机号', title: '视图-仅绑定手机号', state: { group: '账号绑定', name: '仅手机号' } },
+        { id: 'state:账号绑定:仅邮箱', title: '视图-仅绑定邮箱', state: { group: '账号绑定', name: '仅邮箱' } },
+        { id: 'state:第三方视图:解绑确认', title: '视图-解绑确认', state: { group: '第三方视图', name: '解绑确认' } },
+        { id: 'state:第三方视图:最后登录方式限制', title: '视图-最后登录方式限制', state: { group: '第三方视图', name: '最后登录方式限制' } }
+      ],
+      'account-phone.html': [
+        { id: 'state:绑定状态:未绑定', title: '视图-未绑定', state: { group: '绑定状态', name: '未绑定' } },
+        { id: 'state:绑定状态:已绑定', title: '视图-已绑定', state: { group: '绑定状态', name: '已绑定' } },
+        { id: 'state:绑定状态:30天内不可更换', title: '视图-30天内不可更换', state: { group: '绑定状态', name: '30天内不可更换' } },
+        { id: 'state:绑定状态:输入新绑定', title: '视图-输入新手机号', state: { group: '绑定状态', name: '输入新绑定' } }
+      ],
+      'account-email.html': [
+        { id: 'state:绑定状态:未绑定', title: '视图-未绑定', state: { group: '绑定状态', name: '未绑定' } },
+        { id: 'state:绑定状态:已绑定', title: '视图-已绑定', state: { group: '绑定状态', name: '已绑定' } },
+        { id: 'state:绑定状态:30天内不可更换', title: '视图-30天内不可更换', state: { group: '绑定状态', name: '30天内不可更换' } },
+        { id: 'state:绑定状态:输入新绑定', title: '视图-输入新邮箱', state: { group: '绑定状态', name: '输入新绑定' } }
+      ],
+      'account-security-verify.html': [
+        { id: 'state:操作场景:更换手机号', title: '视图-验证原手机号', state: { group: '操作场景', name: '更换手机号' } },
+        { id: 'state:操作场景:更换邮箱', title: '视图-验证原邮箱', state: { group: '操作场景', name: '更换邮箱' } }
       ],
       'start-live-settings.html': [
         { id: 'category-sheet', file: 'views/start-live-settings/category.html', title: '视图-选类型', selectors: ['#categoryEntry'] },
@@ -930,7 +988,7 @@
     function pageUrl(page, query = '') {
       if (['guild-detail.html', 'guild-application-records.html'].includes(page.file)) {
         const params = new URLSearchParams(query);
-        params.set('v', '20260909-guild-detail-route-v1');
+        params.set('v', '20261110-guild-removal-v3');
         return `pages/${page.path || page.file}?${params}`;
       }
       const version = !query && page.file === 'profile.html' ? '?v=20260815-profile-host-link-v1' : !query && page.file === 'guild-management.html' ? '?v=20260815-p030-host-icon-v3' : !query && page.file === 'host-center.html' ? '?v=20260815-p024-guild-tag-v2' : page.file === 'host-center-pending.html' && !query ? '?v=20260826-p014-approved-copy-v4' : !query && page.file === 'guild-host-list.html' ? '?v=20260820-host-performance-summary-v2' : !query && page.file === 'guild-host-data.html' ? '?v=20260820-guild-live-records-v2' : '';
@@ -1414,6 +1472,8 @@
 
     // 2026-09-09、2026-09-10 原型及批注修改页，含本轮尚未提交的修订。
     const updatedReviewPages = new Set([
+      "admin-guild-accounts.html",
+      "admin-guild-account-detail.html",
       "admin-guild-detail.html",
       "admin-guild-list.html",
       "admin-level-config.html",
@@ -1479,7 +1539,7 @@
       "welfare-center.html"
 ]);
     // 2026-09-11 公会 APP 批注校对。
-    ["guild-switch.html","guild-home.html","guild-notifications.html","guild-notification-detail.html","guild-join-review.html","guild-leave-review.html","guild-join-review-detail.html","guild-leave-review-detail.html","guild-member-list.html","guild-host-list.html","guild-host-summary.html","guild-host-detail.html","guild-messages.html","guild-message-compose.html","guild-host-select.html","guild-message-detail.html","guild-operation-accounts.html","guild-operation-account-compose.html","guild-operation-account-detail.html","guild-operation-gift-records.html","guild-operation-account-select.html","guild-settings.html","guild-host-data.html","guild-live-gift-detail.html","guild-all-violations.html","guild-income.html","guild-income-day-detail.html","guild-violation-host-select.html"].forEach(file => updatedReviewPages.add(file));
+    ["guild-switch.html","guild-home.html","guild-notifications.html","guild-notification-detail.html","guild-join-review.html","guild-leave-review.html","guild-join-review-detail.html","guild-leave-review-detail.html","guild-member-list.html","guild-host-list.html","guild-host-summary.html","guild-host-detail.html","guild-messages.html","guild-message-compose.html","guild-host-select.html","guild-message-detail.html","guild-operation-accounts.html","guild-operation-account-compose.html","guild-operation-account-detail.html","guild-operation-account-password.html","guild-operation-gift-records.html","guild-operation-account-select.html","guild-settings.html","guild-host-data.html","guild-live-gift-detail.html","guild-all-violations.html","guild-income.html","guild-income-day-detail.html","guild-violation-host-select.html"].forEach(file => updatedReviewPages.add(file));
     const treePageTitle = (page) => `${updatedReviewPages.has(page.file) ? "🟢 " : ""}${page.title}`;
 
     function addFolder(label, folderPages, expanded) {
@@ -1511,7 +1571,7 @@
         ['首页与福利', ['live-plaza.html', 'host-ranking.html', 'contribution-ranking.html', 'search.html', 'search-results.html', 'welfare-center.html', 'all-tasks.html', 'invite-friends.html']],
         ['直播', ['live-room.html', 'live-room-user-report.html', 'live-room-host.html', 'live-room-host-password.html', 'live-room-cohost-active.html', 'live-end-viewer.html', 'live-end-host.html']],
         ['消息与社交', ['message-center.html', 'system-notifications.html', 'live-notifications.html', 'direct-message.html', 'fan-group-chat.html', 'group-manage-member.html', 'group-manage-owner.html', 'chat-settings.html', 'friend-list.html', 'follower-list.html', 'interaction-notifications.html', 'user-home.html', 'host-home.html', 'live-room-report.html', 'host-gift-gallery.html']],
-        ['我的', ['profile.html', 'profile-edit.html', 'customer-service.html', 'my-following.html', 'my-decoration.html', 'settings.html', 'account-password-set.html', 'account-password-change.html', 'account-password-reset.html', 'blacklist-management.html', 'my-fan-clubs.html', 'fan-contribution-ranking.html', 'host-center-pending.html']],
+        ['我的', ['profile.html', 'profile-edit.html', 'customer-service.html', 'my-following.html', 'my-decoration.html', 'settings.html', 'account-phone.html', 'account-email.html', 'account-security-verify.html', 'account-password-set.html', 'account-password-change.html', 'account-password-reset.html', 'blacklist-management.html', 'my-fan-clubs.html', 'fan-contribution-ranking.html', 'host-center-pending.html']],
         ['公会关系', ['guild-management.html', 'guild-application-form.html', 'guild-application-records.html', 'guild-detail.html', 'guild-leave-application.html']],
         ['主播中心', ['host-center.html', 'moderator-management.html', 'host-guild-notifications.html', 'start-live-settings.html', 'fan-list.html', 'fan-club.html', 'fan-club-settings.html', 'live-data.html', 'live-records.html', 'live-session-detail.html']],
         ['钱包与账单', ['recharge.html', 'balance-detail.html']]
@@ -1795,6 +1855,11 @@
 
     window.addEventListener('message', (event) => {
       if (event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'luma-account-state') {
+        if (event.data.action === 'save') window.__lumaAccountSecurity = event.data.state;
+        event.source.postMessage({ type: 'luma-account-reply', id: event.data.id, state: window.__lumaAccountSecurity || null }, '*');
+        return;
+      }
       if (event.data && event.data.type === 'luma-note-ready') {
         bindFrameAnnotations();
       }

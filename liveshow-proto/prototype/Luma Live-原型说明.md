@@ -7,6 +7,12 @@
 用户 APP 与公会 APP 的带日期时间字段统一为 `dd/mm/yyyy HH.mm`；纯日期不附加时间。
 查看器中“用户 APP > 直播”页面下的页面状态、角色视角和弹层校对均为同一 HTML 的校对视图，不新增页面文件。
 
+## 账号注销口径
+
+- 普通用户和主播均在七日冷静期结束后正式注销；移除账号入口、榜单及当前关系，主播关播、结束连麦、退出当前公会并解散其粉丝团。
+- 历史送礼、购票、充值、返奖、退款、奖励、直播场次、收益、分成、业绩及审核处置记录独立保留；昵称、ID 按原业务快照正常显示，不因注销过滤历史统计，不提供已注销账号主页或互动入口。
+- 对方已有会话和消息保留，不能继续发送任何类型消息或重试；仍存续粉丝群的已发消息保留。主播未结算资产和后续分成正常统计，财务记录保留，具体发放在线下处理。
+
 ## 用户/主播端 页面清单
 
 | 页面 | 文件 | 要点 |
@@ -16,7 +22,7 @@
 | 手机号登录 | `pages/user/auth/auth-phone-login.html` | 手机号短信验证码或密码登录，默认使用验证码；区号默认印度尼西亚，可切换。 |
 | 选择国家/地区 | `pages/user/auth/auth-country-select.html` | 搜索并选择国际区号；返回时保留手机号，不提供中国大陆 +86。 |
 | 邮箱登录 | `pages/user/auth/auth-email-login.html` | A004，邮箱验证码或密码登录，默认使用验证码，可切换。 |
-| 首页 | `pages/user/home/live-plaza.html` | 热门/新人状态；关注直播头像、榜单、Banner、分类与直播流；登录成功后首次进入展示通知授权说明。 |
+| 首页 | `pages/user/home/live-plaza.html` | 热门/新人及新人空态；新人仅取正在直播且可见的主播，按首次成为主播时间倒序，最多 30 个；关注直播头像、榜单、Banner、分类与直播流；登录成功后首次进入展示通知授权说明。 |
 | 主播榜 | `pages/user/home/host-ranking.html` | P001-3，按当日、本周、本月展示主播收礼排名；点击主播进入主播主页。 |
 | 贡献榜（平台） | `pages/user/home/contribution-ranking.html` | P001-4，按当日、本周、本月展示用户贡献排名；点击用户进入用户主页。 |
 | 搜索 | `pages/user/home/search.html` | P001-2，输入房间号、主播 ID 或主播昵称后触发检索；搜索历史最多 10 条，支持单条删除和清空。 |
@@ -47,13 +53,16 @@
 | 我的关注 | `pages/user/profile/my-following.html` | P034-1，已关注主播的简介与开播状态；开播进入直播间，未开播进入主播主页。 |
 | 我的装扮 | `pages/user/profile/my-decoration.html` | 查看、购买并直接佩戴头像框、聊天气泡和勋章；勋章最多佩戴 5 个。 |
 | 资料编辑 | `pages/user/profile/profile-edit.html` | 编辑头像、背景图、昵称、签名、性别、地区和生日；头像或昵称保存时显示约 3 秒校验 loading，原型循环演示成功、不合规和网络异常结果。 |
-| 设置 | `pages/user/profile/settings.html` | 账号安全、系统通知权限、开播提醒开关、四语言选择、退出登录；金币低于 100 可申请注销，含 10 秒确认与 7 天冷静期。 |
+| 设置 | `pages/user/profile/settings.html` | 密码项下依次展示 Google、Apple、TikTok、Facebook 账号及绑定开关，解绑需确认且保留最后一种登录方式；通知、语言、退出登录及账号注销。 |
+| 手机号 | `pages/user/profile/account-phone.html` | P011-3-4；绑定、更换及 30 天限制视图；绑定后不可解绑。 |
+| 邮箱 | `pages/user/profile/account-email.html` | P011-3-5；绑定、更换及 30 天限制视图；绑定后不可解绑。 |
+| 安全验证 | `pages/user/profile/account-security-verify.html` | P011-3-7；仅用于更换前验证原手机号或原邮箱；新增绑定只验证新联系方式，不进入本页。 |
 | 黑名单管理 | `pages/user/profile/blacklist-management.html` | 查看已拉黑用户，二次确认后移除。 |
 | 公会中心 | `pages/user/guild/guild-management.html` | 浏览平台后台配置的 5 个公会；可按名称或 ID 搜索并提交入会申请，顶栏“我的”进入我的公会。 |
-| 申请加入公会 | `pages/user/guild/guild-application-form.html` | 填写姓名、电话及认证材料后提交；返回公会详情时间轴并显示加入审核中。 |
-| 我的公会 | `pages/user/guild/guild-application-records.html` | 展示当前账号申请过的公会列表，点击公会进入详情页。 |
-| 公会详情 | `pages/user/guild/guild-detail.html` | P032-3，同页视图：入会申请中、已加入、入会已驳回、退会申请中、退会已驳回、已退出；申请时间轴按提交时间倒序。 |
-| 申请退出公会 | `pages/user/guild/guild-leave-application.html` | P032-1，展示已加入公会；填写原因必填，提交后返回公会详情时间轴。 |
+| 申请加入公会 | `pages/user/guild/guild-application-form.html` | 填写姓名、电话及认证材料后提交；返回公会详情，上方为入会审核中，新单为申请中。 |
+| 我的公会 | `pages/user/guild/guild-application-records.html` | 覆盖七种入退会状态，另含未申请退会即被公会移除的示例，点击进入对应详情；实际同一用户只能加入一个公会。 |
+| 公会详情 | `pages/user/guild/guild-detail.html` | P032-3，上方七种入退会状态，申请单四种状态；另提供退会已失效、直接被公会移除视图。移除记录卡片内统一只显示“已被公会移除”，日期时间展示在时间轴上。直接移除时上方为已退会，保留原已通过的入会单，不生成退会单。时间轴按申请提交或移除时间倒序。 |
+| 申请退出公会 | `pages/user/guild/guild-leave-application.html` | P032-1，已入会或退会被驳回且无待审退会单时可申请；原因必填，提交后上方为退会审核中，新单为申请中。 |
 | 我的粉丝团 | `pages/user/fan-club/my-fan-clubs.html` | 用户查看已加入的主播粉丝团、群聊和贡献榜入口。 |
 | 贡献榜 | `pages/user/fan-club/fan-contribution-ranking.html` | 我的粉丝团的二级页，按本周、本月、累计查看指定主播粉丝团的贡献榜及我的排名。 |
 | 主播中心 | `pages/user/host/host-center.html` | P027，昵称旁展示主播等级标签；包含累计收益、粉丝、今日/本月直播数据、当日有效天进度与主播工具；公会管理进入 P032，公会通知进入 P027-2 并显示未读数；同页“视图-直播权限关闭”顶部提示“直播权限已关闭，请联系公会”，点击开始直播弹出同文案对话框，仅“知道了”可关闭。 |
@@ -68,7 +77,7 @@
 | 粉丝团设置 | `pages/user/host/fan-club-settings.html` | P026-1，主播配置粉丝团名字、是否关注及累计贡献加入条件。 |
 | 直播数据 | `pages/user/host/live-data.html` | 日数据近 7 天趋势与可按日期筛选的每日明细；月数据指标依次为累计收益、有效天数、开播时长、观众人次、新增粉丝、送礼人数，并展示趋势与每月明细。 |
 | 直播记录 | `pages/user/host/live-records.html` | 主播历史开播场次，默认近 7 天；支持本月、本周、上月快捷筛选及自定义单日或连续日期范围。筛选下方汇总收益、总时长和直播场次，按开播时间倒序展示直播封面、直播间标题、数据与房间类型。 |
-| 直播场次详情 | `pages/user/host/live-session-detail.html` | 从直播记录进入，展示单场信息、送礼列表与送礼详情；沿用公会端样式，不展示主播名称和 ID。 |
+| 直播场次详情 | `pages/user/host/live-session-detail.html` | 从直播结束页或直播记录按场次 ID 进入，展示单场信息、送礼列表与送礼详情；结束页进入时返回主播中心，记录页进入时返回直播记录；沿用公会端样式，不展示主播名称和 ID。 |
 | 余额充值 | `pages/user/wallet/recharge.html` | 余额、首充套餐、活动套餐与常规套餐。 |
 | 余额明细 | `pages/user/wallet/balance-detail.html` | 充值、礼物打赏与门票购买流水。 |
 | 充值订单详情 | `pages/user/wallet/order-income-detail.html` | 套餐购买、金币入账与法币支付信息。 |
@@ -109,7 +118,7 @@
 | 工作台 | `pages/admin/dashboard/admin-dashboard.html` | 展示今日实时数据、近 7 日指标趋势、退款和快捷操作。 |
 | 用户列表 | `pages/admin/user/admin-user-list.html` | 用户筛选、列表和账号处置。 |
 | 用户详情 | `pages/admin/user/admin-user-detail.html` | 基础信息、充值、消费、设备、关注、粉丝和违规记录。 |
-| 主播列表 | `pages/admin/host/admin-host-list.html` | 主播查询、直播权限、平台锁定、警告和封禁。 |
+| 主播列表 | `pages/admin/host/admin-host-list.html` | 主播查询、直播权限、平台锁定和封禁。 |
 | 主播详情 | `pages/admin/host/admin-host-detail.html` | 基础信息、收益摘要、认证、权限、直播、粉丝团和违规记录。 |
 | 认证主播 | `pages/admin/host/admin-host-review.html` | 认证筛选、通过与驳回。 |
 | 认证详情 | `pages/admin/host/admin-host-review-detail.html` | 基础信息、认证资料和审核记录。 |
@@ -120,8 +129,10 @@
 | 举报处理 | `pages/admin/content/admin-report-handling.html` | 账号违规、直播间违规共用用户端 P006 的五类举报类型，支持筛选和处置。 |
 | 违规类型 | `pages/admin/content/admin-violation-types.html` | 举报处理二级菜单；名称支持中英印马四语，支持排序、新增、编辑、删除和状态管理，前三类固定启用且不可删除。 |
 | 举报详情 | `pages/admin/content/admin-report-detail.html` | 举报内容、证据和处理记录。 |
-| 公会列表 | `pages/admin/guild/admin-guild-list.html` | 公会筛选、新建编辑、账号与状态管理。 |
-| 公会详情 | `pages/admin/guild/admin-guild-detail.html` | 基础信息、主播列表和管理账号。 |
+| 公会列表 | `pages/admin/guild/admin-guild-list.html` | 公会筛选、新建编辑和公会状态管理。 |
+| 公会详情 | `pages/admin/guild/admin-guild-detail.html` | 基础信息、主播列表和关联管理账号；管理账号仅展示身份、账号昵称、登录账号及变更公会长。 |
+| 管理账号 | `pages/admin/guild/admin-guild-accounts.html` | 公会列表下方独立菜单，集中展示全部管理账号及管理公会数量，支持账号启停、编辑账号和重置密码。 |
+| 编辑管理账号 | `pages/admin/guild/admin-guild-account-detail.html` | 独立编辑页，维护共享账号昵称和唯一登录账号，提示全部关联公会及影响范围。 |
 | 充值订单 | `pages/admin/orders/admin-recharge-order.html` | 充值订单筛选、查询和导出。 |
 | 消费订单 | `pages/admin/orders/admin-consumption-order.html` | 礼物、门票等消费订单筛选；列表首列展示消费时间，消费主播展示昵称和 ID。 |
 | 消费订单详情 | `pages/admin/orders/admin-consumption-order-detail.html` | 查看商品、消费金币和消费去向；不支持退款。 |
@@ -151,6 +162,7 @@
 | 门票价格档位编辑 | `pages/admin/operations/admin-ticket-price-level-detail.html` | 新增或编辑门票金币价格、排序和启用状态。 |
 | 敏感词库 | `pages/admin/operations/admin-sensitive-words.html` | 查询、导入、新建和管理敏感词。 |
 | 敏感词编辑 | `pages/admin/operations/admin-sensitive-words-detail.html` | 配置敏感词、匹配规则和使用场景。 |
+| 客服配置 | `pages/admin/operations/admin-customer-service.html` | 直接修改 WhatsApp 号码和官方客服邮箱，校验后保存。 |
 | 普通礼物 | `pages/admin/gifts/admin-gift-list.html` | 长期礼物筛选、新增编辑、特效绑定和上下架。 |
 | 定制礼物 | `pages/admin/gifts/admin-custom-gift.html` | 活动礼物排期、新增编辑、特效绑定和上下架。 |
 | 幸运礼物 | `pages/admin/gifts/admin-lucky-gift-config.html` | 支持筛选、新建，每个幸运礼物独立配置。 |

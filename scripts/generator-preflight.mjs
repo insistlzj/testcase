@@ -6,8 +6,9 @@ import {pathToFileURL} from 'node:url';
 import {hash} from './evidence-discovery.mjs';
 
 const execute = promisify(execFile);
-const tests = ['validate-generation-input.test.mjs', 'priority-review.test.mjs', 'generator-quality.test.mjs', 'precondition-quality.test.mjs', 'validate-testcase-json.test.mjs',
-  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'source-granularity.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs'];
+export const generatorPreflightTests = Object.freeze(['validate-generation-input.test.mjs', 'priority-review.test.mjs', 'similar-case-review.test.mjs', 'generator-quality.test.mjs', 'precondition-quality.test.mjs', 'validate-testcase-json.test.mjs',
+  'testcase-design.test.mjs', 'source-contract-design.test.mjs', 'source-granularity.test.mjs', 'scope-scenario-design.test.mjs', 'execution-preparation.test.mjs']);
+const tests = generatorPreflightTests;
 const runs = new Map();
 
 async function versions(root) {

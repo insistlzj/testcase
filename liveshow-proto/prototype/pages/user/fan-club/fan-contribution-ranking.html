@@ -235,8 +235,8 @@
         >
         <nav class="period-tabs" aria-label="贡献周期">
           <button type="button" data-period="week">本周</button
-          ><button type="button" class="active" data-period="month">本月</button
-          ><button type="button" data-period="total">累计</button>
+          ><button type="button" data-period="month">本月</button
+          ><button type="button" class="active" data-period="total">累计</button>
         </nav>
         <section class="podium" id="podium" aria-label="贡献榜前三名"></section>
         <section
@@ -262,6 +262,8 @@
           : "my-fan-clubs.html"
       ));
       const ranking = LUMA_MOCK.fanContributionRanking;
+      let deletedMember = "";
+      let currentPeriod = "total";
       const periods = LUMA_MOCK.fanContributionRankingPeriods;
       const podium = document.querySelector("#podium");
       const rankingList = document.querySelector("#rankingList");
@@ -271,16 +273,18 @@
           "de-DE",
         );
       const render = (periodKey) => {
+        currentPeriod = periodKey;
         const period = periods[periodKey];
-        const topOrder = [ranking[1], ranking[0], ranking[2]];
+        const data = ranking.filter((member) => !member.deletedAt && member.name !== deletedMember).map((member, index) => ({ ...member, rank: index + 1 })).slice(0, 99);
+        const topOrder = [data[1], data[0], data[2]];
         const podiumClass = ["second", "first", "third"];
         podium.innerHTML = topOrder
           .map(
             (member, index) =>
-              `<article class="podium-item ${podiumClass[index]}"><span class="avatar-wrap"><i class="avatar">${member.avatar}</i><i class="medal">${member.rank}</i></span><b>${member.name}</b><small>◆ ${formatContribution(member.contribution, period.multiplier)}</small><div class="podium-base"></div></article>`,
+              member ? `<article class="podium-item ${podiumClass[index]}"><span class="avatar-wrap"><i class="avatar">${member.avatar}</i><i class="medal">${member.rank}</i></span><b>${member.name}</b><small>◆ ${formatContribution(member.contribution, period.multiplier)}</small><div class="podium-base"></div></article>` : "",
           )
           .join("");
-        rankingList.innerHTML = ranking
+        rankingList.innerHTML = data
           .slice(3)
           .map(
             (member) =>
@@ -288,7 +292,9 @@
           )
           .join("");
         myRanking.setAttribute("aria-label", `我的${period.label}排名`);
-        myRanking.querySelector(".my-rank-number").textContent = period.myRank;
+        const previousRank = Number(String(period.myRank).replace(/\D/g, ""));
+        const removedAbove = ranking.filter((member, index) => (member.deletedAt || member.name === deletedMember) && index + 1 < previousRank).length;
+        myRanking.querySelector(".my-rank-number").textContent = previousRank ? `#${previousRank - removedAbove}` : period.myRank;
         myRanking.querySelector(".my-contribution span").textContent =
           period.myContribution;
       };
@@ -301,7 +307,11 @@
             render(tab.dataset.period);
           }),
       );
-      render("month");
+      Luma.registerStates({ 账号注销: {
+        正常: () => { deletedMember = ""; render(currentPeriod); },
+        成员注销后: () => { deletedMember = "Rina"; render(currentPeriod); },
+      } });
+      render("total");
     </script>
   </body>
 </html>

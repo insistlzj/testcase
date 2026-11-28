@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>编辑管理账号 · 公会管理 · Luma Live 管理后台</title>
+    <script src="../../../assets/tailwind.js"></script>
+    <script src="../../../assets/tokens.js"></script>
+    <script src="../../../assets/admin-tokens.js"></script>
+    <link rel="stylesheet" href="../../../assets/admin.css">
+    <script src="../../../assets/common.js"></script>
+    <script src="../../../assets/mock.js"></script>
+    <script src="../../../assets/admin-mock.js"></script>
+  </head>
+  <body class="admin-monochrome">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="admin-brand"><span class="admin-brand-mark">L</span><span>Luma 管理后台</span></div>
+        <nav class="admin-nav" aria-label="管理后台菜单"></nav>
+        <div class="admin-sidebar-foot">Luma Live 管理后台</div>
+      </aside>
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="admin-breadcrumb"><strong>编辑管理账号</strong></div>
+          <div class="admin-account"><span class="admin-account-avatar">管</span><span>后台管理员</span><span>⌄</span></div>
+        </header>
+        <main class="admin-content">
+          <a class="admin-back-link" href="admin-guild-accounts.html">‹ 返回管理账号</a>
+          <section class="admin-panel admin-profile-panel admin-create-page" id="accountPanel">
+            <div class="admin-section-head"><h2>编辑账号</h2></div>
+            <div class="admin-note" id="accountImpact" style="margin-bottom:20px"></div>
+            <form id="accountForm">
+              <div class="admin-form-grid">
+                <div class="admin-form-row"><label for="accountName">账号昵称</label><input class="admin-input" id="accountName" required></div>
+                <div class="admin-form-row"><label for="loginAccount">登录账号</label><input class="admin-input" id="loginAccount" required></div>
+              </div>
+              <div class="admin-modal-foot" style="margin-top:20px"><a class="admin-btn secondary" href="admin-guild-accounts.html">取消</a><button class="admin-btn" id="saveAccount" type="submit">保存</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script>
+      (() => {
+        window.parent.postMessage({type:'luma-page',file:'admin-guild-account-detail.html',query:location.search}, '*');
+        const mock = LUMA_ADMIN_MOCK;
+        const id = new URLSearchParams(location.search).get('id');
+        const account = id ? mock.guildLeaderAccounts.find(item => item.id === id) : mock.guildLeaderAccounts[0];
+        if (!account) {
+          accountPanel.innerHTML = '<div class="admin-record-empty"><strong>管理账号不存在</strong></div>';
+          return;
+        }
+        function renderAccount() {
+          accountName.value = account.name;
+          loginAccount.value = account.account;
+          const names = mock.getLeaderGuilds(account.id).map(guild => guild.name).join('、') || '暂无关联公会';
+          accountImpact.textContent = `已关联公会：${names}。修改账号昵称或登录账号会同步影响该账号的全部关联公会。`;
+        }
+        function updateSubmit() { saveAccount.disabled = !accountName.value.trim() || !loginAccount.value.trim(); }
+        accountForm.oninput = updateSubmit;
+        accountForm.onsubmit = event => {
+          event.preventDefault();
+          const name = accountName.value.trim(), login = loginAccount.value.trim();
+          if (!name || !login) return Luma.toast('请填写账号昵称和登录账号');
+          if (mock.guildLeaderAccountExists(login, account.id)) return Luma.toast('登录账号已存在，请使用其他账号');
+          Object.assign(account, {name, account:login});
+          renderAccount();
+          Luma.toast('账号已保存，全部关联公会同步更新');
+        };
+        renderAccount();
+        updateSubmit();
+      })();
+    </script>
+  </body>
+</html>

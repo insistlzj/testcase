@@ -90,6 +90,7 @@
           handledAt: selected.handledAt,
           rejectionReason: selected.rejectionReason || "",
           invalidReason: selected.invalidReason || "",
+          followerCountAtDeparture: selected.followerCountAtDeparture ?? null,
         };
         sessionStorage.setItem(storageKey, JSON.stringify(saved));
       }
@@ -103,7 +104,10 @@
         }
         const wasLive = selected.live;
         selected.status = result;
-        if (result === "approved") selected.live = false;
+        if (result === "approved") {
+          selected.live = false;
+          selected.followerCountAtDeparture = LUMA_MOCK.guildPortal.guildHosts.find(host => host.id === selected.id)?.followerCount ?? null;
+        }
         selected.handledAt = "2026-08-10 11:20";
         selected.rejectionReason = result === "rejected" ? rejectionReason : "";
         saveResult();

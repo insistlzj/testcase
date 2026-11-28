@@ -58,7 +58,6 @@
 | [直播间-主播 P008](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/live/live-room-host.html:1) 清屏 | 概要 §3.3.2 描述主播/观众均看不到被屏蔽评论并清空公屏；主播页及更多视图批注将清屏限定为“仅当前主播设备”。 | 明确主播清屏与观众本地清屏的作用范围，不混用。[批注](/Users/szx/Documents/Geekup/Liveshow/prototype/annotations/user.js:617) |
 | [余额明细 P039](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/wallet/balance-detail.html:1)、[直播数据 P035](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/host/live-data.html:1)及榜单 | 概要规定成功礼物/门票不可退，充值退款不撤销既有消费及收益；流水原型却有“礼物退款”，部分数据/榜单批注笼统要求退款后重算。 | 移除与概要冲突的礼物退款演示；明确冲正对象，避免将充值退款解释为撤销历史贡献/收益。 |
 | [公会中心 P030](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/guild/guild-management.html:1)、[公会详情 P032-3](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/guild/guild-detail.html:1)、[系统通知 P054](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/social/system-notifications.html:1) | 当前概要新增公会停用后解除主播关系、失去身份并停播；用户 APP 公会批注没有说明该原因下的结果状态，系统通知还保留“加入公会后继续申请直播权限”的旧分步文案。 | 补公会停用导致关系解除的用户侧通知与入口变化，统一两级审核后的身份口径。 |
-| [设置 P011-3](/Users/szx/Documents/Geekup/Liveshow/prototype/pages/user/profile/settings.html:1) | 概要要求维护“隐私”，当前只有协议/隐私政策及通知设置，未见可维护的隐私选项。 | 先确认隐私管理具体范围；不据此擅自新增开关。 |
 
 ## 3. 交互原型缺失或跳转错误
 

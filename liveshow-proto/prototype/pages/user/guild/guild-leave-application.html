@@ -8,7 +8,7 @@
     <script src="../../../assets/tokens.js"></script>
     <link rel="stylesheet" href="../../../assets/common.css" />
     <script src="../../../assets/common.js?v=20260811-guild-currency-v1"></script>
-    <script src="../../../assets/mock.js?v=20260815-guild-leave-application-v1"></script>
+    <script src="../../../assets/mock.js?v=20261110-guild-removal-v3"></script>
     <style>
       .screen {
         padding-bottom: 34px;
@@ -112,7 +112,7 @@
         <h2 class="section-title">公会信息</h2>
         <div class="guild-row">
           <i class="guild-logo" id="guildLogo"></i><b id="guildName"></b
-          ><span>已加入</span>
+          ><span id="relationStatus" aria-label="入退会状态"></span>
         </div>
       </section>
       <section class="reason-card">
@@ -131,15 +131,16 @@
           (item) => item.guildId === query.get("guild"),
         ) ||
         window.LUMA_MOCK.guildRelationOrders.find(
-          (item) => item.relationStatus === "已加入",
+          (item) => ["已入会", "退会被驳回"].includes(item.relationStatus),
         );
       const guild = window.LUMA_MOCK.guilds.find(
         (item) => item.id === relation.guildId,
       );
       document.querySelector("#back").onclick = () =>
-        Luma.goBack(`guild-detail.html?guild=${encodeURIComponent(guild.id)}&v=20260909-guild-detail-route-v1`);
+        Luma.goBack(`guild-detail.html?guild=${encodeURIComponent(guild.id)}&v=20261110-guild-removal-v3`);
       document.querySelector("#guildLogo").textContent = guild.logo;
       document.querySelector("#guildName").textContent = guild.name;
+      document.querySelector("#relationStatus").textContent = relation.relationStatus;
       const reason = document.querySelector("#reason");
       const submit = document.querySelector("#submit");
       reason.addEventListener("input", () => {
@@ -156,10 +157,11 @@
           reason: reason.value.trim(),
         };
         relation.orders.push(pendingOrder);
+        relation.relationStatus = "退会审核中";
         Luma.toast("已提交退出公会申请");
         setTimeout(
           () =>
-            (location.href = `guild-detail.html?guild=${encodeURIComponent(guild.id)}&exitPending=1&submittedAt=${encodeURIComponent(submittedAt)}&reason=${encodeURIComponent(pendingOrder.reason)}&v=20260909-guild-detail-route-v1`),
+            (location.href = `guild-detail.html?guild=${encodeURIComponent(guild.id)}&exitPending=1&submittedAt=${encodeURIComponent(submittedAt)}&reason=${encodeURIComponent(pendingOrder.reason)}&v=20261110-guild-removal-v3`),
           350,
         );
       };

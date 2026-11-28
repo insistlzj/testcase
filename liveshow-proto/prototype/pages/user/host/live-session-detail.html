@@ -16,7 +16,7 @@
     <main class="guild-sub-screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="guild-page-nav">
-        <a class="guild-back" href="live-records.html" aria-label="返回直播记录" onclick="Luma.goBack('live-records.html'); return false">‹</a>
+        <a class="guild-back" href="live-records.html" aria-label="返回上一页" onclick="Luma.goBack('live-records.html'); return false">‹</a>
         直播场次详情
       </header>
       <div class="guild-page-body guild-gift-detail-page">
@@ -48,6 +48,12 @@
 
     <script>
       const params = new URLSearchParams(location.search);
+      if (params.get('from') === 'live-end-host') {
+        const back = document.querySelector('.guild-back');
+        back.href = 'host-center.html';
+        back.setAttribute('aria-label', '返回主播中心');
+        back.onclick = null;
+      }
       const session = LUMA_MOCK.liveRecords.find(record => record.id === params.get('sessionId')) || LUMA_MOCK.liveRecords[0];
       const coinIcon = '<svg class="guild-coin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"></path></svg>';
       const giftProfiles = [

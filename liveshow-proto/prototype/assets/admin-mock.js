@@ -149,11 +149,9 @@ window.LUMA_ADMIN_MOCK = {
   ],
   liveInteractionRecords: [
     { recordNo: 'LI2026080709428', sessionId: 'LS2608070042', roomId: '710028', hostId: '77210411', hostName: 'Sari', initials: 'S', guild: 'Aurora Agency', userId: '88231007', userName: 'Andi Pratama', userInitials: 'AP', type: '评论', content: '今晚的歌单很好听', occurredAt: '2026-08-07 22:18', status: '有效' },
-    { recordNo: 'LI2026080709316', sessionId: 'LS2608070038', roomId: '710221', hostId: '77208635', hostName: 'Dewi', initials: 'D', guild: 'Star House', userId: '88229841', userName: 'Nadia Putri', userInitials: 'NP', type: '点赞', content: '连续点赞 12 次', occurredAt: '2026-08-07 22:02', status: '有效' },
     { recordNo: 'LI2026080709104', sessionId: 'LS2608070031', roomId: '710106', hostId: '77209318', hostName: 'Maya', initials: 'M', guild: 'Aurora Agency', userId: '88227653', userName: 'Rizky Maulana', userInitials: 'RM', type: '关注', content: '关注主播', occurredAt: '2026-08-07 21:15', status: '有效' },
     { recordNo: 'LI2026080708862', sessionId: 'LS2608070024', roomId: '710091', hostId: '77206508', hostName: 'Intan', initials: 'I', guild: 'Moonlight', userId: '88223016', userName: 'Fajar Nugroho', userInitials: 'FN', type: '分享', content: '分享到 WhatsApp', occurredAt: '2026-08-07 20:48', status: '有效' },
     { recordNo: 'LI2026080708548', sessionId: 'LS2608070016', roomId: '710145', hostId: '77207152', hostName: 'Ayu', initials: 'A', guild: 'Blue Ocean', userId: '88220472', userName: 'Aulia Safitri', userInitials: 'AS', type: '评论', content: '留下站外联系方式', occurredAt: '2026-08-07 19:22', status: '已屏蔽' },
-    { recordNo: 'LI2026080708193', sessionId: 'LS2608070042', roomId: '710028', hostId: '77210411', hostName: 'Sari', initials: 'S', guild: 'Aurora Agency', userId: '88218339', userName: 'Bima Saputra', userInitials: 'BS', type: '点赞', content: '连续点赞 6 次', occurredAt: '2026-08-07 18:58', status: '有效' }
   ],
   liveGiftRecords: [
     { recordNo: 'GF2026080706421', orderNo: 'CS20260807004218', sessionId: 'LS2608070042', roomId: '710028', hostId: '77210411', hostName: 'Sari', initials: 'S', guild: 'Aurora Agency', userId: '88231007', userName: 'Andi Pratama', userInitials: 'AP', giftId: 'GFT1002', giftName: '金色星星', quantity: 2, coins: 1000, occurredAt: '2026-08-07 22:16', status: '有效' },
@@ -366,12 +364,19 @@ window.LUMA_ADMIN_MOCK = {
       { name: 'Moonlight', id: 'G100009', amount: 21200 }
     ] }
   ],
+  guildLeaderAccounts: [
+    { id: '88240016', name: 'Rani Hartono', account: 'rani.hartono', status: 'enabled' },
+    { id: '88239208', name: 'Bagus Santoso', account: 'bagus.santoso', status: 'enabled' },
+    { id: '88237011', name: 'Nina Sari', account: 'nina.sari', status: 'disabled' },
+    { id: '88235187', name: 'Dimas Putra', account: 'dimas.putra', status: 'enabled' },
+    { id: '88231866', name: 'Rika Dewi', account: 'rika.dewi', status: 'disabled' }
+  ],
   guilds: [
-    { id: 'G100021', name: 'Aurora Agency', description: '专注音乐与才艺主播运营。', leaderId: '88240016', leaderName: 'Rani Hartono', leaderStatus: 'enabled', hostCount: 18, earnings: 182600000, status: 'enabled', createdAt: '2026-03-18 10:20' },
-    { id: 'G100018', name: 'Star House', description: '综合娱乐直播公会。', leaderId: '88239208', leaderName: 'Bagus Santoso', leaderStatus: 'enabled', hostCount: 24, earnings: 236800000, status: 'enabled', createdAt: '2026-03-05 14:12' },
-    { id: 'G100014', name: 'Blue Ocean', description: '舞蹈与聊天主播运营。', leaderId: '88237011', leaderName: 'Nina Sari', leaderStatus: 'disabled', hostCount: 11, earnings: 84600000, status: 'disabled', createdAt: '2026-02-22 09:35' },
-    { id: 'G100009', name: 'Moonlight', description: '音乐类主播孵化与运营。', leaderId: '88235187', leaderName: 'Dimas Putra', leaderStatus: 'enabled', hostCount: 9, earnings: 62300000, status: 'enabled', createdAt: '2026-02-08 16:48' },
-    { id: 'G100003', name: 'Sunrise Club', description: '历史业务已结清。', leaderId: '88231866', leaderName: 'Rika Dewi', leaderStatus: 'disabled', hostCount: 0, earnings: 21800000, status: 'disabled', createdAt: '2026-01-12 11:06' }
+    { id: 'G100021', name: 'Aurora Agency', description: '专注音乐与才艺主播运营。', leaderId: '88240016', hostCount: 18, earnings: 182600000, status: 'enabled', createdAt: '2026-03-18 10:20' },
+    { id: 'G100018', name: 'Star House', description: '综合娱乐直播公会。', leaderId: '88239208', hostCount: 24, earnings: 236800000, status: 'enabled', createdAt: '2026-03-05 14:12' },
+    { id: 'G100014', name: 'Blue Ocean', description: '舞蹈与聊天主播运营。', leaderId: '88237011', hostCount: 11, earnings: 84600000, status: 'disabled', createdAt: '2026-02-22 09:35' },
+    { id: 'G100009', name: 'Moonlight', description: '音乐类主播孵化与运营。', leaderId: '88240016', hostCount: 9, earnings: 62300000, status: 'enabled', createdAt: '2026-02-08 16:48' },
+    { id: 'G100003', name: 'Sunrise Club', description: '历史业务已结清。', leaderId: '88231866', hostCount: 0, earnings: 21800000, status: 'disabled', createdAt: '2026-01-12 11:06' }
   ],
   hostAccountBalances: [
     { hostId: '77210411', hostName: 'Sari', guildId: 'G100021', guildName: 'Aurora Agency', balance: 4820000 },
@@ -709,6 +714,14 @@ try {
   mock.rechargePackageItems.forEach((item) => convert(item, ['price']));
   mock.shareLedgerItems.forEach((item) => convert(item, ['baseAmount', 'platformAmount', 'guildAmount', 'hostAmount']));
   mock.settlementRecords.forEach((item) => convert(item, ['amount']));
+  mock.getGuildLeader = (guild) => mock.guildLeaderAccounts.find((account) => account.id === guild.leaderId);
+  mock.getLeaderGuilds = (accountId) => mock.guilds.filter((guild) => guild.leaderId === accountId);
+  mock.validGuildLeaderPassword = (value) => value.length >= 8 && value.length <= 20 && [/[A-Za-z]/, /\d/, /[^A-Za-z0-9\s]/].filter((rule) => rule.test(value)).length >= 2;
+  mock.guildLeaderAccountExists = (value, exceptId = '') => mock.guildLeaderAccounts.some((account) => account.id !== exceptId && account.account.toLowerCase() === value.trim().toLowerCase());
+  mock.setGuildStatus = (guild, status) => {
+    guild.status = status;
+    if (status === 'disabled') mock.invalidateGuildReviews(guild);
+  };
   mock.guilds.forEach((item) => convert(item, ['earnings']));
   mock.hostAccountBalances.forEach((item) => convert(item, ['balance']));
   Object.values(mock.hostBalanceChanges).forEach((items) => items.forEach((item) => convert(item, ['amount', 'balanceBefore', 'balanceAfter'])));

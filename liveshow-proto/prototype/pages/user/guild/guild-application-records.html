@@ -8,7 +8,7 @@
     <script src="../../../assets/tokens.js"></script>
     <link rel="stylesheet" href="../../../assets/common.css" />
     <script src="../../../assets/common.js?v=20260811-guild-currency-v1"></script>
-    <script src="../../../assets/mock.js?v=20260909-guild-materials-collapse-v1"></script>
+    <script src="../../../assets/mock.js?v=20261110-guild-removal-v3"></script>
     <style>
       .screen {
         padding-bottom: 34px;
@@ -93,23 +93,37 @@
     <div class="homebar"><i></i></div>
     <script>
       const cards = document.querySelector("#cards");
+      const query = new URLSearchParams(location.search);
       function render() {
         const latestSubmittedAt = (relation) =>
-          relation.orders.reduce((latest, order) => order.submittedAt > latest ? order.submittedAt : latest, "");
-        const relations = [...window.LUMA_MOCK.guildRelationOrders].sort((a, b) =>
+          relation.orders.reduce((latest, order) => order.submittedAt > latest ? order.submittedAt : latest,
+            relation.guildId === query.get("guild") ? query.get("submittedAt") || "" : "");
+        const relations = structuredClone(window.LUMA_MOCK.guildRelationOrders).sort((a, b) =>
           latestSubmittedAt(b).localeCompare(latestSubmittedAt(a)),
         );
+        const current = relations.find((relation) => relation.guildId === query.get("guild"));
+        if (current) {
+          if (["exit-approved", "removed"].includes(query.get("outcome"))) current.relationStatus = "已退会";
+          else if (query.get("submittedAt")) {
+            if (query.get("joinPending") === "1") current.relationStatus = "入会审核中";
+            else if (query.get("exitPending") === "1") current.relationStatus = "退会审核中";
+          }
+        }
         cards.innerHTML = relations
           .map((relation) => {
             const guild = window.LUMA_MOCK.guilds.find(
               (item) => item.id === relation.guildId,
             );
-            return `<button class="guild-card" type="button" data-guild="${guild.id}" aria-label="查看 ${guild.name} 公会详情"><div class="guild-head"><i class="guild-logo">${guild.logo}</i><span class="guild-copy"><b class="guild-name">${guild.name}</b><span class="guild-id">ID：${guild.id}</span></span><span class="status">${relation.relationStatus}</span></div></button>`;
+            return `<button class="guild-card" type="button" data-guild="${guild.id}" aria-label="查看 ${guild.name} 公会详情"><div class="guild-head"><i class="guild-logo">${guild.logo}</i><span class="guild-copy"><b class="guild-name">${guild.name}</b><span class="guild-id">ID：${guild.id}</span></span><span class="status" aria-label="入退会状态">${relation.relationStatus}</span></div></button>`;
           })
           .join("");
         cards.querySelectorAll("[data-guild]").forEach((card) => {
-          card.onclick = () =>
-            (location.href = `guild-detail.html?guild=${encodeURIComponent(card.dataset.guild)}&v=20260909-guild-detail-route-v1`);
+          card.onclick = () => {
+            const params = new URLSearchParams(card.dataset.guild === query.get("guild") ? query : "");
+            params.set("guild", card.dataset.guild);
+            params.set("v", "20261110-guild-removal-v3");
+            location.href = `guild-detail.html?${params}`;
+          };
         });
       }
       render();

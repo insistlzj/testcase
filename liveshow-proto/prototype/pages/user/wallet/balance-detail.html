@@ -107,10 +107,7 @@
         prop: "prop-order-detail.html",
         rechargeRefund: "order-income-detail.html?type=rechargeRefund",
       };
-      records.innerHTML = [...window.LUMA_MOCK.balanceRecords].sort((a, b) => {
-        const direction = Number(a.amount.startsWith("+") ) - Number(b.amount.startsWith("+"));
-        return direction || `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`);
-      })
+      records.innerHTML = [...window.LUMA_MOCK.balanceRecords].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
         .map(
           (item) =>
             `<article class="record" onclick="location.href='${orderPages[item.type]}'"><i class="record-icon">${icons[item.type]}</i><div class="record-copy"><b>${labels[item.type]}</b></div><div class="amount ${item.amount.startsWith("+") ? "in" : "out"}"><i class="diamond-icon" aria-hidden="true"></i>${item.amount}<small>${LUMA_FORMAT.dateTime(`${item.date} ${item.time}`)}</small></div></article>`,

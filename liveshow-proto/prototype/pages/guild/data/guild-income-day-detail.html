@@ -113,7 +113,7 @@
         : "income";
       const day = LUMA_GUILD_DATA.getGuildDay(selectedDate);
       const todaySummary = LUMA_GUILD_DATA.todaySummary;
-      const hostRows = LUMA_GUILD_DATA.hosts.map((host) =>
+      const hostRows = LUMA_GUILD_DATA.hosts.filter(host => LUMA_GUILD_DATA.wasInGuildOn(host, selectedDate)).map((host) =>
         LUMA_GUILD_DATA.getDay(host.id, selectedDate),
       );
       let currentView = "started";
@@ -138,7 +138,7 @@
         return `<a class="guild-host-overview-card guild-host-overview-card-v2" href="guild-host-summary.html?${query}">
         <div class="guild-host-overview-card-head">
           <span class="directory-avatar">${host.avatar}</span>
-          <span class="guild-host-overview-copy"><b>${host.name}</b><small>${host.id} · ${level}</small></span>
+          <span class="guild-host-overview-copy"><span class="guild-host-name-line"><b>${host.name}</b>${host.departed ? '<i class="guild-host-former-tag">已退会</i>' : ""}</span><small>${host.id} · ${level}</small></span>
           ${started ? `<span class="guild-host-overview-values"><b><svg class="guild-coin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"></path></svg>${LUMA_FORMAT.coins(hostDay.coins)}</b><small><span class="guild-effective-status ${hostDay.effective ? "is-effective" : "is-warning"}" aria-label="${statusLabel}">${hostDay.effective ? "✓" : "!"}</span>${LUMA_GUILD_DATA.formatDuration(hostDay.duration)}</small></span>` : ""}
           <span class="review-arrow" aria-hidden="true">›</span>
         </div>
@@ -164,9 +164,9 @@
         summaryMetric("达成有效天", day.effectiveHosts),
       ].join("");
       document.querySelector('[data-view="started"]').textContent =
-        `已开播 ${day.startedHosts}`;
+        `已开播 ${hostRows.filter(hostDay => hostDay.sessionCount > 0).length}`;
       document.querySelector('[data-view="notStarted"]').textContent =
-        `未开播 ${todaySummary.hosts - day.startedHosts}`;
+        `未开播 ${hostRows.filter(hostDay => hostDay.sessionCount === 0).length}`;
 
       function renderHosts() {
         const rows = hostRows

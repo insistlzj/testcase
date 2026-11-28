@@ -64,6 +64,7 @@
         <header><h2 id="managementTitle">管理运营账号</h2><button class="guild-sheet-close" id="closeManagement" type="button" aria-label="关闭">×</button></header>
         <div class="guild-operation-sheet-status"><span>账号状态</span><div id="statusControl"><strong class="guild-permission-locked state-hide" id="statusLockHint">权限已锁定</strong><button class="guild-inline-switch" id="statusSwitch" type="button" role="switch" aria-label="账号状态"></button></div></div>
         <button class="guild-primary-action" id="sheetCoinBtn" type="button">发放金币</button>
+        <button class="guild-secondary-action" id="resetPasswordBtn" type="button">重置密码</button>
       </section>
     </div>
 
@@ -188,6 +189,7 @@
         closeSheet();
         coinDialog.classList.remove("state-hide");
       };
+      resetPasswordBtn.onclick = () => { location.href = `guild-operation-account-password.html?id=${encodeURIComponent(item.id)}`; };
       coinCancel.onclick = closeCoinDialog;
       coinDialog.onclick = (event) => { if (event.target === coinDialog) closeCoinDialog(); };
       coinConfirm.onclick = () => {
@@ -217,9 +219,10 @@
       document.addEventListener("click", (event) => { if (!event.target.closest(".guild-operation-consumption-tools")) closeShortcutMenu(); });
       document.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeSheet(); closeCoinDialog(); closeShortcutMenu(); } });
       render();
+      if (params.get("passwordReset") === "1") Luma.toast("密码已重置，请使用新密码登录");
       if (locked) manageBtn.click();
       window.parent.postMessage({ type: "luma-page", file: "guild-operation-account-detail.html", query: location.search }, "*");
-      Luma.registerStates({ "页面状态": { "正常": () => { closeSheet(); closeCoinDialog(); rangePicker.close(); closeShortcutMenu(); }, "选择日期": rangePicker.open, "管理": () => manageBtn.click(), "发放金币": () => { manageBtn.click(); sheetCoinBtn.click(); } }, "账号状态": { "启用": () => { item.status = "enabled"; render(); }, "禁用": () => { item.status = "disabled"; locked = true; render(); } }, "管理权限": { "正常": () => { locked = false; render(); }, "平台锁定": () => { locked = true; render(); } } });
+      Luma.registerStates({ "页面状态": { "正常": () => { closeSheet(); closeCoinDialog(); rangePicker.close(); closeShortcutMenu(); }, "选择日期": rangePicker.open, "管理": () => manageBtn.click(), "发放金币": () => { manageBtn.click(); sheetCoinBtn.click(); }, "重置密码": () => resetPasswordBtn.click() }, "账号状态": { "启用": () => { item.status = "enabled"; render(); }, "禁用": () => { item.status = "disabled"; locked = true; render(); } }, "管理权限": { "正常": () => { locked = false; render(); }, "平台锁定": () => { locked = true; render(); } } });
     </script>
   </body>
 </html>

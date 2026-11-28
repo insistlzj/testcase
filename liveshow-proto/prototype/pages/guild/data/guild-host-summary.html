@@ -65,7 +65,7 @@
             ><span class="guild-host-data-name-line"
               ><b id="hostName"></b
               ><i class="guild-host-former-tag" id="hostFormerTag" hidden
-                >【退会】</i
+                >已退会</i
               ></span
             ><small id="hostMeta"></small
           ></span>
@@ -204,9 +204,7 @@
         params.get("hostId") || params.get("id") || dataModel.hosts[0].id;
       const completeSummary = dataModel.getSummary(requestedHostId);
       const host = completeSummary.host;
-      const isFormerHost = LUMA_MOCK.guildPortal.formerGuildHosts.some(
-        (item) => item.id === host.id,
-      );
+      const isFormerHost = host.departed;
       const origin = ["list", "operations", "detail"].includes(
         params.get("from"),
       )

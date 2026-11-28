@@ -8,7 +8,7 @@
     <script src="../../../assets/tokens.js"></script>
     <link rel="stylesheet" href="../../../assets/common.css" />
     <script src="../../../assets/common.js?v=20260811-guild-currency-v1"></script>
-    <script src="../../../assets/mock.js?v=20260909-guild-materials-collapse-v1"></script>
+    <script src="../../../assets/mock.js?v=20261110-guild-removal-v3"></script>
     <style>
       .screen {
         padding-bottom: 34px;
@@ -203,13 +203,13 @@
           <div class="guild-copy">
             <b id="guildName"></b><span id="guildId"></span>
           </div>
-          <span class="status" id="relationStatus"></span>
+          <span class="status" id="relationStatus" aria-label="入退会状态"></span>
         </div>
       </section>
       <section
         class="orders"
         id="orders"
-        aria-label="加入与退出申请记录时间轴"
+        aria-label="入退会及公会移除记录时间轴"
       ></section>
     </main>
     <div class="homebar"><i></i></div>
@@ -218,7 +218,7 @@
       document.querySelector("#backButton").onclick = () => {
         const fallback = query.get("from") === "notifications"
           ? Luma.messageHref("../social/system-notifications.html")
-          : "guild-application-records.html";
+          : `guild-application-records.html?${query}`;
         if (query.has("joinPending") || query.has("exitPending")) location.href = fallback;
         else Luma.goBack(fallback);
       };
@@ -231,18 +231,11 @@
       if (!relation && selectedGuild) {
         relation = {
           guildId: selectedGuild.id,
-          relationStatus: "加入审核中",
+          relationStatus: "入会审核中",
           orders: [],
         };
       }
       relation = relation || structuredClone(relations[0]);
-      if (query.get("outcome") === "exit-approved") {
-        relation.orders.push(structuredClone(LUMA_MOCK.guildDetailApprovedExit));
-        relation.relationStatus = "已退出";
-      } else if (query.get("outcome") === "removed") {
-        relation.orders.push(structuredClone(LUMA_MOCK.guildDetailRemovalEvent));
-        relation.relationStatus = "已退出";
-      }
       const pendingOrder =
         query.get("exitPending") === "1"
           ? {
@@ -254,7 +247,7 @@
           : query.get("joinPending") === "1"
             ? {
                 type: "加入申请单",
-                status: "加入审核中",
+                status: "申请中",
                 submittedAt: query.get("submittedAt"),
                 application: {
                   name: query.get("name") || "—",
@@ -276,8 +269,32 @@
         )
       ) {
         relation.orders.push(pendingOrder);
-        if (pendingOrder.type === "加入申请单")
-          relation.relationStatus = "加入审核中";
+        relation.relationStatus = pendingOrder.type === "加入申请单"
+          ? "入会审核中"
+          : "退会审核中";
+      }
+      if (query.get("outcome") === "exit-approved") {
+        relation.orders.push(structuredClone(LUMA_MOCK.guildDetailApprovedExit));
+        relation.relationStatus = "已退会";
+      } else if (query.get("outcome") === "removed") {
+        const removal = structuredClone(LUMA_MOCK.guildDetailRemovalEvent);
+        const invalidExit = relation.orders.find(
+          (order) => order.type === "退出申请单" && order.status === "已失效",
+        );
+        if (invalidExit) removal.submittedAt = removal.processedAt = invalidExit.processedAt;
+        relation.orders.forEach((order) => {
+          if (order.type === "退出申请单" && order.status === "申请中") {
+            Object.assign(order, {
+              status: "已失效",
+              processedAt: removal.processedAt,
+              invalidReason: "主播已被公会移除",
+            });
+          }
+        });
+        if (!relation.orders.some(
+          (order) => order.type === removal.type && order.submittedAt === removal.submittedAt,
+        )) relation.orders.push(removal);
+        relation.relationStatus = "已退会";
       }
       const initialRelation = structuredClone(relation);
       const orderTime = (value) => Number(String(value).replace(/\D/g, ""));
@@ -307,14 +324,15 @@
         );
         document.querySelector("#orders").innerHTML = orderedOrders
           .map((order) => {
-            const isPending = ["申请中", "加入审核中"].includes(order.status);
+            const isPending = order.status === "申请中";
+            const isRemoval = order.type === "公会移除记录";
             const application = order.type === "加入申请单" ? order.application : null;
-            const details = [
+            const details = (isRemoval ? [] : [
               [order.status === "已失效" ? "失效时间" : "处理时间", order.processedAt],
               ["申请", order.reason],
               ["驳回", order.rejectionReason, "reject"],
               ["失效原因", order.invalidReason, "reject"],
-            ].filter(([, value]) => value);
+            ]).filter(([, value]) => value);
             return /* HTML */ `<article class="timeline-item" data-submitted-at="${escapeHtml(order.submittedAt)}">
               <i
                 class="timeline-dot ${isPending ? "pending" : ""}"
@@ -325,10 +343,8 @@
               >
               <section class="order-card">
                 <div class="order-head">
-                  <b>${escapeHtml(order.type)}</b
-                  ><span class="status ${isPending ? "pending" : ""}"
-                    >${escapeHtml(order.status)}</span
-                  >
+                  <b>${isRemoval ? "已被公会移除" : escapeHtml(order.type)}</b>
+                  ${isRemoval ? "" : `<span class="status ${isPending ? "pending" : ""}">${escapeHtml(order.status)}</span>`}
                 </div>
                 ${details
                   .map(
@@ -362,7 +378,7 @@
           .join("");
         const applyLeave = document.querySelector("#applyLeave");
         const canLeave =
-          relation.relationStatus === "已加入" &&
+          ["已入会", "退会被驳回"].includes(relation.relationStatus) &&
           !orderedOrders.some(
             (order) => order.type === "退出申请单" && order.status === "申请中",
           );
@@ -385,20 +401,27 @@
       const joinedRelation = relations.find((item) => item.guildId === "G10021");
       const joinedOnly = {
         ...joinedRelation,
+        relationStatus: "已入会",
         orders: joinedRelation.orders.filter((order) => order.type === "加入申请单"),
       };
       Luma.registerStates({
-        入会申请中: () => renderRelation(relations.find((item) => item.guildId === "G10072")),
-        已加入: () => renderRelation(joinedOnly),
-        入会已驳回: () => renderRelation(relations.find((item) => item.guildId === "G10058")),
+        入会审核中: () => renderRelation(relations.find((item) => item.guildId === "G10072")),
+        已入会: () => renderRelation(joinedOnly),
+        入会被驳回: () => renderRelation(relations.find((item) => item.guildId === "G10058")),
         入会已失效: () => renderRelation(relations.find((item) => item.guildId === "G10089")),
-        退会申请中: () => renderRelation({
+        退会审核中: () => renderRelation({
           ...joinedRelation,
+          relationStatus: "退会审核中",
           orders: [...joinedRelation.orders, window.LUMA_MOCK.guildDetailPendingExit],
         }),
-        退会已驳回: () => renderRelation(joinedRelation),
-        已退出: () => renderRelation(relations.find((item) => item.guildId === "G10036")),
+        退会被驳回: () => renderRelation(joinedRelation),
+        已退会: () => renderRelation({
+          ...joinedRelation,
+          relationStatus: "已退会",
+          orders: [...joinedRelation.orders, window.LUMA_MOCK.guildDetailApprovedExit],
+        }),
         退会已失效: () => renderRelation(relations.find((item) => item.guildId === "G10036")),
+        直接被公会移除: () => renderRelation(relations.find((item) => item.guildId === "G10128")),
       });
     </script>
   </body>

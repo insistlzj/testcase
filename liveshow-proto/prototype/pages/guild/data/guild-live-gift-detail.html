@@ -73,21 +73,21 @@
     <script>
       const params = new URLSearchParams(location.search);
       const dataModel = LUMA_GUILD_DATA;
-      const hostId = dataModel.hosts.some(
-        (host) => host.id === params.get("hostId"),
-      )
-        ? params.get("hostId")
-        : dataModel.hosts[0].id;
+      const hostId = params.get("hostId") || dataModel.hosts[0].id;
       const date = dataModel.dates.includes(params.get("date"))
         ? params.get("date")
         : dataModel.dates[dataModel.dates.length - 1];
-      const hostDay = dataModel.getDay(hostId, date);
-      const session = dataModel.getSession(
+      const host = dataModel.hosts.find(item => item.id === hostId);
+      const session = host && dataModel.getSession(
         params.get("sessionId"),
         hostId,
         date,
       );
-      const host = hostDay.host;
+      if (!session) {
+        sessionGrid.innerHTML = '<div class="guild-page-empty"><b>暂无该直播场次</b></div>';
+        giftList.closest("section").hidden = true;
+        document.querySelector(".guild-gift-list-title").hidden = true;
+      } else {
       const coinIcon =
         '<svg class="guild-coin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"></path></svg>';
       const giftProfiles = [
@@ -162,7 +162,7 @@
       const sessionFields = [
         ["直播主题", session.theme],
         ["场次ID", session.id],
-        ["主播名称", host.name],
+        ["主播名称", `${host.name}${host.departed ? ' <i class="guild-host-former-tag">已退会</i>' : ""}`],
         ["主播ID", host.id],
         ["开播时间", LUMA_FORMAT.dateTime(`${session.date} ${session.start}`)],
         ["直播时长", dataModel.formatDuration(session.duration)],
@@ -233,6 +233,7 @@
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") closeGiftSheet();
       });
+      }
 
       const backQuery = params.get("back");
       backLink.href = `guild-host-data.html${backQuery ? `?${backQuery}` : ""}`;

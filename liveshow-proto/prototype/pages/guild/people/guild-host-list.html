@@ -383,9 +383,7 @@
       const params = new URLSearchParams(location.search);
       const selectMode = params.get("mode") === "select";
       const currentHostId = params.get("currentHostId");
-      const activeHosts = LUMA_MOCK.guildPortal.guildHosts;
-      const formerHosts = LUMA_MOCK.guildPortal.formerGuildHosts;
-      let removedHostIds = new Set();
+      const hosts = LUMA_GUILD_DATA.hosts;
       const rangePicker = document.getElementById("rangePicker");
       const rangePickerValue = document.getElementById("rangePickerValue");
       const rangeSheet = document.getElementById("rangeSheet");
@@ -442,13 +440,6 @@
       let pendingShortcut = selectedShortcut;
       let calendarMonth = selectedRangeEnd.slice(0, 7);
       let searchQuery = "";
-      try {
-        removedHostIds = new Set(
-          JSON.parse(
-            sessionStorage.getItem("luma-guild-removed-hosts-v1") || "[]",
-          ),
-        );
-      } catch (error) {}
       const returnFrom = [
         "overview",
         "detail",
@@ -599,16 +590,12 @@
           : "请选择开始日期";
       }
       function filteredHosts() {
-        return [
-          ...activeHosts.map((item) => ({ ...item, status: "active" })),
-          ...formerHosts.map((item) => ({ ...item, status: "former" })),
-        ]
+        return hosts
           .filter(
             (item) =>
-              !removedHostIds.has(item.id) &&
-              (!searchQuery ||
+              !searchQuery ||
                 item.name.toLowerCase().includes(searchQuery) ||
-                item.id.toLowerCase().includes(searchQuery)),
+                item.id.toLowerCase().includes(searchQuery),
           )
           .sort(
             (left, right) =>
@@ -649,13 +636,13 @@
               .map((item) => {
                 const allOption = item.id === "all";
                 const level = allOption
-                  ? `${activeHosts.length} 位主播`
+                  ? `${hosts.length} 位主播`
                   : LUMA_GUILD_DATA.profiles[item.id]?.level ||
                     item.level ||
                     "-";
                 const formerTag =
-                  item.status === "former"
-                    ? '<i class="guild-host-former-tag">【退会】</i>'
+                  item.departed
+                    ? '<i class="guild-host-former-tag">已退会</i>'
                     : "";
                 const current = selectMode && item.id === currentHostId;
                 const target = selectMode

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>客服配置 · 运营配置 · Luma Live 管理后台</title>
+    <script src="../../../assets/tailwind.js"></script>
+    <script src="../../../assets/tokens.js"></script>
+    <script src="../../../assets/admin-tokens.js"></script>
+    <link rel="stylesheet" href="../../../assets/admin.css?v=20260901-single-column-v1" />
+    <script src="../../../assets/common.js?v=20261109-customer-service-v1"></script>
+    <script src="../../../assets/mock.js"></script>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="admin-brand"><span class="admin-brand-mark">L</span><span>Luma 管理后台</span></div>
+        <nav class="admin-nav"></nav>
+        <div class="admin-sidebar-foot">Luma Live 管理后台</div>
+      </aside>
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="admin-breadcrumb">运营配置&nbsp;&nbsp;/&nbsp;&nbsp;<strong>客服配置</strong></div>
+          <div class="admin-account"><span class="admin-account-avatar">管</span><span>后台管理员</span><span>⌄</span></div>
+        </header>
+        <main class="admin-content">
+          <div class="admin-page-head"><h1>客服配置</h1></div>
+          <form id="contactForm" novalidate>
+            <section class="admin-panel admin-profile-panel admin-create-page">
+              <div class="admin-section-head"><h2>官方客服联系方式</h2></div>
+              <div class="admin-form-grid">
+                <div class="admin-form-row admin-form-row-top">
+                  <label for="whatsapp">WhatsApp</label>
+                  <div>
+                    <input class="admin-input" id="whatsapp" name="whatsapp" type="tel" placeholder="输入包含国家区号的号码" aria-describedby="whatsappHint" required />
+                    <span class="admin-form-hint" id="whatsappHint">以 + 和国家区号开头，可使用空格、短横线或括号分隔。</span>
+                  </div>
+                </div>
+                <div class="admin-form-row">
+                  <label for="email">官方客服邮箱</label>
+                  <input class="admin-input" id="email" name="email" type="email" placeholder="输入官方客服邮箱" required />
+                </div>
+              </div>
+            </section>
+            <div class="admin-create-actions"><button class="admin-btn" id="saveBtn" type="submit">保存</button></div>
+          </form>
+        </main>
+      </div>
+    </div>
+    <script>
+      const form = document.querySelector('#contactForm');
+      const whatsappInput = document.querySelector('#whatsapp');
+      const emailInput = document.querySelector('#email');
+      const saveButton = document.querySelector('#saveBtn');
+      let savedContacts = { ...LUMA_MOCK.customerService };
+
+      function updateForm() {
+        const number = whatsappInput.value.trim().replace(/[\s()-]/g, '');
+        whatsappInput.setCustomValidity(number && !/^\+[1-9]\d{6,14}$/.test(number) ? '请输入包含国家区号的有效号码（7–15 位数字）' : '');
+        saveButton.disabled = !whatsappInput.value.trim() || !emailInput.value.trim();
+      }
+
+      function fillForm(contacts) {
+        whatsappInput.value = contacts.whatsapp;
+        emailInput.value = contacts.email;
+        updateForm();
+      }
+
+      form.addEventListener('input', updateForm);
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        whatsappInput.value = whatsappInput.value.trim();
+        emailInput.value = emailInput.value.trim();
+        updateForm();
+        if (!form.reportValidity()) return;
+        savedContacts = { whatsapp: whatsappInput.value, email: emailInput.value };
+        LUMA_MOCK.customerService = { ...savedContacts };
+        Luma.toast('保存成功');
+      };
+
+      fillForm(savedContacts);
+      Luma.registerStates({
+        已配置: () => fillForm(savedContacts),
+        未配置: () => fillForm({ whatsapp: '', email: '' })
+      });
+      window.parent.postMessage({ type: 'luma-page', file: 'admin-customer-service.html' }, '*');
+    </script>
+  </body>
+</html>

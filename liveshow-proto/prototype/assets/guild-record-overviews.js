@@ -42,6 +42,7 @@
   const accountViolations = [
     { id: 'AV26081501', hostId: 'H102938', type: '色情低俗', reportedAt: '2026-08-15 09:42', disposition: '警告', locale: 'zh' },
     { id: 'AV26081202', hostId: 'H103208', type: '未成年有害', reportedAt: '2026-08-12 16:20', disposition: '封禁', locale: 'zh' },
+    { id: 'AV26080704', hostId: 'H102711', type: '其他', reportedAt: '2026-08-07 11:08', disposition: '警告', locale: 'zh' },
     { id: 'AV26080503', hostId: 'H102954', type: '其他', reportedAt: '2026-08-05 11:08', disposition: '警告', locale: 'zh' }
   ];
 
@@ -95,12 +96,12 @@
   function renderViolationList() {
     const sourceRecords = currentViolationScope === 'account' ? accountViolations : dataModel.getViolations(rangeStart, rangeEnd);
     const records = sourceRecords.filter(record => violationTypes.includes(record.type)).filter(record => record.reportedAt.slice(0, 10) >= rangeStart && record.reportedAt.slice(0, 10) <= rangeEnd).filter(record => !hasHostFilter || selectedHostIds.has(record.hostId));
-    const rows = records.map(record => ({ ...record, host: dataModel.hosts.find(host => host.id === record.hostId) })).filter(item => item.host).sort((left, right) => right.reportedAt.localeCompare(left.reportedAt));
+    const rows = records.map(record => ({ ...record, host: dataModel.hosts.find(host => host.id === record.hostId) })).filter(item => item.host && dataModel.isInGuildAt(item.host, item.reportedAt)).sort((left, right) => right.reportedAt.localeCompare(left.reportedAt));
     const emptyState = noHostsSelected
       ? '<div class="guild-page-empty"><b>未选择主播</b><span>请选择主播后查看违规记录</span></div>'
       : '<div class="guild-page-empty"><b>暂无违规数据</b><span>请选择其他日期范围</span></div>';
     recordList.innerHTML = rows.length ? rows.map(item => {
-      const query = new URLSearchParams({ id: item.host.id, from: 'all-violations', rangeStart, rangeEnd });
+      const query = new URLSearchParams({ id: item.host.id, from: 'all-violations', rangeStart, rangeEnd, scope: currentViolationScope });
       const copy = violationCopy;
       const labels = currentViolationScope === 'account' ? ['违规账号', '违规类型', '发生时间', '处理结果'] : copy.labels;
       if (selectedShortcut !== 'custom') query.set('shortcut', selectedShortcut);
@@ -108,7 +109,7 @@
       else if (hasHostFilter) query.set('hostIds', selectedHosts.map(host => host.id).join(','));
       return `<article class="guild-record-overview-row guild-violation-record-row">
         <dl class="guild-violation-message-card">
-          <div><dt>${labels[0]}</dt><dd><a href="../people/guild-host-detail.html?${query}" aria-label="查看${item.host.name}主播主页"><strong>${item.host.name}</strong> (${item.host.id})</a></dd></div>
+          <div><dt>${labels[0]}</dt><dd><a class="guild-host-name-line" href="../people/guild-host-detail.html?${query}" aria-label="查看${item.host.name}主播主页"><strong>${item.host.name}</strong>${item.host.departed ? '<i class="guild-host-former-tag">已退会</i>' : ''} (${item.host.id})</a></dd></div>
           <div><dt>${labels[1]}</dt><dd><strong>${copy.types[item.type] || item.type}</strong></dd></div>
           <div><dt>${labels[2]}</dt><dd>${LUMA_FORMAT.dateTime(item.reportedAt)}</dd></div>
           <div><dt>${labels[3]}</dt><dd>${item.disposition ? (copy.results[item.disposition] || item.disposition) : '-'}</dd></div>
@@ -131,7 +132,9 @@
     }
     if (hostPicker) {
       const activeHosts = hasHostFilter ? selectedHosts : dataModel.hosts;
-      hostPicker.innerHTML = `<span>已选${activeHosts.length}人</span><i aria-hidden="true">›</i>`;
+      hostPicker.innerHTML = selectedHost
+        ? `<span><span class="guild-host-name-line"><b>${selectedHost.name}</b>${selectedHost.departed ? '<i class="guild-host-former-tag">已退会</i>' : ''}</span><small>${selectedHost.id}</small></span><strong class="guild-selected-host-count">已选1人</strong><i aria-hidden="true">›</i>`
+        : `<span>已选${activeHosts.length}人</span><i aria-hidden="true">›</i>`;
       hostPicker.setAttribute('aria-label', `选择主播，已选${activeHosts.length}人`);
       const selectParams = new URLSearchParams(location.search);
       selectParams.delete('hostId');

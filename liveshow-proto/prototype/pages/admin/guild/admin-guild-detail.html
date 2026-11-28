@@ -14,6 +14,16 @@
     <script src="../../../assets/common.js?v=20260814-coin-unit-v1"></script>
     <script src="../../../assets/mock.js?v=20260811-guild-currency-v1"></script>
     <script src="../../../assets/admin-mock.js?v=20260813-id-format-v4"></script>
+    <style>
+      .admin-account-mode { display: flex; align-items: center; gap: 20px; min-height: 36px; }
+      .admin-account-mode label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; white-space: nowrap; }
+      .admin-account-mode input { margin: 0; accent-color: var(--admin-primary); }
+      .admin-account-picker-trigger { display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
+      .admin-account-options { display: grid; gap: 8px; margin-top: 14px; max-height: 320px; overflow-y: auto; }
+      .admin-account-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px; border: 1px solid var(--admin-border); border-radius: var(--admin-radius-sm); background: var(--admin-surface); color: var(--admin-ink); text-align: left; cursor: pointer; }
+      .admin-account-option[aria-pressed="true"], .admin-account-option:hover { border-color: var(--admin-primary); background: var(--admin-canvas); }
+      .admin-account-option small { display: block; margin-top: 5px; color: var(--admin-muted); }
+    </style>
   </head>
   <body>
     <div class="admin-shell">
@@ -184,6 +194,26 @@
                 公会长账号
               </h3>
               <div class="admin-form-grid">
+                <div class="admin-form-row full admin-optional">
+                  <label id="leaderModeLabel">创建方式</label>
+                  <div class="admin-account-mode" role="radiogroup" aria-labelledby="leaderModeLabel">
+                    <label><input type="radio" name="leaderMode" value="new" data-leader-mode="new" checked>新建账号</label>
+                    <label><input type="radio" name="leaderMode" value="existing" data-leader-mode="existing">选择已有账号</label>
+                  </div>
+                </div>
+              </div>
+              <div id="existingLeaderFields" class="admin-form-grid state-hide" style="margin-top:14px">
+                <div class="admin-form-row full">
+                  <label class="admin-required-label" for="existingLeaderPicker">公会长账号</label>
+                  <input id="existingLeaderSelect" type="hidden">
+                  <button class="admin-select admin-account-picker-trigger" id="existingLeaderPicker" type="button" aria-haspopup="dialog" aria-controls="leaderPickerOverlay" aria-expanded="false"><span>请选择公会长账号</span><span aria-hidden="true">⌄</span></button>
+                </div>
+                <div class="admin-form-row full admin-optional state-hide" id="existingLeaderInfoRow">
+                  <label>账号信息</label>
+                  <div class="admin-note" id="existingLeaderSummary"></div>
+                </div>
+              </div>
+              <div class="admin-form-grid" id="newLeaderFields" style="margin-top:14px">
                 <div class="admin-form-row">
                   <label for="editGuildLeaderName">公会长昵称</label
                   ><input
@@ -207,8 +237,9 @@
                     id="editGuildInitialPassword"
                     type="password"
                     minlength="8"
+                    maxlength="20"
                     autocomplete="new-password"
-                    placeholder="至少 8 位"
+                    placeholder="8–20 位，字母、数字、符号至少两种"
                     required
                   />
                 </div>
@@ -222,7 +253,7 @@
               data-close="guildEditorOverlay"
             >
               取消</button
-            ><button class="admin-btn" type="submit">保存</button>
+            ><button class="admin-btn" id="guildEditorSubmit" type="submit">保存</button>
           </div>
         </form>
       </section>
@@ -251,20 +282,30 @@
         </form>
       </section>
     </div>
+    <div class="admin-overlay" id="leaderPickerOverlay">
+      <section class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="leaderPickerTitle">
+        <div class="admin-modal-head">
+          <h2 id="leaderPickerTitle">选择公会长账号</h2>
+          <button class="admin-icon-btn" type="button" data-close="leaderPickerOverlay" aria-label="关闭账号选择">×</button>
+        </div>
+        <div class="admin-modal-body">
+          <input class="admin-input" id="leaderPickerSearch" type="search" placeholder="搜索账号或昵称" aria-label="搜索公会长账号">
+          <div class="admin-account-options" id="leaderPickerList" role="group" aria-label="启用的公会长账号"></div>
+        </div>
+        <div class="admin-modal-foot"><button class="admin-btn secondary" type="button" data-close="leaderPickerOverlay">取消</button></div>
+      </section>
+    </div>
     <script>
       const mock = window.LUMA_ADMIN_MOCK,
         params = new URLSearchParams(location.search),
         id = params.get("id");
       let isNew = params.get("new") === "1";
       const blankGuild = () => ({
-        id: `G${100001 + mock.guilds.length}`,
+        id: `G${Math.max(...mock.guilds.map((item) => Number(item.id.slice(1)))) + 1}`,
         name: "",
         logo: "未上传",
         description: "",
         leaderId: "",
-        leaderName: "",
-        leaderAccount: "",
-        leaderStatus: "enabled",
         hostCount: 0,
         earnings: 0,
         status: "enabled",
@@ -289,7 +330,100 @@
         metricsEl = document.querySelector("#metrics"),
         baseInfoEl = document.querySelector("#baseInfo"),
         detailPanelEl = document.querySelector("#detailPanel");
-      let currentAction = "";
+      let currentAction = "", selectedLeaderMode = "new", accountPicker = null;
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      const leader = () => mock.getGuildLeader(guild);
+      const leaderMode = () => selectedLeaderMode;
+      const validPassword = mock.validGuildLeaderPassword;
+      const accountExists = mock.guildLeaderAccountExists;
+      function createLeaderAccount(name, account, password) {
+        name = name.trim();
+        account = account.trim();
+        if (!name || !account) { Luma.toast("请填写公会长昵称和账号"); return null; }
+        if (accountExists(account)) { Luma.toast("账号已存在，请选择已有账号"); return null; }
+        if (!validPassword(password)) { Luma.toast("密码须为 8–20 位，且至少包含字母、数字、符号中的两种"); return null; }
+        const created = { id: String(Math.max(...mock.guildLeaderAccounts.map((item) => Number(item.id))) + 1), name, account, status: "enabled" };
+        mock.guildLeaderAccounts.push(created);
+        return created;
+      }
+      function accountSummary(account) {
+        if (!account) return "";
+        const names = mock.getLeaderGuilds(account.id).map((item) => item.name).join("、") || "暂无";
+        return `昵称：${escapeHtml(account.name)}<br>登录账号：${escapeHtml(account.account)}<br>已关联公会：${escapeHtml(names)}`;
+      }
+      function setupAccountPicker(prefix, selectedId = "", excludeId = "") {
+        const select = document.getElementById(`${prefix}Select`);
+        const trigger = document.getElementById(`${prefix}Picker`);
+        const summary = document.getElementById(`${prefix}Summary`);
+        select.value = selectedId;
+        function update() {
+          const account = mock.guildLeaderAccounts.find((item) => item.id === select.value && item.status === "enabled");
+          if (!account) select.value = "";
+          trigger.firstElementChild.textContent = account ? `${account.name} · ${account.account}` : "请选择公会长账号";
+          summary.innerHTML = accountSummary(account);
+          summary.classList.toggle("state-hide", !account);
+          document.getElementById(`${prefix}InfoRow`)?.classList.toggle("state-hide", !account);
+          if (prefix === "existingLeader") {
+            updateEditorSubmit();
+          }
+          else updateChangeLeaderSubmit();
+        }
+        trigger.onclick = () => {
+          accountPicker = { trigger, select, excludeId, update };
+          trigger.setAttribute("aria-expanded", "true");
+          leaderPickerSearch.value = "";
+          renderAccountPicker();
+          leaderPickerOverlay.classList.add("show");
+          leaderPickerSearch.focus();
+        };
+        update();
+      }
+      function renderAccountPicker() {
+        const query = leaderPickerSearch.value.trim().toLowerCase();
+        const accounts = mock.guildLeaderAccounts.filter((account) => account.status === "enabled" && account.id !== accountPicker.excludeId && `${account.account} ${account.name}`.toLowerCase().includes(query));
+        leaderPickerList.innerHTML = accounts.length
+          ? accounts.map((account) => `<button class="admin-account-option" type="button" data-pick-leader="${account.id}" aria-pressed="${account.id === accountPicker.select.value}"><span><b>${escapeHtml(account.name)}</b><small>${escapeHtml(account.account)}</small></span><span aria-hidden="true">${account.id === accountPicker.select.value ? "✓" : ""}</span></button>`).join("")
+          : '<div class="admin-note">未找到匹配的启用账号</div>';
+      }
+      function closeAccountPicker() {
+        leaderPickerOverlay.classList.remove("show");
+        accountPicker?.trigger.setAttribute("aria-expanded", "false");
+        accountPicker?.trigger.focus();
+        accountPicker = null;
+      }
+      function updateEditorSubmit() {
+        const baseValid = editGuildName.value.trim() && editGuildDescription.value.trim() && editorLogo !== "未上传";
+        const accountValid = !isNew || (leaderMode() === "existing" ? existingLeaderSelect.value : editGuildLeaderName.value.trim() && editGuildLeaderAccount.value.trim() && editGuildInitialPassword.value);
+        guildEditorSubmit.disabled = !(baseValid && accountValid);
+      }
+      function updateLeaderMode() {
+        const creating = isNew && leaderMode() === "new";
+        guildEditorForm.querySelectorAll("[data-leader-mode]").forEach((input) => {
+          input.checked = input.dataset.leaderMode === leaderMode();
+        });
+        newLeaderFields.classList.toggle("state-hide", !creating);
+        existingLeaderFields.classList.toggle("state-hide", !isNew || creating);
+        [editGuildLeaderName, editGuildLeaderAccount, editGuildInitialPassword].forEach((input) => { input.disabled = !creating; input.required = creating; });
+        existingLeaderSelect.disabled = !isNew || creating;
+        existingLeaderPicker.disabled = !isNew || creating;
+        updateEditorSubmit();
+      }
+      const changeLeaderMode = () => guildActionForm.querySelector('[name="changeLeaderMode"]:checked').value;
+      function updateChangeLeaderSubmit() {
+        const ready = changeLeaderMode() === "new"
+          ? changeLeaderName.value.trim() && changeLeaderAccount.value.trim() && changeLeaderPassword.value
+          : changeLeaderSelect.value;
+        guildActionSubmit.disabled = !ready;
+      }
+      function updateChangeLeaderMode() {
+        const creating = changeLeaderMode() === "new";
+        changeLeaderNewFields.classList.toggle("state-hide", !creating);
+        changeLeaderExistingFields.classList.toggle("state-hide", creating);
+        [changeLeaderName, changeLeaderAccount, changeLeaderPassword].forEach((input) => { input.disabled = !creating; input.required = creating; });
+        changeLeaderSelect.disabled = creating;
+        changeLeaderPicker.disabled = creating;
+        updateChangeLeaderSubmit();
+      }
       function table(columns, items) {
         if (!items.length)
           return '<div class="admin-record-empty"><strong>暂无记录</strong><span>该公会当前没有相关数据</span></div>';
@@ -317,7 +451,8 @@
             records.hosts,
           );
         }
-        if (tab === "account")
+        if (tab === "account") {
+          const account = leader();
           detailPanelEl.innerHTML = /* HTML */ `<div
             class="admin-record-scroll"
           >
@@ -325,42 +460,24 @@
               <thead>
                 <tr>
                   <th>身份</th>
-                  <th>公会长昵称</th>
+                  <th>账号昵称</th>
                   <th>登录账号</th>
-                  <th>账号状态</th>
                   <th>操作</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>公会长</td>
-                  <td>${guild.leaderName}</td>
-                  <td>${guild.leaderAccount || guild.leaderId}</td>
+                  <td>${escapeHtml(account.name)}</td>
+                  <td>${escapeHtml(account.account)}</td>
                   <td>
-                    <div class="admin-switch-control">
-                      <label class="admin-switch">
-                        <input
-                          type="checkbox"
-                          data-leader-status-toggle
-                          aria-label="公会长账号状态"
-                          ${guild.leaderStatus === "enabled" ? "checked" : ""}
-                        />
-                        <span class="admin-switch-track"></span>
-                      </label>
-                      <span>${guild.leaderStatus === "enabled" ? "正常" : "停用"}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <button class="admin-action" data-leader-action="edit">
-                      编辑</button
-                    ><button class="admin-action" data-leader-action="password">
-                      重置密码
-                    </button>
+                    <button class="admin-action" data-leader-action="change">变更公会长</button>
                   </td>
                 </tr>
               </tbody>
             </table>
-          </div>`;
+          </div><div class="admin-note">已关联公会：${escapeHtml(mock.getLeaderGuilds(account.id).map((item) => item.name).join("、"))}。</div>`;
+        }
       }
       function renderBase() {
         avatarEl.textContent = guild.name[0];
@@ -377,24 +494,23 @@
         guildLogoPreview.textContent = empty ? "点击上传" : editorLogo;
         guildLogoPreview.classList.toggle("is-empty", empty);
         deleteGuildLogo.classList.toggle("state-hide", empty);
+        updateEditorSubmit();
       }
       function openEditor() {
         guildEditorForm.reset();
+        selectedLeaderMode = "new";
         editorLogo = guild.logo || (isNew ? "未上传" : "已上传 Logo");
         guildIdRow.classList.toggle("state-hide", isNew);
         document
           .querySelector("#guildLeaderAccountSection")
           .classList.toggle("state-hide", !isNew);
         initialPasswordRow.classList.toggle("state-hide", !isNew);
-        editGuildLeaderName.required = isNew;
-        editGuildLeaderAccount.required = isNew;
-        editGuildInitialPassword.required = isNew;
         guildEditorTitle.textContent = isNew ? "新建公会" : "编辑公会";
         editGuildIdText.textContent = guild.id;
         editGuildName.value = guild.name;
         editGuildDescription.value = guild.description;
-        editGuildLeaderName.value = guild.leaderName;
-        editGuildLeaderAccount.value = guild.leaderAccount || guild.leaderId;
+        updateLeaderMode();
+        setupAccountPicker("existingLeader");
         updateLogoPreview();
         pageName.textContent = isNew ? "新建公会" : "编辑公会";
         viewProfile.classList.add("state-hide");
@@ -407,7 +523,9 @@
         guildEditorClose.classList.add("state-hide");
       }
       function openAction(type) {
+        guildActionForm.reset();
         currentAction = type;
+        guildActionOverlay.querySelector(".admin-modal").classList.toggle("wide", type === "leader-change");
         guildActionSubmit.className = "admin-btn";
         guildActionSubmit.disabled = false;
         guildActionSubmit.textContent = "确认";
@@ -421,25 +539,50 @@
             guildActionBody.innerHTML = `<p>确认启用 ${guild.name}？</p>`;
           }
         }
-        if (type === "leader-edit") {
-          guildActionTitle.textContent = "编辑管理账号";
-          guildActionSubmit.textContent = "保存";
-          guildActionBody.innerHTML = `<div class="admin-form-row"><label for="leaderNameInput">公会长昵称</label><input class="admin-input" id="leaderNameInput" value="${guild.leaderName}" required></div><div class="admin-form-row"><label for="leaderAccountInput">管理账号</label><input class="admin-input" id="leaderAccountInput" value="${guild.leaderAccount || guild.leaderId}" required></div>`;
-        }
-        if (type === "leader-password") {
-          guildActionTitle.textContent = "重置密码";
-          guildActionSubmit.textContent = "确认重置";
-          guildActionBody.innerHTML = `<div class="admin-form-row"><label for="leaderPasswordInput">新密码</label><input class="admin-input" id="leaderPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="至少 8 位" required></div>`;
-        }
-        if (type === "leader-disable") {
-          guildActionTitle.textContent = "是否停用公会长账号？";
-          guildActionSubmit.textContent = "停用账号";
-          guildActionBody.innerHTML =
-            "<p>停用后，该账号无法登录公会端 APP</p>";
+        if (type === "leader-change") {
+          guildActionTitle.textContent = "变更公会长";
+          guildActionSubmit.textContent = "确认变更";
+          guildActionBody.innerHTML = `
+            <p>仅变更 ${escapeHtml(guild.name)} 的公会长关联，原账号管理的其他公会不受影响。</p>
+            <div class="admin-resource-form">
+              <div class="admin-form-grid">
+                <div class="admin-form-row full admin-optional">
+                  <label id="changeLeaderModeLabel">创建方式</label>
+                  <div class="admin-account-mode" role="radiogroup" aria-labelledby="changeLeaderModeLabel">
+                    <label><input type="radio" name="changeLeaderMode" value="new" checked>新建账号</label>
+                    <label><input type="radio" name="changeLeaderMode" value="existing">选择已有账号</label>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-form-grid" id="changeLeaderNewFields" style="margin-top:14px">
+                <div class="admin-form-row"><label for="changeLeaderName">公会长昵称</label><input class="admin-input" id="changeLeaderName" required></div>
+                <div class="admin-form-row"><label for="changeLeaderAccount">公会长账号</label><input class="admin-input" id="changeLeaderAccount" required></div>
+                <div class="admin-form-row"><label for="changeLeaderPassword">初始密码</label><input class="admin-input" id="changeLeaderPassword" type="password" minlength="8" maxlength="20" autocomplete="new-password" placeholder="8–20 位，字母、数字、符号至少两种" required></div>
+              </div>
+              <div class="admin-form-grid state-hide" id="changeLeaderExistingFields" style="margin-top:14px">
+                <div class="admin-form-row"><label class="admin-required-label" for="changeLeaderPicker">公会长账号</label><input id="changeLeaderSelect" type="hidden"><button class="admin-select admin-account-picker-trigger" id="changeLeaderPicker" type="button" aria-haspopup="dialog" aria-controls="leaderPickerOverlay" aria-expanded="false"><span>请选择公会长账号</span><span aria-hidden="true">⌄</span></button></div>
+                <div class="admin-form-row full admin-optional state-hide" id="changeLeaderInfoRow"><label>账号信息</label><div class="admin-note" id="changeLeaderSummary"></div></div>
+              </div>
+            </div>`;
+          setupAccountPicker("changeLeader", "", guild.leaderId);
+          updateChangeLeaderMode();
         }
         guildActionOverlay.classList.add("show");
       }
       document.addEventListener("click", (event) => {
+        const choice = event.target.closest("[data-pick-leader]");
+        if (choice && accountPicker) {
+          const account = mock.guildLeaderAccounts.find((item) => item.id === choice.dataset.pickLeader && item.status === "enabled" && item.id !== accountPicker.excludeId);
+          if (!account) return renderAccountPicker();
+          accountPicker.select.value = account.id;
+          accountPicker.update();
+          closeAccountPicker();
+          return;
+        }
+        if (event.target === leaderPickerOverlay || event.target.closest('[data-close="leaderPickerOverlay"]')) {
+          closeAccountPicker();
+          return;
+        }
         const tab = event.target.closest("[data-tab]");
         if (tab) renderTab(tab.dataset.tab);
         const action = event.target.closest("[data-action]");
@@ -469,18 +612,6 @@
         const menu = event.target.closest("[data-menu]");
         if (menu) Luma.toast(menu.dataset.menu);
       });
-      document.addEventListener("change", (event) => {
-        const toggle = event.target.closest("[data-leader-status-toggle]");
-        if (!toggle) return;
-        if (!toggle.checked) {
-          renderTab("account");
-          openAction("leader-disable");
-          return;
-        }
-        guild.leaderStatus = "enabled";
-        renderTab("account");
-        Luma.toast("公会长账号已恢复正常");
-      });
       guildLogoFile.onchange = () => {
         if (guildLogoFile.files[0]) {
           editorLogo = guildLogoFile.files[0].name;
@@ -491,13 +622,23 @@
         event.preventDefault();
         if (editorLogo === "未上传") return Luma.toast("请上传公会 Logo");
         const created = isNew;
+        if (!editGuildName.value.trim() || !editGuildDescription.value.trim()) return Luma.toast("请填写公会名称和简介");
+        let selectedAccount;
+        if (created) {
+          if (leaderMode() === "existing") {
+            selectedAccount = mock.guildLeaderAccounts.find((account) => account.id === existingLeaderSelect.value && account.status === "enabled");
+            if (!selectedAccount) return Luma.toast("请选择启用状态的公会长账号");
+          } else {
+            selectedAccount = createLeaderAccount(editGuildLeaderName.value, editGuildLeaderAccount.value, editGuildInitialPassword.value);
+            if (!selectedAccount) return;
+          }
+        }
         guild.name = editGuildName.value.trim();
         guild.logo = editorLogo;
         guild.description = editGuildDescription.value.trim();
         if (created) {
-          guild.leaderName = editGuildLeaderName.value.trim();
-          guild.leaderAccount = editGuildLeaderAccount.value.trim();
-          guild.leaderId = guild.leaderAccount;
+          guild.leaderId = selectedAccount.id;
+          editGuildInitialPassword.value = "";
           mock.guilds.unshift(guild);
           isNew = false;
           history.replaceState(
@@ -519,38 +660,45 @@
       };
       guildActionForm.onsubmit = (event) => {
         event.preventDefault();
-        if (currentAction === "leader-edit") {
-          guild.leaderName = leaderNameInput.value.trim();
-          guild.leaderAccount = leaderAccountInput.value.trim();
-          guild.leaderId = guild.leaderAccount;
+        if (currentAction === "leader-change") {
+          let account;
+          if (changeLeaderMode() === "new") {
+            account = createLeaderAccount(changeLeaderName.value, changeLeaderAccount.value, changeLeaderPassword.value);
+            if (!account) return;
+          } else {
+            account = mock.guildLeaderAccounts.find((item) => item.id === changeLeaderSelect.value && item.status === "enabled");
+            if (!account || account.id === guild.leaderId) return Luma.toast("请选择其他启用状态的公会长账号");
+          }
+          guild.leaderId = account.id;
         }
         if (currentAction === "status") {
-          if (guild.status === "enabled") {
-            guild.leaderStatusBeforeGuildDisabled = guild.leaderStatus;
-            guild.leaderStatus = "disabled";
-            guild.status = "disabled";
-            mock.invalidateGuildReviews(guild);
-          } else {
-            guild.status = "enabled";
-            guild.leaderStatus = guild.leaderStatusBeforeGuildDisabled || "enabled";
-            delete guild.leaderStatusBeforeGuildDisabled;
-          }
-        }
-        if (currentAction === "leader-disable") {
-          guild.leaderStatus = "disabled";
+          mock.setGuildStatus(guild, guild.status === "enabled" ? "disabled" : "enabled");
         }
         guildActionOverlay.classList.remove("show");
+        guildActionForm.reset();
         renderBase();
         if (currentAction.startsWith("leader-")) renderTab("account");
-        Luma.toast(
-          currentAction === "leader-password"
-            ? "密码已重置"
-            : currentAction === "leader-disable"
-              ? "公会长账号已停用"
-              : "操作已保存",
-        );
+        Luma.toast(currentAction === "leader-change" ? "公会长已变更" : "公会状态已更新");
       };
+      guildActionForm.addEventListener("input", () => {
+        if (currentAction === "leader-change") updateChangeLeaderSubmit();
+      });
+      guildActionForm.addEventListener("change", (event) => {
+        if (event.target.name === "changeLeaderMode") updateChangeLeaderMode();
+      });
+      guildEditorForm.addEventListener("input", updateEditorSubmit);
+      guildEditorForm.addEventListener("change", (event) => {
+        if (event.target.matches("[data-leader-mode]")) {
+          selectedLeaderMode = event.target.dataset.leaderMode;
+          updateLeaderMode();
+        } else updateEditorSubmit();
+      });
+      leaderPickerSearch.oninput = renderAccountPicker;
       document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && leaderPickerOverlay.classList.contains("show")) {
+          closeAccountPicker();
+          return;
+        }
         if (event.key === "Escape")
           document
             .querySelectorAll(".admin-overlay")

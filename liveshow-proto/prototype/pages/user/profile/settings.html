@@ -7,6 +7,7 @@
     <script src="../../../assets/tailwind.js"></script>
     <script src="../../../assets/tokens.js"></script>
     <link rel="stylesheet" href="../../../assets/common.css" />
+    <link rel="stylesheet" href="../../../assets/account-security.css" />
     <script src="../../../assets/common.js?v=20260811-guild-currency-v1"></script>
     <script src="../../../assets/mock.js?v=20260811-guild-currency-v1"></script>
     <style>
@@ -20,6 +21,25 @@
       }
       .settings-section {
         background: var(--g7);
+      }
+      #socialAccounts .security-row {
+        min-height: 54px;
+        padding: 0 16px;
+        gap: 12px;
+      }
+      #socialAccounts .security-row strong {
+        flex: none;
+      }
+      #socialAccounts .security-row small {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+        margin: 0;
+        color: var(--g4);
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .setting-row {
         min-height: 54px;
@@ -235,7 +255,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-account-page="settings">
     <main class="screen">
       <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
       <header class="nav">
@@ -249,11 +269,12 @@
       </header>
       <p class="section-label">账号与安全</p>
       <section class="settings-section">
-        <div class="setting-row"><span>手机号</span><small id="phone"></small></div>
-        <div class="setting-row"><span>邮箱</span><small id="email"></small></div>
+        <a class="setting-row" href="account-phone.html"><span>手机号</span><small id="phone"></small><i class="arrow">›</i></a>
+        <a class="setting-row" href="account-email.html"><span>邮箱</span><small id="email"></small><i class="arrow">›</i></a>
         <a class="setting-row" id="passwordEntry" href="account-password-change.html"
           ><span id="passwordAction">修改密码</span><small id="passwordStatus">已设置</small><i class="arrow">›</i></a
         >
+        <div id="socialAccounts"></div>
       </section>
       <p class="section-label">通知</p>
       <section class="settings-section">
@@ -359,6 +380,7 @@
       </div>
     </section>
     <div class="homebar"><i></i></div>
+    <script src="../../../assets/account-security.js"></script>
     <script>
       const settingsMock = window.LUMA_MOCK.settings;
       const dialogMask = document.querySelector("#dialogMask"),
@@ -383,15 +405,29 @@
       let dialogAction = "",
         deleteCountdownTimer,
         currentLanguage = settingsMock.language || "id";
-      document.querySelector("#phone").textContent = settingsMock.phone;
-      document.querySelector("#email").textContent = settingsMock.email;
+      const securityState = AccountSecurity.state;
+      function syncAccountSecurity() {
+        document.querySelector('#phone').textContent = securityState.phone?.masked || '去绑定';
+        document.querySelector('#email').textContent = securityState.email?.masked || '去绑定';
+        AccountSecurity.renderSocial?.();
+        setPasswordState(securityState.hasPassword);
+      }
       function setPasswordState(hasPassword) {
+        securityState.hasPassword = hasPassword;
+        const canSet = Boolean(securityState.phone || securityState.email);
         passwordAction.textContent = hasPassword ? "修改密码" : "设置密码";
         passwordStatus.textContent = hasPassword ? "已设置" : "未设置";
         passwordEntry.href = hasPassword
           ? "account-password-change.html"
           : "account-password-set.html";
+        passwordEntry.setAttribute('aria-disabled', String(!hasPassword && !canSet));
+        passwordEntry.style.opacity = !hasPassword && !canSet ? '.5' : '';
+        passwordEntry.onclick = event => {
+          if (!hasPassword && !canSet) { event.preventDefault(); Luma.toast('请先绑定手机号或邮箱'); }
+        };
       }
+      syncAccountSecurity();
+      AccountSecurity.ready.then(syncAccountSecurity);
       function notificationPermission() {
         return notificationStorage.getItem("luma-notification-permission") || "default";
       }
@@ -486,8 +522,9 @@
         dialogText.className = "delete-notice";
         dialogText.innerHTML =
           "<span>1. 0≤金币余额&lt;100 可注销</span>" +
-          "<span>2. 注销后所有社交关系将解除，创建的粉丝团将解散</span>" +
-          "<span>3. 确认注销后七日内可取消</span>";
+          "<span>2. 正式注销后账号及社交关系将移除，创建的粉丝团将解散</span>" +
+          "<span>3. 历史交易和收益记录保留，主播款项发放在线下处理</span>" +
+          "<span>4. 确认注销后七日内可取消</span>";
         setDialogButtons(
           scenario === "assets" ? "查看余额" : "确认注销",
           "取消",
@@ -643,8 +680,16 @@
           "系统通知-已授权": () => setNotificationPermission("granted"),
         },
         密码状态: {
+          当前状态: syncAccountSecurity,
           已设置: () => setPasswordState(true),
           未设置: () => setPasswordState(false),
+        },
+        账号绑定: {
+          当前状态: syncAccountSecurity,
+          仅TikTok: () => { AccountSecurity.scenario('tiktok'); syncAccountSecurity(); },
+          已绑定手机号和邮箱: () => { AccountSecurity.scenario('default'); syncAccountSecurity(); },
+          仅手机号: () => { AccountSecurity.scenario('phone'); syncAccountSecurity(); },
+          仅邮箱: () => { AccountSecurity.scenario('email'); syncAccountSecurity(); },
         },
       });
     </script>

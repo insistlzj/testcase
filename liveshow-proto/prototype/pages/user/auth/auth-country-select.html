@@ -8,6 +8,8 @@
     <script src="../../../assets/tokens.js"></script>
     <link rel="stylesheet" href="../../../assets/common.css" />
     <script src="../../../assets/common.js?v=20260811-guild-currency-v1"></script>
+    <script src="../../../assets/mock.js"></script>
+    <script src="../../../assets/account-security.js"></script>
     <style>
       body { background: var(--g7); }
       .country-page {
@@ -130,6 +132,8 @@
     </main>
     <div class="homebar"><i></i></div>
     <script>
+      (async () => {
+      await AccountSecurity.ready;
       const countries = [
         ["ID", "🇮🇩", "印度尼西亚", "+62"], ["MY", "🇲🇾", "马来西亚", "+60"],
         ["US", "🇺🇸", "美国/加拿大", "+1"], ["SG", "🇸🇬", "新加坡", "+65"],
@@ -177,14 +181,22 @@
       const search = document.querySelector("#countrySearch");
       const allList = document.querySelector("#allList");
       let draft = {};
-      try { draft = JSON.parse(sessionStorage.getItem(authDraftKey)) || {}; } catch (_error) {}
+      const bindingPurpose = new URLSearchParams(location.search).get('purpose') === 'binding';
+      if (bindingPurpose) {
+        draft = AccountSecurity.state.flow || {};
+        document.querySelector('#backPhone').setAttribute('aria-label', '返回绑定手机号');
+      } else {
+        try { draft = JSON.parse(sessionStorage.getItem(authDraftKey)) || {}; } catch (_error) {}
+      }
 
       function returnToPhone() {
+        if (bindingPurpose) { AccountSecurity.go('../profile/account-phone.html'); return; }
         window.parent.postMessage({ type: "luma-page", file: "auth-phone-login.html" }, "*");
         location.href = "auth-phone-login.html";
       }
       function selectCountry(country) {
         const [, flag, name, dialCode] = country;
+        if (bindingPurpose) { Object.assign(AccountSecurity.state.flow, { dialCode, countryName: name }); returnToPhone(); return; }
         sessionStorage.setItem(authDraftKey, JSON.stringify({ ...draft, flag, countryName: name, dialCode }));
         returnToPhone();
       }
@@ -211,6 +223,7 @@
       search.addEventListener("input", () => render(search.value));
       render();
       window.parent.postMessage({ type: "luma-page", file: "auth-country-select.html" }, "*");
+      })();
     </script>
   </body>
 </html>

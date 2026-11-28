@@ -860,46 +860,7 @@
           ><span>举报</span></a
         >`;
       document.querySelector(".room").append(allActions);
-      const shareSheet = document.createElement("section");
-      shareSheet.className = "viewer-share-sheet state-hide";
-      shareSheet.setAttribute("role", "dialog");
-      shareSheet.setAttribute("aria-modal", "true");
-      shareSheet.setAttribute("aria-label", "转发直播间");
-      shareSheet.innerHTML = `<header><b>转发直播间</b><button type="button" data-close-share aria-label="关闭转发">×</button></header>
-        <label class="viewer-share-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="搜索用户名" aria-label="搜索好友用户名" autocomplete="off"></label>
-        <div class="viewer-share-list"><button type="button" class="viewer-share-row" data-share-to="我的消息"><i>我</i><span><b>我的消息</b><small>发送给自己</small></span><span class="viewer-share-arrow">›</span></button><div data-share-friends></div></div>
-        <button type="button" class="viewer-share-copy" data-copy-share><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>复制链接</button>`;
-      document.querySelector(".room").append(shareSheet);
-      const shareSearch = shareSheet.querySelector("input"),
-        shareFriends = shareSheet.querySelector("[data-share-friends]");
-      function renderShareFriends() {
-        const keyword = shareSearch.value.trim().toLowerCase();
-        const friends = LUMA_MOCK.friends.filter((friend) =>
-          friend.name.toLowerCase().includes(keyword),
-        );
-        shareFriends.innerHTML = friends.length
-          ? friends.map((friend) => `<button type="button" class="viewer-share-row" data-share-to="${friend.name}"><i>${friend.avatar}</i><span><b>${friend.name}</b><small>${friend.level}</small></span><span class="viewer-share-arrow">›</span></button>`).join("")
-          : '<p class="viewer-share-empty">未找到好友</p>';
-      }
-      shareSearch.oninput = renderShareFriends;
-      renderShareFriends();
-      shareSheet.querySelector("[data-close-share]").onclick = () =>
-        shareSheet.classList.add("state-hide");
-      shareSheet.onclick = (event) => {
-        const recipient = event.target.closest("[data-share-to]");
-        if (!recipient) return;
-        shareSheet.classList.add("state-hide");
-        Luma.toast(`已发送至${recipient.dataset.shareTo}`);
-      };
-      shareSheet.querySelector("[data-copy-share]").onclick = async () => {
-        const link = new URL("live-room.html", location.href).href;
-        try {
-          await navigator.clipboard.writeText(link);
-          Luma.toast("链接已复制");
-        } catch (_) {
-          Luma.toast("复制失败，请重试");
-        }
-      };
+      const openRoomShare = Luma.createRoomShareSheet(document.querySelector(".room"));
       moreActions.onclick = () => {
         const isOpen = !allActions.classList.contains("state-hide");
         allActions.classList.toggle("state-hide", isOpen);
@@ -918,9 +879,7 @@
       };
       allActions.querySelector("[data-share-room]").onclick = () => {
         allActions.classList.add("state-hide");
-        shareSearch.value = "";
-        renderShareFriends();
-        shareSheet.classList.remove("state-hide");
+        openRoomShare();
       };
       giftButton.before(moreActions);
       document.querySelectorAll(".chat-item").forEach(applyChatTone);
@@ -1213,38 +1172,6 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      .viewer-share-sheet {
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        z-index: 14;
-        height: min(540px, 80%);
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        padding: 16px 16px 22px;
-        border-radius: 8px 8px 0 0;
-        background: var(--g7);
-        box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.16);
-      }
-      .viewer-share-sheet.state-hide { display: none; }
-      .viewer-share-sheet header { display: flex; align-items: center; justify-content: space-between; height: 34px; margin-bottom: 12px; }
-      .viewer-share-sheet header b { font-size: 17px; }
-      .viewer-share-sheet header button { width: 32px; height: 32px; border: 0; background: none; color: var(--g2); font: 24px/1 inherit; cursor: pointer; }
-      .viewer-share-search { display: flex; align-items: center; gap: 8px; height: 40px; flex: none; padding: 0 12px; border-radius: 8px; background: var(--g6); color: var(--g3); }
-      .viewer-share-search svg, .viewer-share-copy svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-      .viewer-share-search input { width: 100%; border: 0; outline: 0; background: none; color: var(--g1); font: 14px inherit; }
-      .viewer-share-list { flex: 1; min-height: 0; margin-top: 10px; overflow: auto; }
-      .viewer-share-row { display: flex; align-items: center; gap: 11px; width: 100%; height: 60px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--g6); background: none; color: var(--g1); text-align: left; cursor: pointer; }
-      .viewer-share-row > i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--g5); color: var(--g2); font: 15px inherit; }
-      .viewer-share-row > span:nth-child(2) { min-width: 0; flex: 1; }
-      .viewer-share-row b, .viewer-share-row small { display: block; }
-      .viewer-share-row b { font-size: 14px; }
-      .viewer-share-row small { margin-top: 3px; color: var(--g3); font-size: 11px; }
-      .viewer-share-arrow { color: var(--g4); font-size: 20px; }
-      .viewer-share-empty { padding: 32px 0; color: var(--g3); font-size: 13px; text-align: center; }
-      .viewer-share-copy { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 42px; flex: none; margin-top: 12px; border: 1px solid var(--g5); border-radius: 8px; background: var(--g7); color: var(--g1); font: 14px inherit; cursor: pointer; }
       .quick button:first-child {
         display: flex;
         align-items: center;

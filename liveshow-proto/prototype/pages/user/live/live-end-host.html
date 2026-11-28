@@ -149,7 +149,7 @@
         <div><b>3.26K</b><span>本场收益（金币）</span></div>
       </section>
       <section class="ended-actions">
-        <a class="btn" href="../host/live-data.html">查看直播数据</a
+        <a class="btn" id="viewLiveData" href="../host/live-session-detail.html?from=live-end-host">查看直播数据</a
         ><a class="sub" href="../host/host-center.html">返回主播中心</a>
       </section>
     </main>
@@ -169,9 +169,13 @@
     </section>
     <script>
       (() => {
+        const params = new URLSearchParams(location.search);
+        const sessionId = params.get("sessionId") || LUMA_MOCK.liveRecords[0].id;
+        document.querySelector("#viewLiveData").href =
+          `../host/live-session-detail.html?sessionId=${encodeURIComponent(sessionId)}&from=live-end-host`;
         const notice = document.querySelector("#moderationNotice");
         const action = document.querySelector("#moderationNoticeAction");
-        if (new URLSearchParams(location.search).get("moderation") === "force-close") {
+        if (params.get("moderation") === "force-close") {
           notice.classList.remove("state-hide");
         }
         action.onclick = () => notice.classList.add("state-hide");

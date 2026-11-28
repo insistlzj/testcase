@@ -13,6 +13,7 @@
     />
     <script src="../../../assets/common.js?v=20260818-id-date-time-v1"></script>
     <script src="../../../assets/mock.js"></script>
+    <script src="../../../assets/guild-data-model.js"></script>
   </head>
   <body>
     <main class="guild-sub-screen">
@@ -82,7 +83,7 @@
       </section>
     </div>
     <script>
-      const hosts = LUMA_MOCK.guildPortal.guildHosts,
+      const hosts = LUMA_GUILD_DATA.activeHosts,
         allHostCount = hosts.length,
         params = new URLSearchParams(location.search),
         hostReturnContext =

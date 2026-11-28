@@ -220,7 +220,7 @@
         guildRows.innerHTML = items
           .map(
             (guild) =>
-              `<tr><td><b>${guild.name}</b><span class="admin-cell-sub">${guild.id}</span></td><td>${guild.leaderName}<br><span class="admin-muted">${Luma.id(guild.leaderId, "公会长账号")}</span></td><td>${guild.hostCount}</td><td><span class="admin-status ${guild.status}">${statusText[guild.status]}</span></td><td>${guild.createdAt}</td><td><a class="admin-action" href="admin-guild-detail.html?id=${guild.id}">详情</a></td></tr>`,
+              `<tr><td><b>${guild.name}</b><span class="admin-cell-sub">${guild.id}</span></td><td>${mock.getGuildLeader(guild).name}<br><span class="admin-muted">${mock.getGuildLeader(guild).account}</span></td><td>${guild.hostCount}</td><td><span class="admin-status ${guild.status}">${statusText[guild.status]}</span></td><td>${guild.createdAt}</td><td><a class="admin-action" href="admin-guild-detail.html?id=${guild.id}">详情</a></td></tr>`,
           )
           .join("");
       }
@@ -245,7 +245,7 @@
           (x) =>
             x.id.toLowerCase().includes(id) &&
             x.name.toLowerCase().includes(name) &&
-            `${x.leaderId} ${x.leaderName}`.toLowerCase().includes(leader) &&
+            `${x.leaderId} ${mock.getGuildLeader(x).name} ${mock.getGuildLeader(x).account}`.toLowerCase().includes(leader) &&
             (!activeStatus || x.status === activeStatus) &&
             (!start || x.createdAt.slice(0, 10) >= start) &&
             (!end || x.createdAt.slice(0, 10) <= end),
@@ -286,11 +286,11 @@
               </div>
               <div class="admin-detail-item">
                 <span>公会长 ID / 昵称</span
-                ><b>${detailGuild.leaderId} / ${detailGuild.leaderName}</b>
+                ><b>${detailGuild.leaderId} / ${mock.getGuildLeader(detailGuild).name}</b>
               </div>
               <div class="admin-detail-item">
                 <span>公会长账号状态</span
-                ><b>${statusText[detailGuild.leaderStatus]}</b>
+                ><b>${statusText[mock.getGuildLeader(detailGuild).status]}</b>
               </div>
               <div class="admin-detail-item">
                 <span>创建时间</span><b>${detailGuild.createdAt}</b>
@@ -378,7 +378,7 @@
             guild.status === "enabled" ? "停用公会" : "启用公会";
           if (guild.status === "enabled") {
             guildActionSubmit.textContent = "停用";
-            guildActionBody.innerHTML = '<div class="admin-note">确认停用该公会？</div>';
+            guildActionBody.innerHTML = '<div class="admin-note">停用后仅限制对该公会的管理权限，不停用公会长账号；账号仍可管理其他正常公会。当前选择该公会的账号立即退出至登录页，主播和运营账号不受影响。</div>';
           } else {
             guildActionBody.innerHTML = `<p>确认启用 ${guild.name}？</p>`;
           }
@@ -451,16 +451,7 @@
       guildActionForm.onsubmit = (e) => {
         e.preventDefault();
         if (currentAction === "status") {
-          if (currentGuild.status === "enabled") {
-            currentGuild.leaderStatusBeforeGuildDisabled = currentGuild.leaderStatus;
-            currentGuild.leaderStatus = "disabled";
-            currentGuild.status = "disabled";
-            mock.invalidateGuildReviews(currentGuild);
-          } else {
-            currentGuild.status = "enabled";
-            currentGuild.leaderStatus = currentGuild.leaderStatusBeforeGuildDisabled || "enabled";
-            delete currentGuild.leaderStatusBeforeGuildDisabled;
-          }
+          mock.setGuildStatus(currentGuild, currentGuild.status === "enabled" ? "disabled" : "enabled");
         }
         guildActionOverlay.classList.remove("show");
         render(visibleGuilds);

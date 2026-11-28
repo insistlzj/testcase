@@ -19,7 +19,7 @@ const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 const check = (ok, message) => { if (!ok) throw new Error(message); };
 const relative = value => typeof value === 'string' && value && !path.isAbsolute(value)
   && value === path.posix.normalize(value) && !value.startsWith('../') && value !== '..' && value !== '.';
-const governance = ['AGENTS.md', 'Cem Kaner.txt', '全局证据扫描指令.md', '原型与需求清单同步指令.md', '流程追溯文件说明.md', 'scripts/mainbasis.mjs', 'scripts/requirement-traceability.mjs'];
+const governance = ['AGENTS.md', 'Cem Kaner.md', '全局证据扫描指令.md', '原型与需求清单同步指令.md', '流程追溯文件说明.md', 'scripts/mainbasis.mjs', 'scripts/requirement-traceability.mjs'];
 const businessUpstream = (files, config) => {
   const processFiles = new Set([...governance, `${config.project}/AGENTS.md`]);
   if (config.policy.原型目录结构) processFiles.add('scripts/prototype-directory.mjs');

@@ -198,6 +198,7 @@
     </div>
     <script>
       const peerKey = new URLSearchParams(location.search).get("peer") || "sari";
+      let peerDeleted = new URLSearchParams(location.search).get("peerDeleted") === "1";
       const conversation = LUMA_MOCK.directConversations.find((item) => item.key === peerKey)
         || { key: peerKey, name: LUMA_MOCK.hostProfiles[peerKey]?.name || peerKey, avatar: peerKey[0]?.toUpperCase() || "?", messages: [] };
       Luma.markMessageRead(`dm-${peerKey}`);
@@ -206,6 +207,7 @@
       let lastPreview = "";
       backButton.onclick = () => {
         const back = new URL(Luma.messageHref("message-center.html"));
+        if (peerDeleted) back.searchParams.set("deletedPeer", peerKey);
         if (lastPreview && ["sari", "budi"].includes(peerKey)) {
           back.searchParams.set(`last${conversation.name}`, lastPreview);
           back.searchParams.set(`lastTime${conversation.name}`, new Date().toISOString().slice(0, 16).replace("T", " "));
@@ -227,10 +229,20 @@
         failNext = false,
         relationship = "never";
       function canSend() {
-        return ["never", "friend", "reconnectedByMe", "reconnectedByOther"].includes(relationship);
+        return !peerDeleted && ["never", "friend", "reconnectedByMe", "reconnectedByOther"].includes(relationship);
       }
       function sync() {
         const allowed = canSend();
+        const notices = {
+          pending: "好友申请处理中，暂不能发送消息",
+          deletedByMe: "好友关系已解除，暂不能发送消息",
+          deletedByOther: "好友关系已解除，暂不能发送消息",
+          blocked: "拉黑关系下无法发送消息",
+        };
+        const notice = peerDeleted ? "对方账号已注销，无法发送消息" : notices[relationship] || "";
+        relationshipNotice.textContent = notice;
+        relationshipNotice.classList.toggle("state-hide", !notice);
+        input.placeholder = peerDeleted ? "对方账号已注销" : canSend() ? "发送消息" : "暂不能发送消息";
         input.disabled = !allowed;
         emojiButton.disabled = !allowed;
         document.querySelectorAll(".chat-media-entry").forEach((button) =>
@@ -238,6 +250,7 @@
         );
         send.disabled = !allowed || !input.value.trim();
       }
+      Luma.isDirectMessagePeerDeleted = () => peerDeleted;
       Luma.canSendDirectMessage = canSend;
       Luma.syncDirectMessageComposer = sync;
       function setRelationship(state) {
@@ -245,15 +258,7 @@
         sessionStorage.setItem("luma-demo-friend-state", state);
         const noHistory = state === "deletedByMe" || state === "reconnectedByMe";
         chat.innerHTML = noHistory ? '<p class="empty-chat">暂无聊天记录</p>' : originalChat;
-        const notices = {
-          pending: "好友申请处理中，暂不能发送消息",
-          deletedByMe: "好友关系已解除，暂不能发送消息",
-          deletedByOther: "好友关系已解除，暂不能发送消息",
-          blocked: "拉黑关系下无法发送消息",
-        };
-        relationshipNotice.textContent = notices[state] || "";
-        relationshipNotice.classList.toggle("state-hide", !notices[state]);
-        input.placeholder = canSend() ? "发送消息" : "暂不能发送消息";
+
         sync();
       }
       function append() {
@@ -278,11 +283,7 @@
       chat.addEventListener("click", (event) => {
         const retry = event.target.closest(".msg-failed");
         if (!retry) return;
-        if (!canSend()) {
-          Luma.rejectBlockedMessage?.(retry.parentElement);
-          retry.remove();
-          return;
-        }
+        if (!canSend()) return Luma.toast(peerDeleted ? "对方账号已注销，无法发送消息" : "当前关系下不能发送消息");
         if (relationship === "never" && sentCount >= 3) return Luma.toast("最多发送三条");
         lastPreview = retry.parentElement.querySelector(".bubble").textContent;
         retry.remove();
@@ -299,6 +300,10 @@
       });
       send.onclick = append;
       Luma.registerStates({
+        对方账号: {
+          正常: () => { peerDeleted = false; sync(); },
+          已注销: () => { peerDeleted = true; sync(); },
+        },
         关系状态: {
           从未成为好友: () => setRelationship("never"),
           好友: () => setRelationship("friend"),
